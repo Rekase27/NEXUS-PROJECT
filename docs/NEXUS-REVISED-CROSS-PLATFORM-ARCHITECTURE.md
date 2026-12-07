@@ -5,6 +5,14 @@
 **Decision basis:** Product owner approved the cross-platform direction on 7 December 2026  
 **Scope:** Architecture and development approach only; no application implementation.
 
+> **Status note (added 7 December 2026).** This proposal predates ADR-0001 to ADR-0003, which take precedence (ADR-0001). Where this document disagrees with them, follow the ADRs. Known differences:
+> - §2–§4 and §6.2 describe the desktop worker as part of the Tauri app. ADR-0002 replaces this with a headless Node worker, run as a Tauri sidecar on desktop and as-is on the optional VPS. The desktop app itself is deferred (D-018).
+> - §8 Phase 1 says "after Phase 0 acceptance" and includes "a minimal PWA and Tauri shell". ADR-0003 §5 allows tooling-only Phase 1 work before full acceptance (D-020) and forbids creating PWA or desktop code in Phase 1.
+> - §12 forbids changing the README and committing. D-021 and D-032 lift those two restrictions for documentation.
+> - "Shared engine" (§4, §9) means one shared implementation (ADR-0002 §1, D-014).
+>
+> `NEXUS-ARCHITECTURE.md` will consolidate this document and the ADRs.
+
 ---
 
 ## 1. Product direction

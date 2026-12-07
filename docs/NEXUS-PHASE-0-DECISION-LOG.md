@@ -10,6 +10,7 @@
 - **Approved** means the product owner explicitly approved the direction in the 7 December 2026 conversation.
 - **Proposed / requires specification** means the direction is approved at a high level, but detailed technical design and validation remain part of Phase 0.
 - **Open** means the decision has not yet been made.
+- **Approved (delegated)** means the lead engineer made the decision under the product owner's blanket approval ("do whatever you recommend and I will accept", 7 December 2026). The owner may reverse any such decision with a later entry; until then it binds like any other approved decision.
 
 ## Approved decisions
 
@@ -18,11 +19,11 @@
 | D-001 | NEXUS's primary identity is **Personal Automation Operating System**. | Approved | README, PRD, and product messaging must describe an automation platform, not only an Apple ecosystem MCP server. |
 | D-002 | NEXUS targets iPad, iPhone, and desktop. | Approved | The product architecture must support mobile and desktop experiences. |
 | D-003 | The initial iPad/iPhone delivery method is an installable Progressive Web App (PWA). | Approved | The initial mobile experience is browser-based and installable from Safari where supported; it is not a native iOS app. |
-| D-004 | Tauri is the proposed desktop application shell. | Approved | Desktop packaging is planned around Tauri, subject to a Phase 0 technical proof and platform review. |
-| D-005 | React and TypeScript are the proposed shared application stack. | Approved | Shared interface and application logic are planned in TypeScript, subject to validation. |
+| D-004 | Tauri is the proposed desktop application shell. | Proposed / requires specification (corrected by D-030) | Desktop packaging is planned around Tauri, subject to a Phase 0 technical proof and platform review. |
+| D-005 | React and TypeScript are the proposed shared application stack. | Proposed / requires specification for React (corrected by D-030). TypeScript for the engine is approved by D-014. | Shared interface and application logic are planned in TypeScript, subject to validation. |
 | D-006 | NEXUS will use shared workflow definitions and shared engine contracts across supported platforms. | Approved | Platform-specific applications must not create incompatible workflow formats or independently redefine workflow semantics. |
 | D-007 | Desktop is the preferred local persistent execution host. | Approved | Desktop can provide a more persistent local worker than a mobile PWA, subject to OS sleep, permissions, and runtime availability. |
-| D-008 | SQLite is the proposed desktop persistence technology; browser-based mobile delivery uses a separate browser-storage adapter, initially evaluated around IndexedDB. | Approved direction | Persistence must be abstracted behind interfaces; browser storage must not be treated as native SQLite. |
+| D-008 | SQLite is the proposed desktop persistence technology; browser-based mobile delivery uses a separate browser-storage adapter, initially evaluated around IndexedDB. | Proposed / requires specification (corrected by D-030) | Persistence must be abstracted behind interfaces; browser storage must not be treated as native SQLite. |
 | D-009 | VPS/remote execution remains optional, not a prerequisite for core local functionality. | Approved | Local workflows must remain useful without a VPS; remote-only capabilities must be clearly identified. |
 | D-010 | Early development must not require a paid Mac or paid remote Mac service. | Approved | Phase 0 and early portable development must be achievable from the existing iPad/Codespaces workflow. |
 | D-011 | Native Apple application development is deferred until a suitable Apple build environment is available. | Approved | Native iOS/iPadOS application work is not an early-phase deliverable. |
@@ -123,6 +124,45 @@ Approved by the product owner on 7 December 2026, on the lead engineer's recomme
 | Boundary between browser UI, local desktop worker and remote worker | Resolved for the MVP: D-015, D-017 |
 | Whether TypeScript is sufficient, and which desktop parts need Rust | Resolved for the engine: D-014, D-015. Rust is limited to the Tauri shell. |
 
+## Decisions recorded at the start of Phase 0 documentation
+
+Recorded 7 December 2026. The product owner asked for a Phase 0 documentation foundation and then delegated the open choices to the lead engineer's recommendation. Each decision below is reversible by a later entry.
+
+| ID | Decision | Status | Record |
+|---|---|---|---|
+| D-022 | The cross-platform direction in D-001 to D-021 and ADR-0001 to ADR-0003 is the Phase 0 baseline. The roadmap's native Swift/SwiftUI plan stays superseded and deferred (D-011). Reason: no Mac or paid Apple build service is available (D-010), and reversing ADR-0001 would invalidate the approved decisions without a new constraint to justify it. | Approved (delegated) | ADR-0001 |
+| D-023 | The Phase 0 document set and layout are those listed in `docs/README.md`: the roadmap's eight specifications plus `NEXUS-PLATFORM-CONSTRAINTS.md`, `NEXUS-CONNECTOR-SPEC.md`, `NEXUS-EXECUTION-SPEC.md` and `NEXUS-ROADMAP-TRACEABILITY.md`. Existing documents keep their names and locations (ADR-0003 §4). | Approved (delegated) | `docs/README.md` |
+| D-024 | Every requirement in the roadmap must be traceable to *carried*, *modified*, *superseded* (with a reference), *deferred* or *open*. `NEXUS-ROADMAP-TRACEABILITY.md` is the record. The roadmap itself stays unchanged. | Approved (delegated) | `NEXUS-ROADMAP-TRACEABILITY.md` |
+| D-025 | The MVP node list is Manual Trigger, HTTP Request, Condition, Transform/JSON and Save File. AI Generate is deferred until the NexusAI contract (roadmap Phase 7) is implemented and tested. This settles workspace review R1 and the ADR-0003 Phase 1 gate "PRD MVP node list confirmed". | Approved (delegated) | `NEXUS-PRD.md` §5 |
+| D-026 | MVP per-runtime behaviour follows ADR-0002 §4. The PWA's HTTP Request reaches only services that permit browser requests (CORS), and the MVP adds **no proxy**. The PWA's Save File offers a download. The Node worker writes only into a configured folder. | Approved (delegated) | `NEXUS-PRD.md` §5 |
+| D-027 | The MVP excludes: NexusAI and AI nodes; the connector framework beyond the HTTP Request node; MCP; VPS deployment; the desktop app; sync between devices; scheduled and webhook triggers; native Apple integrations; iCloud calendar and contacts access. These are deferred, not rejected. | Approved (delegated) | `NEXUS-PRD.md` §7 |
+| D-028 | "Apple-first" means an iPad- and iPhone-first experience delivered through Safari. Native Apple integrations (Shortcuts, App Intents, EventKit, Contacts, Keychain, CloudKit) are deferred with the native app. MCP remains an interoperability capability, client first (D-012). | Approved (delegated) | `NEXUS-PRD.md` §2 |
+| D-029 | iCloud calendar and contacts are a **candidate** post-MVP integration through CalDAV/CardDAV with an app-specific password. Only a runtime outside the browser could do this, because of CORS. It is not committed scope and needs its own connector specification. | Approved (delegated) as a deferred candidate | `NEXUS-PRD.md` §8 |
+| D-030 | Status corrections from consistency review X-10: D-004, D-005 (React) and D-008 are "Proposed / requires specification", not "Approved". | Approved (delegated) | This log |
+| D-031 | D-020 stays in force: Phase 1 (tooling only) may begin before the full specification set is accepted, once the ADR-0003 gates are met. No Phase 1 work starts during this documentation task. | Approved (delegated) | ADR-0003 §5 |
+| D-032 | Documentation changes may be committed and pushed to the session branch for review. Merging into `main` stays with the product owner. Application code, dependencies and scaffolding remain unauthorized. | Approved by the product owner | Approval boundary below |
+
+**Deliberately left open** (not decided under the delegation, because they need evidence or a proof):
+
+| Item | Assigned to |
+|---|---|
+| SQLite library for the Node worker, and the storage-adapter transaction contract | `NEXUS-DATABASE-SPEC.md`, with a proof |
+| Expression and data-reference language | `NEXUS-WORKFLOW-SPEC.md` |
+| Whether PWA foreground execution must survive a reload in the MVP, given browser storage eviction | `NEXUS-EXECUTION-SPEC.md`, after `NEXUS-PLATFORM-CONSTRAINTS.md` |
+| Credential policy for the PWA | `NEXUS-SECURITY-SPEC.md` |
+| One-runner-per-device locking | `NEXUS-EXECUTION-SPEC.md` |
+
+### Workspace review reconciliation items
+
+| Item | Disposition |
+|---|---|
+| R1 Node scope | Resolved by D-025. |
+| R2 Persistence order | Direction accepted (revised architecture §8 Phase 4; ADR-0003 gates Phase 4 on the database spec). Details open in `NEXUS-DATABASE-SPEC.md`. |
+| R3 Native build environment | Superseded by ADR-0001; confirmed by D-022. Codespaces still cannot build signed Apple apps. |
+| R4 Phase numbering vs MVP release | To be resolved by `NEXUS-IMPLEMENTATION-PLAN.md`, which replaces roadmap Parts I–II for sequencing (ADR-0001). MVP contents fixed by D-025 to D-027. |
+| R5 AI node in the schema example | Accepted: the example is illustrative; unsupported nodes must fail validation. Detailed in `NEXUS-WORKFLOW-SPEC.md`. |
+| R6 Specifications not written | Open until the document set in D-023 is approved. |
+
 ## Required follow-up records
 
 Create individual Architecture Decision Records (ADRs) when a decision is finalized, especially for:
@@ -137,7 +177,7 @@ Create individual Architecture Decision Records (ADRs) when a decision is finali
 
 ## Approval boundary
 
-This decision log authorizes **Phase 0 specification work only**. It does not authorize:
+This decision log authorizes **Phase 0 specification work only**. D-032 later authorized committing and pushing documentation to the session branch. It does not authorize:
 - Creating application source code.
 - Installing dependencies.
 - Creating the PWA or desktop app.
