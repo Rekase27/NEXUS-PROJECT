@@ -50,6 +50,19 @@ Multi-user, team and enterprise use are out of scope (roadmap Part III "Later").
 
 Each runtime runs only its own jobs. The PWA does not control the worker in the MVP (D-017).
 
+### 4.1 Cost constraint (D-034)
+
+The MVP must cost nothing to build, host and use:
+
+| Item | Cost | Condition |
+|---|---|---|
+| PWA hosting on GitHub Pages | Free | The repository stays public |
+| Installing the PWA from Safari | Free | — |
+| CI on GitHub Actions | Free | The repository stays public |
+| Codespaces for development and the worker | Free | Within the monthly allowance |
+
+Optional, post-MVP, and paid: a VPS (the only route to 24/7, scheduled or webhook execution for an owner without a computer), AI provider usage, paid third-party APIs, a custom domain. A native app would also need the Apple Developer Program (D-033). None may become an MVP dependency without the product owner's approval.
+
 ## 5. MVP scope
 
 The MVP is delivered in the two build steps of ADR-0002 §6. Roadmap Part II's "Local MVP" (Phases 0–5 plus the minimum builder from Phase 8) maps onto them.
