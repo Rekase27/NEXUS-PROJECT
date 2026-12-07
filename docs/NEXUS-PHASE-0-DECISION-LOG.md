@@ -1,0 +1,149 @@
+# NEXUS Phase 0 Decision Log
+
+**Project:** NEXUS — Personal Automation Operating System  
+**Decision status:** Approved direction, 7 December 2026  
+**Scope:** Product identity and cross-platform architecture direction  
+**Implementation status:** Documentation only. No application code or dependencies are authorized by this decision log.
+
+## Decision-record conventions
+
+- **Approved** means the product owner explicitly approved the direction in the 7 December 2026 conversation.
+- **Proposed / requires specification** means the direction is approved at a high level, but detailed technical design and validation remain part of Phase 0.
+- **Open** means the decision has not yet been made.
+
+## Approved decisions
+
+| ID | Decision | Status | Consequence |
+|---|---|---|---|
+| D-001 | NEXUS's primary identity is **Personal Automation Operating System**. | Approved | README, PRD, and product messaging must describe an automation platform, not only an Apple ecosystem MCP server. |
+| D-002 | NEXUS targets iPad, iPhone, and desktop. | Approved | The product architecture must support mobile and desktop experiences. |
+| D-003 | The initial iPad/iPhone delivery method is an installable Progressive Web App (PWA). | Approved | The initial mobile experience is browser-based and installable from Safari where supported; it is not a native iOS app. |
+| D-004 | Tauri is the proposed desktop application shell. | Approved | Desktop packaging is planned around Tauri, subject to a Phase 0 technical proof and platform review. |
+| D-005 | React and TypeScript are the proposed shared application stack. | Approved | Shared interface and application logic are planned in TypeScript, subject to validation. |
+| D-006 | NEXUS will use shared workflow definitions and shared engine contracts across supported platforms. | Approved | Platform-specific applications must not create incompatible workflow formats or independently redefine workflow semantics. |
+| D-007 | Desktop is the preferred local persistent execution host. | Approved | Desktop can provide a more persistent local worker than a mobile PWA, subject to OS sleep, permissions, and runtime availability. |
+| D-008 | SQLite is the proposed desktop persistence technology; browser-based mobile delivery uses a separate browser-storage adapter, initially evaluated around IndexedDB. | Approved direction | Persistence must be abstracted behind interfaces; browser storage must not be treated as native SQLite. |
+| D-009 | VPS/remote execution remains optional, not a prerequisite for core local functionality. | Approved | Local workflows must remain useful without a VPS; remote-only capabilities must be clearly identified. |
+| D-010 | Early development must not require a paid Mac or paid remote Mac service. | Approved | Phase 0 and early portable development must be achievable from the existing iPad/Codespaces workflow. |
+| D-011 | Native Apple application development is deferred until a suitable Apple build environment is available. | Approved | Native iOS/iPadOS application work is not an early-phase deliverable. |
+| D-012 | MCP is an interoperability capability, not NEXUS's primary product identity. | Approved | MCP Client support is the initial direction; an MCP Server may be considered later as an optional capability. |
+
+## Product definition
+
+**NEXUS — Personal Automation Operating System**
+
+A local-first automation platform that connects applications, AI models, devices, and services through visual workflows.
+
+Product experience goals:
+- Zapier-like ease of use.
+- Make-like visual workflow experience.
+- n8n-inspired extensibility and architecture.
+- Apple-first user experience and integrations where platform APIs permit.
+- AI-provider independence.
+- MCP interoperability.
+- Local-first operation with optional remote execution.
+
+These are product goals, not claims that every capability is available on every platform.
+
+## Constraints carried forward
+
+1. An iPad or iPhone being powered on does not guarantee continuous background execution.
+2. A PWA must not promise 24/7 execution. Mobile execution is best-effort and constrained by browser and operating-system lifecycle policies.
+3. Desktop local execution depends on the computer being powered on, awake, and permitted to run the worker.
+4. A VPS is an optional continuously reachable runtime for capabilities such as public webhooks and persistent remote scheduling.
+5. Device-bound operations must run only on a runtime that has the required capabilities and permissions.
+6. Without a coordinating remote authority, a locally created job remains owned by its originating device. Automatic transfer of in-progress jobs between devices is deferred.
+7. Cloud synchronization is not a transactional job queue and does not itself execute workflows.
+8. Do not promise exactly-once execution for arbitrary external actions. Prefer at-least-once delivery, idempotency where available, and explicit reconciliation of uncertain outcomes.
+9. Credentials must not be stored as raw secrets in workflow definitions, exports, or logs.
+10. Do not add microservices, Redis, Kafka, Kubernetes, or other infrastructure without a demonstrated requirement.
+
+## Decisions still open
+
+The following decisions are not settled by approval of the high-level cross-platform direction. They must be recorded and resolved in the relevant Phase 0 specifications.
+
+### Before Phase 1
+
+- Whether the initial repository remains a single monorepo.
+- Final repository folder layout and document naming.
+- Exact supported desktop operating systems and minimum versions.
+- Exact supported mobile browsers and minimum iPadOS/iOS versions.
+- Whether macOS is a supported NEXUS runtime, beyond being a possible future development/build host.
+- Desktop packaging, signing, update, and distribution approach.
+- Whether the first desktop target is Windows, macOS, Linux, or a staged subset.
+- Whether the web/PWA application is hosted locally, remotely, or supports both modes.
+- Exact boundary between browser UI, local desktop worker, and optional remote worker.
+- Whether TypeScript is sufficient for all shared engine requirements, and which desktop-native components require Rust through Tauri.
+
+### Before workflow and execution implementation
+
+- Workflow schema, node type versioning, stable serialization, and schema validation.
+- Edge ports and branching representation.
+- Expression/data-reference language and its security boundaries.
+- Authoritative trigger representation.
+- Node versus connector responsibilities.
+- Capability vocabulary and runtime capability negotiation.
+- Execution state machine, checkpoint timing, lease semantics, fencing authority, and recovery.
+- Handling of uncertain external side effects and manual reconciliation.
+- Local job ownership when no VPS is configured.
+- Sync scope, conflict policy, and sync technology.
+- Credential storage and whether credentials are device-specific or can be shared securely.
+- Data classification, AI tool permissions, and prompt-injection defenses.
+- MCP specification version, transport, authentication, tool versioning, and workflow representation.
+- VPS protocol, device authentication, and secret-handling model.
+
+## Decisions recorded after the cross-platform consistency review
+
+Approved by the product owner on 7 December 2026, on the lead engineer's recommendation. Details are in the linked ADRs.
+
+| ID | Decision | Status | Record |
+|---|---|---|---|
+| D-013 | Where documents conflict, ADRs take precedence, then this log, then the architecture plan, then the roadmap. The roadmap's native-Swift sections and workspace review R3 are superseded. | Approved | [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md) |
+| D-014 | One shared TypeScript engine implementation, free of platform-specific APIs. | Approved | [ADR-0002](decisions/ADR-0002-headless-node-worker-and-build-order.md) |
+| D-015 | Persistent execution runs in a headless Node worker. A future desktop app runs it as a Tauri sidecar, and the optional VPS runs the same worker. The PWA runs the engine in the foreground only. | Approved; the desktop sidecar needs a proof before desktop work | ADR-0002 |
+| D-016 | Build order: engine and Node worker, then PWA, then the optional VPS and the desktop app in an order still to be decided. | Approved | ADR-0002 |
+| D-017 | No cross-device control in the MVP. Each runtime runs only its own jobs. | Approved | ADR-0002 |
+| D-018 | The product owner has no desktop or laptop. Desktop app work is deferred until one is available to test on, and the desktop OS target is undecided. For the owner, persistent execution requires the optional VPS. D-007 and D-009 are unchanged as product direction. | Approved | ADR-0002 |
+| D-019 | One pnpm monorepo with the layout, tooling and dependency rules in ADR-0003. The PWA is hosted on GitHub Pages. | Approved | [ADR-0003](decisions/ADR-0003-repository-layout-tooling-and-phase-1-gating.md) |
+| D-020 | Phase 1 (tooling only) may start before the full Phase 0 specification set is accepted. Each later phase is gated on its specification. This deviates from the roadmap's Phase 0 exit condition. | Approved | ADR-0003 |
+| D-021 | The README may be updated to match D-001. This lifts that item from the approval boundary below. | Approved | — |
+
+**Status of the "Before Phase 1" open items:**
+
+| Open item | Status |
+|---|---|
+| Single monorepo | Resolved: D-019 |
+| Repository folder layout and document naming | Resolved: D-019 |
+| Desktop operating systems and minimum versions | Deferred: D-018 |
+| Mobile browsers and minimum iPadOS/iOS versions | Initial target Safari on iPadOS/iOS 17+, to be re-checked in Phase 0 (ADR-0002) |
+| macOS as a supported runtime | Deferred with desktop work: D-018 |
+| Desktop packaging, signing, update and distribution | Deferred: D-018 |
+| First desktop target | Deferred: D-018 |
+| PWA hosted locally, remotely or both | Resolved: GitHub Pages (D-019) |
+| Boundary between browser UI, local desktop worker and remote worker | Resolved for the MVP: D-015, D-017 |
+| Whether TypeScript is sufficient, and which desktop parts need Rust | Resolved for the engine: D-014, D-015. Rust is limited to the Tauri shell. |
+
+## Required follow-up records
+
+Create individual Architecture Decision Records (ADRs) when a decision is finalized, especially for:
+- Shared engine language and portability.
+- Mobile PWA storage and persistence guarantees.
+- Desktop runtime and worker lifecycle.
+- Desktop platform and distribution strategy.
+- Synchronization model.
+- Runtime capability model.
+- Workflow expression language.
+- Job ownership and recovery semantics.
+
+## Approval boundary
+
+This decision log authorizes **Phase 0 specification work only**. It does not authorize:
+- Creating application source code.
+- Installing dependencies.
+- Creating the PWA or desktop app.
+- Implementing the workflow engine.
+- Creating a VPS or cloud infrastructure.
+- Changing the existing README or roadmap.
+- Committing or pushing repository changes.
+
+Those actions require a separate explicit approval after the relevant specifications and acceptance criteria have been reviewed.
