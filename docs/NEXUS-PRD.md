@@ -44,7 +44,7 @@ Multi-user, team and enterprise use are out of scope (roadmap Part III "Later").
 | Runtime | MVP role | Limits the user must be told about | Source |
 |---|---|---|---|
 | **Node worker** (headless, command line) | Runs workflows with persistent execution records. During development it runs in Codespaces. | Codespaces stops idle machines, so it is not an always-on host. | ADR-0002 §2 |
-| **PWA** on iPad and iPhone (Safari, iPadOS/iOS 17+ to be verified) | Build, view and run workflows while the app is open | No background execution; HTTP limited by CORS; browser storage can be evicted | ADR-0002 §3, §7 |
+| **PWA** on iPad and iPhone (Safari installed to the home screen, iPadOS/iOS 17+; platform constraints §7) | Build, view and run workflows while the app is open | No background execution; HTTP limited by CORS; browser storage can be evicted | ADR-0002 §3, §7 |
 | Optional VPS | **Not in the MVP.** Later the only way for the owner to get always-on, scheduled or webhook execution | — | ADR-0002 §6, D-027 |
 | Desktop app (Tauri) | **Not in the MVP.** Deferred until a computer is available | — | D-018 |
 
@@ -139,7 +139,7 @@ The full-product targets in roadmap Phase 15 remain the direction, with the Appl
 
 | # | Question | Decided in |
 |---|---|---|
-| Q1 | Minimum iPadOS/iOS and Safari versions, after verification | PLATFORM-CONSTRAINTS |
+| Q1 | Minimum iPadOS/iOS and Safari versions. Proposed: iPadOS/iOS 17, Safari installed to the home screen ([platform constraints](NEXUS-PLATFORM-CONSTRAINTS.md) §7). | Platform constraints, on approval |
 | Q2 | Does the PWA's foreground execution need to survive a reload in the MVP, given browser storage eviction? | EXECUTION-SPEC |
 | Q3 | Can the PWA store any long-lived credential (for example an API key used by HTTP Request), and if so how? | SECURITY-SPEC |
 | Q4 | Does the PWA ship with starter templates in the MVP? (roadmap Phase 8 lists template selection) | Product owner, before approval |
