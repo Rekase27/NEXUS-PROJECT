@@ -1,6 +1,6 @@
 # NEXUS Platform Constraints
 
-**Status:** Approved v1.0 (product owner, 8 December 2026). Rows marked *To prove* stay provisional until proofs P-1 to P-3 are recorded.  
+**Status:** Approved v1.0 (product owner, 8 December 2026). Proofs P-1 to P-3 recorded the same day (§6.1).  
 **Sources checked:** 7 December 2026  
 **Scope:** Verified limits of the runtimes and services the MVP depends on: Safari home-screen web apps (the PWA), the Node worker, GitHub Codespaces and GitHub Pages. Other specifications must design around these limits rather than assume them away.
 
@@ -26,16 +26,16 @@ Browser behaviour changes between OS releases. Re-check every **Reported** and *
 |---|---|---|---|
 | C-101 | Safari on iOS doesn't support Periodic Background Sync. [caniuse][ciu-pbs], [web-features][wf-pbs] | The PWA can't run scheduled workflows. Schedules need the Node worker or a VPS. | Documented (compatibility data) |
 | C-102 | One-off Background Sync is reported as unsupported on Safari for iOS; one caniuse page disagrees. [caniuse][ciu-bs], [web-features][wf-bs], [WebKit bug 201866][wk-201866] | The PWA can't finish a workflow after the user leaves the app. Treat it as unsupported. | Reported |
-| C-103 | When the user leaves the app, iOS suspends its JavaScript. | Any execution in the PWA can stop between two steps without warning. Execution in the PWA is foreground-only (ADR-0002 §3) and must checkpoint as if every step could be its last. | To prove (P-1) |
+| C-103 | When the user leaves the app, iOS suspends its JavaScript. | Any execution in the PWA can stop between two steps without warning. Execution in the PWA is foreground-only (ADR-0002 §3) and must checkpoint as if every step could be its last. | **Proven** (P-1, §6.1) |
 
 ### 1.2 Storage
 
 | # | Constraint | Effect on NEXUS | Confidence |
 |---|---|---|---|
 | C-111 | Since Safari 17 / iOS 17, a home-screen web app gets the same per-origin and overall storage quota as Safari. [WebKit][wk-storage] | Quota is unlikely to limit the MVP. iPadOS/iOS 17 is the minimum version this relies on. | Documented |
-| C-112 | An origin can be protected from eviction if it is in **persistent mode**, requested with `navigator.storage.persist()` and checked with `navigator.storage.persisted()`. WebKit grants the request by heuristics, such as whether the site is running as a home-screen web app. [WebKit][wk-storage], [MDN][mdn-quota] | The PWA must request persistent mode and show the user whether it was granted. Without it, workflows and history can be evicted. | Documented; grant behaviour To prove (P-2) |
+| C-112 | An origin can be protected from eviction if it is in **persistent mode**, requested with `navigator.storage.persist()` and checked with `navigator.storage.persisted()`. WebKit grants the request by heuristics, such as whether the site is running as a home-screen web app. [WebKit][wk-storage], [MDN][mdn-quota] | The PWA must request persistent mode and show the user whether it was granted. Without it, workflows and history can be evicted. | Documented. **Proven** on the owner's iPad: granted in the home-screen app, refused in a Safari tab (P-2, §6.1) |
 | C-113 | Safari's seven-day cap on script-writable storage applies to Safari itself; home-screen web apps keep their own days-of-use counter. Reports of the real behaviour are inconsistent. [Apple forum][af-710157], [WebKit bug 211775][wk-211775] | Don't rely on Safari tabs for data. Use the installed app only. | Reported |
-| C-114 | A home-screen web app and Safari don't share storage, even on the same origin. [WebKit bug 181849][wk-181849] | Data created in a Safari tab won't appear in the installed app. The PWA should tell users to install it before creating workflows. | Reported (P-2) |
+| C-114 | A home-screen web app and Safari don't share storage, even on the same origin. [WebKit bug 181849][wk-181849] | Data created in a Safari tab won't appear in the installed app. The PWA should tell users to install it before creating workflows. | **Proven** (P-2, §6.1) |
 | C-115 | The Origin Private File System is available from iOS 15.2. Writing through `createSyncAccessHandle()` works only inside a worker. [WebKit][wk-opfs], [WebKit bug 231706][wk-231706] | A possible store for larger data or a future SQLite-in-WebAssembly adapter. Not needed for the MVP (IndexedDB, D-008). | Documented |
 | C-116 | Browser storage is tied to the site's origin. GitHub Pages serves every Pages site of an account from `rekase27.github.io`, so they share one origin. (ADR-0003 §3) | Changing the PWA's address later loses stored data. Any other Pages site under the account could read NEXUS's browser storage, so NEXUS must not store secrets there (see SECURITY-SPEC). | Documented (web origin model) |
 
@@ -57,7 +57,7 @@ Browser behaviour changes between OS releases. Re-check every **Reported** and *
 | # | Constraint | Effect on NEXUS | Confidence |
 |---|---|---|---|
 | C-141 | Safari on iOS doesn't support `showSaveFilePicker` or `showOpenFilePicker`, and WebKit opposes them on security grounds. [caniuse][ciu-save], [web-features][wf-fsa] | The PWA can't write into a folder the user picks. Save File in the PWA offers a download or share sheet (D-026). | Documented (compatibility data) |
-| C-142 | How a download from a home-screen web app reaches the Files app (download attribute, share sheet) wasn't confirmed by the sources checked. | Save File's PWA behaviour must be proved before the workflow spec fixes it. | To prove (P-3) |
+| C-142 | How a download from a home-screen web app reaches the Files app (download attribute, share sheet) wasn't confirmed by the sources checked. | Save File's PWA behaviour must be proved before the workflow spec fixes it. A plain download is **not reliable**: in the home-screen app it opened the file as a page; in a Safari tab it once opened as a page and once saved to Downloads. The share sheet works: from the home-screen app it saved the file to Files. Save File in the PWA should therefore use the share sheet. | **Proven** (P-3, §6.1) |
 
 ### 1.6 Notifications
 
@@ -107,6 +107,18 @@ These are small experiments on the owner's iPad, recorded with device, iPadOS ve
 
 Running these proofs needs a test page hosted on GitHub Pages. That is a small piece of code, so it needs the product owner's approval before it is written.
 
+### 6.1 Results
+
+Run by the product owner on 8 December 2026 from the page `proofs/platform/` served by GitHub Pages. Device: iPad, Safari 27.2 (the user agent reports desktop mode, so the exact iPadOS version isn't shown). Only runs opened as the home-screen app count as proof. Safari-tab runs are listed for comparison.
+
+| Proof | Home-screen app (counts) | Safari tab (comparison) | Conclusion |
+|---|---|---|---|
+| **P-1** Leaving the app | Nine breaks of 1.7–68.3 s: at most 6 ticks ran each time, against 7–273 expected (the 68.3 s break: 5 of 273). Saved progress intact every time. Twice restored from the back-forward cache. | Five breaks of 1.6–26.3 s: 0–3 ticks ran each time. Saved progress intact. Once the page was reloaded while away. | Execution stops within about a second of leaving the app, and the page may be reloaded. Saved state survives. A run left going at 09:18 did not continue after the restart; only its saved progress remained. Confirms C-103: the PWA runs only in the foreground, must save progress before each step, and must resume from saved state rather than expect a run to continue. |
+| **P-2** Keeping data | Persistent mode **granted**. A marker saved in a Safari tab at 09:12:51 was **not** visible in the app at 09:14. | Persistent mode **refused** in every attempt. | Confirms C-112's heuristic (granted only to the installed app) and C-114 (separate storage). After the owner restarted the iPad, a fresh launch at 09:22 still had both copies of the 09:21:09 marker, and persistent mode was still granted. |
+| **P-3** Saving a file | Download opened the file as a page; nothing saved. **Share sheet saved the file to Files** (09:16:48). | One download opened as a page; a later one saved to Files → Downloads. One share attempt was cancelled (AbortError). | A plain download can't be relied on for Save File. The share sheet works, so Save File in the PWA should offer the share sheet (the user picks where to save). Consistent with D-026 ("offers the file"); the workflow spec fixes the details. |
+
+A preview run inside Claude's artifact viewer was also made. It doesn't count: the frame refused persistent mode and blocked database writes, as expected.
+
 ## 7. Minimum versions
 
 | Target | Minimum | Because |
@@ -123,7 +135,7 @@ Running these proofs needs a test page hosted on GitHub Pages. That is a small p
 | Reviewed by | Product owner |
 | Approved on | 8 December 2026 |
 | Changes requested | None |
-| Proof results | Pending: P-1, P-2, P-3 (D-036) |
+| Proof results | P-1, P-2 and P-3 recorded 8 December 2026 (§6.1), including the restart check. None pending. |
 
 ## Sources
 
