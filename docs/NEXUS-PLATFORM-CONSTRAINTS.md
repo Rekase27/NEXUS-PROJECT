@@ -1,6 +1,6 @@
 # NEXUS Platform Constraints
 
-**Status:** Draft v0.1, not yet reviewed by the product owner  
+**Status:** Approved v1.0 (product owner, 8 December 2026). Rows marked *To prove* stay provisional until proofs P-1 to P-3 are recorded.  
 **Sources checked:** 7 December 2026  
 **Scope:** Verified limits of the runtimes and services the MVP depends on: Safari home-screen web apps (the PWA), the Node worker, GitHub Codespaces and GitHub Pages. Other specifications must design around these limits rather than assume them away.
 
@@ -114,6 +114,16 @@ Running these proofs needs a test page hosted on GitHub Pages. That is a small p
 | iPadOS / iOS | 17 | C-111 (equal storage quota for home-screen apps). Also covers C-115 and C-121. |
 | Browser | Safari, installed to the home screen | C-113, C-114 |
 | Node.js | 24 LTS (as installed in the Codespace, ADR-0003) | C-302 if `node:sqlite` is chosen |
+
+
+## Approval
+
+| Field | Value |
+|---|---|
+| Reviewed by | Product owner |
+| Approved on | 8 December 2026 |
+| Changes requested | None |
+| Proof results | Pending: P-1, P-2, P-3 (D-036) |
 
 ## Sources
 

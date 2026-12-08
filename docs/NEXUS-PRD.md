@@ -1,6 +1,6 @@
 # NEXUS Product Requirements (PRD)
 
-**Status:** Draft v0.1, not yet reviewed by the product owner  
+**Status:** Approved v1.0 (product owner, 8 December 2026)  
 **Date:** 7 December 2026  
 **Owner:** Product owner (approval required to become Approved)  
 **Scope:** What NEXUS is, who it is for, what the MVP must and must not do. Technical design belongs to the other specifications listed in [`docs/README.md`](README.md).
@@ -149,8 +149,8 @@ The full-product targets in roadmap Phase 15 remain the direction, with the Appl
 
 | Field | Value |
 |---|---|
-| Reviewed by | — |
-| Approved on | — |
-| Changes requested | — |
+| Reviewed by | Product owner |
+| Approved on | 8 December 2026 |
+| Changes requested | None |
 
-This document is a Draft until the product owner reviews it and fills in this table.
+Approved as written (decision log D-035). Changes now follow the change-control rule: a decision-log entry or ADR first, then an update to this document. The open questions in §9 stay open and are settled in the documents named there.
