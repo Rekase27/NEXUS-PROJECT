@@ -86,12 +86,12 @@ Adapter interfaces, their transaction rules and their error behaviour are define
 
 Runtimes report what they can do; nodes declare what they need; the engine refuses to run a node whose needs aren't met and says why (ARCH §5.2; roadmap §2 principle 4).
 
-Capabilities the MVP needs, as proposed (the final vocabulary is set by the connector specification):
+Capabilities the MVP needs. The full vocabulary is in the connector specification §4:
 
 | Capability | Node worker | PWA |
 |---|---|---|
 | `network.outbound` (any host) | Yes | No |
-| `network.outbound.browser` (hosts that allow CORS) | — | Yes (ADR-0002 §3) |
+| `network.outbound.cors` (HTTPS to hosts that allow CORS) | — | Yes (ADR-0002 §3; name set by the connector spec, D-041) |
 | `files.write.folder` | Yes | No |
 | `files.offer.download` | No | Yes (C-141, P-3, D-038) |
 | `execution.background` | Yes | No (C-101, C-103) |
@@ -194,7 +194,7 @@ Proofs 1, 5 and 6 need code, so they don't gate Phase 0. They become early accep
 | A-2 | ~~Save File in the PWA~~ Resolved by D-038: download, saved to Files with a tap. | Resolved |
 | A-3 | Worker SQLite library and adapter transaction rules | DATABASE-SPEC |
 | A-4 | Credential handling in the worker and the PWA | SECURITY-SPEC |
-| A-5 | Final capability vocabulary | CONNECTOR-SPEC |
+| A-5 | ~~Final capability vocabulary~~ Resolved: connector spec §4 (D-041) | Resolved |
 | A-6 | Single-runner mechanism per store | EXECUTION-SPEC |
 | A-7 | GitHub Pages source once the PWA exists | Product owner, at increment 2 |
 

@@ -1,6 +1,6 @@
 # NEXUS Workflow Specification
 
-**Status:** Draft v0.1, not yet reviewed by the product owner  
+**Status:** Approved v1.0 (product owner, 8 December 2026)  
 **Date:** 8 December 2026  
 **Scope:** The workflow document: its JSON format, nodes, ports and edges, the configuration of the five MVP nodes, the template language that refers to data, validation, limits, versioning and migration, import and export. How an execution runs, is saved and recovers is the execution spec's job. What node types and capabilities are is in the connector spec.
 
@@ -21,7 +21,7 @@
 - **The trigger is a node.** There is no separate top-level `trigger` field, so the trigger is defined once (§4.3).
 - **Edges connect named ports.** Condition has `true` and `false` outputs, and every node except the trigger has an `error` output, so branches and error handling are part of the graph (§5).
 - **Every node pins a `typeVersion`,** separate from the document's `schemaVersion` (§4, §11).
-- **Data is referenced with a small template language,** `{{ nodes.fetch.output.body }}`. It reads values; it can't compute or run code. Condition uses structured rules, not text expressions (§7). This is the proposed answer to the expression-language question the decision log left open.
+- **Data is referenced with a small template language,** `{{ nodes.fetch.output.body }}`. It reads values; it can't compute or run code. Condition uses structured rules, not text expressions (§7). This settles the expression-language question the decision log left open (ADR-0004).
 - **Workflows hold no secrets and no device paths,** so the same file runs in the worker and the PWA (§12).
 - **What a workflow needs is worked out from its nodes,** not declared separately, so it can't go out of date (§14).
 
@@ -306,9 +306,9 @@ Sends its input down the `true` or the `false` port, unchanged.
 
 ## 7. Templates and references
 
-This is the proposed answer to the open "expression and data-reference language" item. It's deliberately small: it **reads** values and puts them in place, and nothing else. There are no operators, functions or code, so it can't run arbitrary code (architecture §8 rule 4; PRD §7) and needs no general parser (consistency review K-12). Comparisons are done by Condition's structured rules (§6.3) and reshaping by Transform/JSON (§6.4).
+This settles the decision log's open "expression and data-reference language" item (ADR-0004). It's deliberately small: it **reads** values and puts them in place, and nothing else. There are no operators, functions or code, so it can't run arbitrary code (architecture §8 rule 4; PRD §7) and needs no general parser (consistency review K-12). Comparisons are done by Condition's structured rules (§6.3) and reshaping by Transform/JSON (§6.4).
 
-On approval this choice is recorded as an ADR, as the decision log's "Required follow-up records" asks for the workflow expression language.
+This choice is recorded in [ADR-0004](decisions/ADR-0004-workflow-template-language.md).
 
 ### 7.1 Syntax
 
@@ -487,7 +487,7 @@ The PWA shows this list with the workflow. The command-line interface prints it 
 
 | # | Item | Owner |
 |---|---|---|
-| W-1 | Approve the template language and structured Condition rules (§7, §6.3); record as an ADR | Product owner |
+| W-1 | ~~Approve the template language and structured Condition rules~~ Resolved: ADR-0004 | Resolved |
 | W-2 | How credentials are supplied and stored; until then HTTP Request takes none | SECURITY-SPEC |
 | W-3 | Final secret-name list and size limits | SECURITY-SPEC |
 | W-4 | Retry, final execution status after handled errors, and recovery | EXECUTION-SPEC |
@@ -498,8 +498,8 @@ The PWA shows this list with the workflow. The command-line interface prints it 
 
 | Field | Value |
 |---|---|
-| Reviewed by | — |
-| Approved on | — |
-| Changes requested | — |
+| Reviewed by | Product owner |
+| Approved on | 8 December 2026 |
+| Changes requested | None |
 
-This document is a Draft until the product owner reviews it and fills in this table.
+Approved as written (D-041). Further changes follow change control.

@@ -31,6 +31,7 @@ If the order doesn't settle a conflict, stop and ask the product owner.
 | [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md) | Accepted | Cross-platform pivot; which roadmap sections it supersedes; precedence |
 | [ADR-0002](decisions/ADR-0002-headless-node-worker-and-build-order.md) | Accepted | Shared engine in a headless Node worker; build order |
 | [ADR-0003](decisions/ADR-0003-repository-layout-tooling-and-phase-1-gating.md) | Accepted | Repository layout, tooling, PWA hosting, phase gates |
+| [ADR-0004](decisions/ADR-0004-workflow-template-language.md) | Accepted | Workflow template language and structured conditions |
 
 ## Phase 0 specification set
 
@@ -42,8 +43,8 @@ The roadmap's eight required documents plus three added specifications (decision
 | 2 | [`NEXUS-PLATFORM-CONSTRAINTS.md`](NEXUS-PLATFORM-CONSTRAINTS.md) *(added)* | Approved 2026-12-08; proofs P-1 to P-3 complete | Verified limits of Safari PWAs, the Node worker, Codespaces and the optional VPS, with sources | PRD | Architecture, execution, security |
 | 3 | [`NEXUS-ENGINEERING-RULES.md`](NEXUS-ENGINEERING-RULES.md) | Approved 2026-12-08 | Permanent rules from roadmap Part IV, plus document precedence | — | All implementation |
 | 4 | [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) | Approved 2026-12-08 | Consolidates the revised architecture and ADR-0001 to ADR-0003 | PRD, platform constraints | Phase 1 |
-| 5 | [`NEXUS-WORKFLOW-SPEC.md`](NEXUS-WORKFLOW-SPEC.md) | Draft | Workflow schema, ports, triggers, expressions, versioning | Architecture, connector spec | Phase 2 |
-| 6 | [`NEXUS-CONNECTOR-SPEC.md`](NEXUS-CONNECTOR-SPEC.md) *(added)* | Draft | Node vs connector, capability vocabulary, manifest | Architecture | Phase 3 |
+| 5 | [`NEXUS-WORKFLOW-SPEC.md`](NEXUS-WORKFLOW-SPEC.md) | Approved 2026-12-08 | Workflow schema, ports, triggers, expressions, versioning | Architecture, connector spec | Phase 2 |
+| 6 | [`NEXUS-CONNECTOR-SPEC.md`](NEXUS-CONNECTOR-SPEC.md) *(added)* | Approved 2026-12-08 | Node vs connector, capability vocabulary, manifest | Architecture | Phase 3 |
 | 7 | `NEXUS-EXECUTION-SPEC.md` *(added)* | Not started | State machine, checkpoints, ownership, uncertain outcomes, recovery per runtime | Workflow spec, platform constraints | Phase 3 |
 | 8 | `NEXUS-DATABASE-SPEC.md` | Not started | Storage-adapter contract, SQLite schema, migrations, sync-ready identifiers | Execution spec | Phase 4 |
 | 9 | `NEXUS-SECURITY-SPEC.md` | Not started | Threat model, credentials (including the PWA policy), SSRF, expression safety, audit | Workflow, connector, database specs | Phase 5 |

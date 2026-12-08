@@ -1,6 +1,6 @@
 # NEXUS Connector Specification
 
-**Status:** Draft v0.1, not yet reviewed by the product owner  
+**Status:** Approved v1.0 (product owner, 8 December 2026)  
 **Date:** 8 December 2026  
 **Scope:** What a node type and a connector are, the capability vocabulary that runtimes report and nodes require, the node manifest every node type must have, the contract a node implementation follows, and the normalized error model. It also fixes the connector manifest format for roadmap Phase 6, which isn't built in the MVP.
 
@@ -395,14 +395,14 @@ The testing standards will set the details. This spec requires:
 | C-3 | Idempotency-key support for HTTP Request (`key-supported`) | Post-MVP; EXECUTION-SPEC |
 | C-4 | MCP representation and tool pinning | Roadmap Phase 11 |
 | C-5 | Exact retry policy per side-effect and idempotency class | EXECUTION-SPEC |
-| C-6 | On approval, update architecture §5 to use `network.outbound.cors` (change control) | Product owner |
+| C-6 | ~~Update architecture §5 to use `network.outbound.cors`~~ Done under D-041 | Resolved |
 
 ## 15. Approval
 
 | Field | Value |
 |---|---|
-| Reviewed by | — |
-| Approved on | — |
-| Changes requested | — |
+| Reviewed by | Product owner |
+| Approved on | 8 December 2026 |
+| Changes requested | None |
 
-This document is a Draft until the product owner reviews it and fills in this table.
+Approved as written (D-041). Further changes follow change control.
