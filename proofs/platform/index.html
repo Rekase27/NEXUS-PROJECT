@@ -267,7 +267,8 @@ $('p3share').addEventListener('click', async () => {
 });
 $('p3where').addEventListener('change', () => {
   const w = $('p3where').value; if (!w) return;
-  verdict(3, w === 'Nothing happened' ? 'Not saved' : 'Saved', w === 'Nothing happened' ? 'warn' : 'ok'); report();
+  const saved = /^Files app|^Saved through/.test(w);
+  verdict(3, saved ? 'Saved' : 'Not saved', saved ? 'ok' : 'warn'); report();
 });
 
 // Report
