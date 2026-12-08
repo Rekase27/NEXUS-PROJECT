@@ -40,8 +40,8 @@ The roadmap's eight required documents plus three added specifications (decision
 |---|---|---|---|---|---|
 | 1 | [`NEXUS-PRD.md`](NEXUS-PRD.md) | Approved 2026-12-08 | Users, MVP scope, five MVP nodes, non-goals | — | Phase 1 (MVP node list) |
 | 2 | [`NEXUS-PLATFORM-CONSTRAINTS.md`](NEXUS-PLATFORM-CONSTRAINTS.md) *(added)* | Approved 2026-12-08; proofs P-1 to P-3 complete | Verified limits of Safari PWAs, the Node worker, Codespaces and the optional VPS, with sources | PRD | Architecture, execution, security |
-| 3 | [`NEXUS-ENGINEERING-RULES.md`](NEXUS-ENGINEERING-RULES.md) | Draft | Permanent rules from roadmap Part IV, plus document precedence | — | All implementation |
-| 4 | [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) | Draft | Consolidates the revised architecture and ADR-0001 to ADR-0003 | PRD, platform constraints | Phase 1 |
+| 3 | [`NEXUS-ENGINEERING-RULES.md`](NEXUS-ENGINEERING-RULES.md) | Approved 2026-12-08 | Permanent rules from roadmap Part IV, plus document precedence | — | All implementation |
+| 4 | [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) | Approved 2026-12-08 | Consolidates the revised architecture and ADR-0001 to ADR-0003 | PRD, platform constraints | Phase 1 |
 | 5 | `NEXUS-WORKFLOW-SPEC.md` | Not started | Workflow schema, ports, triggers, expressions, versioning | Architecture, connector spec | Phase 2 |
 | 6 | `NEXUS-CONNECTOR-SPEC.md` *(added)* | Not started | Node vs connector, capability vocabulary, manifest | Architecture | Phase 3 |
 | 7 | `NEXUS-EXECUTION-SPEC.md` *(added)* | Not started | State machine, checkpoints, ownership, uncertain outcomes, recovery per runtime | Workflow spec, platform constraints | Phase 3 |
@@ -51,14 +51,14 @@ The roadmap's eight required documents plus three added specifications (decision
 | 11 | `NEXUS-IMPLEMENTATION-PLAN.md` | Not started | The single phase plan; replaces roadmap Parts I–II for sequencing | All of the above | All phases |
 | — | [`NEXUS-ROADMAP-TRACEABILITY.md`](NEXUS-ROADMAP-TRACEABILITY.md) *(added)* | Draft | Maps every roadmap requirement to where it went | Updated with each spec | Phase 0 acceptance |
 
-Phase 0 is accepted only when every document above is Approved, every traceability row has a final status, and the Phase 0 technical proofs (revised architecture §9, items 1, 2, 5 and 6) have run and are documented.
+Phase 0 is accepted only when every document above is Approved, every traceability row has a final status, and the PWA storage proofs have run (done: platform constraints §6.1). Architecture proofs 1, 5 and 6 are early acceptance tests in Phases 1–3 instead (D-039).
 
 ## Sources and reviews
 
 | Document | Status | Notes |
 |---|---|---|
 | [Original roadmap](NEXUS-Development-and-Integration-Roadmap.md) | Reference, partly superseded | Kept unchanged. See ADR-0001 for superseded sections and the traceability table for everything else. |
-| [Revised cross-platform architecture](NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md) | Reference, partly superseded by ADRs | Will be consolidated into `NEXUS-ARCHITECTURE.md`. |
+| [Revised cross-platform architecture](NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md) | Reference, superseded | Consolidated into the approved `NEXUS-ARCHITECTURE.md` (D-040). |
 | [Workspace review](NEXUS-ROADMAP-WORKSPACE-REVIEW.md) | Reference | R1–R6 dispositions are in the decision log. R3 is superseded. |
 | [Phase 0 readiness review](NEXUS-PHASE-0-READINESS-REVIEW.md) | Reference | Swift-specific recommendations are superseded (ADR-0001). |
 | [Cross-platform consistency review](NEXUS-PHASE-0-CROSS-PLATFORM-CONSISTENCY-REVIEW.pdf) | Reference | Findings X-, M- and K- are to be resolved in the specifications. |

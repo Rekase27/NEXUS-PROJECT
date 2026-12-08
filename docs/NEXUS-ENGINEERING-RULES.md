@@ -1,6 +1,6 @@
 # NEXUS Engineering Rules
 
-**Status:** Draft v0.1, not yet reviewed by the product owner  
+**Status:** Approved v1.0 (product owner, 8 December 2026)  
 **Date:** 8 December 2026  
 **Scope:** Permanent rules for everyone who changes this repository, people and AI agents alike. They apply in every phase unless a later ADR changes them.
 
@@ -163,8 +163,8 @@ If the repository contradicts the approved architecture, stop and report before 
 
 | Field | Value |
 |---|---|
-| Reviewed by | — |
-| Approved on | — |
-| Changes requested | — |
+| Reviewed by | Product owner |
+| Approved on | 8 December 2026 |
+| Changes requested | None |
 
-This document is a Draft until the product owner reviews it and fills in this table.
+Approved as written (D-040). Further changes follow change control (§2).

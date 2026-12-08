@@ -1,6 +1,6 @@
 # NEXUS Architecture
 
-**Status:** Draft v0.1, not yet reviewed by the product owner  
+**Status:** Approved v1.0 (product owner, 8 December 2026)  
 **Date:** 8 December 2026  
 **Scope:** The system's runtimes, packages, boundaries and responsibilities for the MVP, and how later capabilities attach. Detailed contracts belong to the workflow, connector, execution, database and security specifications.
 
@@ -75,7 +75,7 @@ The engine receives everything platform-specific through adapters supplied by th
 |---|---|---|---|
 | Execution store (workflows, executions, checkpoints, operations) | SQLite | IndexedDB | DATABASE-SPEC |
 | HTTP | Node's HTTP client | Browser `fetch`, subject to CORS | CONNECTOR-SPEC |
-| File output (Save File) | Write into a configured folder | Share sheet (proposed D-038) | WORKFLOW-SPEC |
+| File output (Save File) | Write into a configured folder | Download, which the user saves to Files with a tap; share sheet as a possible alternative (D-038) | WORKFLOW-SPEC |
 | Clock and timers | Node | Browser | EXECUTION-SPEC |
 | Single-runner lock | Process-level lock | Web Locks API, available (C-121) | EXECUTION-SPEC |
 | Credentials | Open | Open; no secrets in browser storage (C-116) | SECURITY-SPEC |
@@ -93,7 +93,7 @@ Capabilities the MVP needs, as proposed (the final vocabulary is set by the conn
 | `network.outbound` (any host) | Yes | No |
 | `network.outbound.browser` (hosts that allow CORS) | — | Yes (ADR-0002 §3) |
 | `files.write.folder` | Yes | No |
-| `files.offer.share` | No | Yes (C-141, P-3) |
+| `files.offer.download` | No | Yes (C-141, P-3, D-038) |
 | `execution.background` | Yes | No (C-101, C-103) |
 
 ## 6. Execution model
@@ -155,7 +155,7 @@ From the PRD §5.3 and ADR-0002 §4, updated by proof P-3:
 | HTTP Request | Any host | Only hosts that allow browser requests (CORS); no proxy (D-026) |
 | Condition | Supported | Supported |
 | Transform/JSON | Supported | Supported |
-| Save File | Writes into a configured folder | Offers the file through the share sheet (proposed D-038; a plain download was unreliable in P-3) |
+| Save File | Writes into a configured folder | Offers the file as a download; the user taps to save it to Files (D-038) |
 
 ## 11. Deferred architecture
 
@@ -177,21 +177,21 @@ From ARCH §9:
 
 | # | Proof | Status |
 |---|---|---|
-| 1 | The engine runs in both the browser and Node without platform APIs leaking into shared packages | **Not run.** Needs code; candidate for early Phase 1–3 work with approval. |
+| 1 | The engine runs in both the browser and Node without platform APIs leaking into shared packages | **Moved** to Phases 1–3 as an acceptance test (D-039) |
 | 2 | PWA storage durability | **Done:** platform proofs P-1 to P-3 (platform constraints §6.1) |
 | 3 | Tauri packaging | Deferred with the desktop app |
 | 4 | Desktop worker lifecycle | Deferred with the desktop app |
-| 5 | The builder can represent branching, errors, ports and versioned nodes | **Not run.** Belongs with the workflow spec and increment 2. |
-| 6 | Shared fixtures pass in browser and Node | **Not run.** Becomes the conformance suite in `packages/testing`. |
+| 5 | The builder can represent branching, errors, ports and versioned nodes | **Moved:** the workflow format is checked in Phase 2; the visual builder in increment 2 (D-039) |
+| 6 | Shared fixtures pass in browser and Node | **Moved** to Phases 1–3 as the conformance suite in `packages/testing` (D-039) |
 
-Proofs 1, 5 and 6 need code. ADR-0003 already allows tooling-only Phase 1 to start before every specification is accepted (D-020, D-031). Whether these proofs gate Phase 0 acceptance, or move into Phases 1–3 as early acceptance tests, needs the product owner's decision (§13, A-1).
+Proofs 1, 5 and 6 need code, so they don't gate Phase 0. They become early acceptance tests in the phases that build the code they test (D-039).
 
 ## 13. Open items
 
 | # | Item | Owner |
 |---|---|---|
-| A-1 | Do proofs 1, 5 and 6 gate Phase 0 acceptance, or become early Phase 1–3 acceptance tests? | Product owner |
-| A-2 | Save File in the PWA uses the share sheet (proposed D-038) | Product owner |
+| A-1 | ~~Do proofs 1, 5 and 6 gate Phase 0?~~ Resolved by D-039: no, they move into Phases 1–3. | Resolved |
+| A-2 | ~~Save File in the PWA~~ Resolved by D-038: download, saved to Files with a tap. | Resolved |
 | A-3 | Worker SQLite library and adapter transaction rules | DATABASE-SPEC |
 | A-4 | Credential handling in the worker and the PWA | SECURITY-SPEC |
 | A-5 | Final capability vocabulary | CONNECTOR-SPEC |
@@ -202,8 +202,8 @@ Proofs 1, 5 and 6 need code. ADR-0003 already allows tooling-only Phase 1 to sta
 
 | Field | Value |
 |---|---|
-| Reviewed by | — |
-| Approved on | — |
-| Changes requested | — |
+| Reviewed by | Product owner |
+| Approved on | 8 December 2026 |
+| Changes requested | Save File keeps the download (D-038); proofs 1, 5 and 6 move into Phases 1–3 (D-039) |
 
-This document is a Draft until the product owner reviews it and fills in this table.
+Approved with those changes (D-040). Further changes follow change control.
