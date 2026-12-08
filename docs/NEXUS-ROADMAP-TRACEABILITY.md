@@ -59,7 +59,7 @@ Abbreviations: **DL** decision log, **ARCH** revised cross-platform architecture
 | T-114 | Phase 1 logging and diagnostics without secrets | Carried | — | IMPLEMENTATION-PLAN, SECURITY-SPEC |
 | T-115 | Phase 1 Apple build environment constraint | Superseded | ADR-0001, D-010 | — |
 | T-120 | Phase 2 workflow definition tasks (format, nodes, connections, validation, variables, triggers, requirements, errors, versioning, import/export, compatibility) | Carried | — | WORKFLOW-SPEC |
-| T-121 | Phase 2 schema example | Modified: illustrative only; schema gaps to fix (RR §3) | WR R5 | WORKFLOW-SPEC |
+| T-121 | Phase 2 schema example | Modified: illustrative only; schema gaps fixed in WORKFLOW-SPEC §2 | WR R5, D-041 | WORKFLOW-SPEC |
 | T-122 | Phase 2 acceptance criteria | Carried | — | WORKFLOW-SPEC, TESTING-STANDARDS |
 | T-130 | Phase 3 engine tasks | Carried | — | EXECUTION-SPEC |
 | T-131 | Phase 3 five initial nodes | Modified: AI Generate replaced by Transform/JSON | D-025 | PRD |
@@ -74,7 +74,7 @@ Abbreviations: **DL** decision log, **ARCH** revised cross-platform architecture
 | T-153 | Phase 5 storage principles: SQLite authoritative, sync not a queue, server secrets server-side | Carried | — | DATABASE-SPEC |
 | T-154 | Phase 5 "iCloud Drive stores user files" | Deferred with the native app | D-028 | — |
 | T-160 | Phase 6 connector framework tasks | Carried; deferred post-MVP except what HTTP Request needs | D-027 | CONNECTOR-SPEC |
-| T-161 | Phase 6 manifest with device-named runtimes | Modified: capability vocabulary | ARCH §5.2, ADR-0002 §3 | CONNECTOR-SPEC |
+| T-161 | Phase 6 manifest with device-named runtimes | Modified: capability vocabulary (CONNECTOR-SPEC §4) | ARCH §5.2, ADR-0002 §3, D-041 | CONNECTOR-SPEC |
 | T-162 | Phase 6 integration categories: Apple | Deferred with the native app | D-028 | — |
 | T-163 | Phase 6 integration categories: Core, AI, Developer, MCP | Carried; deferred post-MVP except HTTP | D-027 | CONNECTOR-SPEC |
 | T-170 | Phase 7 NexusAI (all tasks, requirements, acceptance) | Deferred (post-MVP) | D-025, D-027 | ARCHITECTURE |

@@ -149,13 +149,14 @@ Recorded 7 December 2026. The product owner asked for a Phase 0 documentation fo
 | D-038 | Save File in the PWA keeps the **download** (D-026 unchanged). In the home-screen app the downloaded file opens, and the user taps to save it to Files; the product owner confirmed this works. The share sheet also saves the file (proof P-3) and may be offered as an alternative; the workflow specification decides. PRD §5.3 needs no change. | Approved by the product owner, 8 December 2026 | Platform constraints §6.1; `NEXUS-ARCHITECTURE.md` §10 |
 | D-039 | Architecture proofs 1 (engine runs in browser and Node with no platform APIs in shared packages), 5 (the workflow format can express branching, errors, ports and versioned nodes) and 6 (shared fixtures give the same results in browser and Node) do **not** gate Phase 0. They become early acceptance tests: proof 1 and 6 in Phases 1–3 as the engine and `packages/testing` are built, proof 5 in Phase 2 for the workflow format, with the visual builder confirmed in increment 2. | Approved by the product owner, 8 December 2026 | `NEXUS-ARCHITECTURE.md` §12 |
 | D-040 | The product owner approved `NEXUS-ENGINEERING-RULES.md` and `NEXUS-ARCHITECTURE.md`. The revised cross-platform architecture becomes a reference document, superseded where `NEXUS-ARCHITECTURE.md` differs. | Approved by the product owner, 8 December 2026 | Both documents' approval tables |
+| D-041 | The product owner approved `NEXUS-WORKFLOW-SPEC.md` and `NEXUS-CONNECTOR-SPEC.md`, including the read-only `{{ }}` template language and structured Condition rules (recorded as ADR-0004). The capability `network.outbound.browser` proposed in the architecture is named `network.outbound.cors`; architecture §5 is updated to match. | Approved by the product owner, 8 December 2026 | ADR-0004; both specs' approval tables |
 
 **Deliberately left open** (not decided under the delegation, because they need evidence or a proof):
 
 | Item | Assigned to |
 |---|---|
 | SQLite library for the Node worker, and the storage-adapter transaction contract | `NEXUS-DATABASE-SPEC.md`, with a proof |
-| Expression and data-reference language | `NEXUS-WORKFLOW-SPEC.md` |
+| ~~Expression and data-reference language~~ | Resolved: ADR-0004 (D-041) |
 | Whether PWA foreground execution must survive a reload in the MVP, given browser storage eviction | `NEXUS-EXECUTION-SPEC.md`, after `NEXUS-PLATFORM-CONSTRAINTS.md` |
 | Credential policy for the PWA | `NEXUS-SECURITY-SPEC.md` |
 | One-runner-per-device locking | `NEXUS-EXECUTION-SPEC.md` |
