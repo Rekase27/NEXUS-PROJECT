@@ -22,6 +22,9 @@ See [ADR-0002](docs/decisions/ADR-0002-headless-node-worker-and-build-order.md) 
 
 | Document | Purpose |
 |---|---|
+| [Documentation index](docs/README.md) | Every document, its status and the precedence order |
+| [Product requirements (draft)](docs/NEXUS-PRD.md) | MVP scope and non-goals |
+| [Roadmap traceability (draft)](docs/NEXUS-ROADMAP-TRACEABILITY.md) | Where every roadmap requirement went |
 | [Decision log](docs/NEXUS-PHASE-0-DECISION-LOG.md) | Approved and open decisions |
 | [Architecture Decision Records](docs/decisions/) | Individual finalized decisions |
 | [Cross-platform architecture](docs/NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md) | Current architecture proposal |
