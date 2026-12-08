@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXUS proofs">
+<title>NEXUS Platform Proofs</title>
+<meta name="claude:search" content="A test bench page that checks what an installed Safari web app on iPad or iPhone can do. It runs three checks: whether work stops when you leave the app, whether stored data is kept, and where a saved file ends up. It looks like a black-and-white checklist with a mint results panel and a copyable report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical test bench, plain and exact
+   IDEA a printed calibration checklist: each proof a numbered row with a verdict stamp
+   PICTURE the three proof panels themselves, each with a live verdict
+   COLOUR white and black, one mint field for the environment readout; night black with mint ink
+   TYPE Space Grotesk 700 for titles and verdicts, Inter for text
+   LAYOUT environment strip on top, three proof panels in one column, report last; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:light-dark(#b8f5d0,#123a26);--mink:light-dark(#0b0b0b,#b8f5d0);--line:light-dark(#d8d8d8,#2c2c2c);--soft:light-dark(#5a5a5a,#a9a9a9);--warn:light-dark(#9a3b00,#ffb37a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:900px;margin:0 auto}
+h1,h2,.verdict{font-family:"Space Grotesk",Inter,sans-serif}
+h1{font-size:clamp(32px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0}
+p{margin:0 0 10px;max-width:68ch}
+.lead{color:var(--soft)}
+.env{background:var(--mint);color:var(--mink)}
+.envgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 24px;margin-top:14px}
+.envgrid div{border-top:1px solid color-mix(in srgb,var(--mink) 30%,transparent);padding-top:6px}
+.envgrid b{display:block;font-size:13px;font-weight:600;opacity:.8}
+.envgrid span{font-variant-numeric:tabular-nums}
+.banner{margin-top:14px;padding:10px 14px;border:2px solid var(--mink);font-weight:600}
+.banner[hidden]{display:none}
+.proof{border-top:2px solid var(--ink);padding-top:18px;margin-top:28px}
+.proof:first-child{margin-top:0}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.verdict{font-size:15px;font-weight:700;padding:4px 10px;border:2px solid var(--ink);white-space:nowrap}
+.verdict.ok{background:var(--mint);color:var(--mink);border-color:var(--mint)}
+.verdict.warn{color:var(--warn);border-color:var(--warn)}
+ol{margin:6px 0 12px;padding-left:22px}
+li{margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.sec{background:transparent;color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid #3fbf7f;outline-offset:2px}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+.out{font-variant-numeric:tabular-nums;border-left:3px solid var(--line);padding:4px 0 4px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;min-height:1.5em}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:220px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:no-preference){.verdict{transition:background .3s,color .3s}}
+</style>
+</head>
+<body>
+<header class="band env">
+  <div class="wrap">
+    <h1>NEXUS platform proofs</h1>
+    <p>Three checks from the platform constraints document (P-1 to P-3). Run each one, then copy the report at the bottom and send it back.</p>
+    <div class="envgrid" id="env"></div>
+    <div class="banner" id="banner" hidden></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="proof" id="p1">
+      <div class="head"><h2>P-1 · Leaving the app</h2><span class="verdict" id="v1">Not run</span></div>
+      <p>Does work keep running when you switch to another app, and is saved progress intact when you come back?</p>
+      <ol>
+        <li>Tap <b>Start</b>. A counter ticks four times a second and saves its progress.</li>
+        <li>Switch to another app for about 30 seconds, then come back.</li>
+        <li>Read the verdict. Repeat once with a longer break (a few minutes) if you can.</li>
+      </ol>
+      <div class="btns"><button id="p1start">Start</button><button class="sec" id="p1stop" disabled>Stop</button></div>
+      <div class="out" id="o1">Counter idle.</div>
+    </section>
+
+    <section class="proof" id="p2">
+      <div class="head"><h2>P-2 · Keeping data</h2><span class="verdict" id="v2">Not run</span></div>
+      <p>Does iPadOS agree to keep this app's data, and is data shared between a Safari tab and the home-screen app?</p>
+      <ol>
+        <li>Tap <b>Ask to keep data</b> and note the answer.</li>
+        <li>Tap <b>Save a marker</b>. It records when and where (Safari tab or home-screen app) it was saved.</li>
+        <li>Open this page the other way (tab vs home-screen app). If the marker is missing there, storage is separate.</li>
+        <li>Later, restart the iPad and open it again: the marker should still be listed.</li>
+      </ol>
+      <div class="btns"><button id="p2persist">Ask to keep data</button><button class="sec" id="p2mark">Save a marker</button></div>
+      <div class="out" id="o2">Checking for markers…</div>
+    </section>
+
+    <section class="proof" id="p3">
+      <div class="head"><h2>P-3 · Saving a file</h2><span class="verdict" id="v3">Not run</span></div>
+      <p>Where does a file saved by the app end up? Try each button, then check the Files app.</p>
+      <div class="btns"><button id="p3dl">Download file</button><button class="sec" id="p3share">Share file</button></div>
+      <div class="out" id="o3">No file saved yet.</div>
+      <label for="p3where">Where did the file end up?</label>
+      <select id="p3where">
+        <option value="">Choose…</option>
+        <option>Files app, Downloads folder</option>
+        <option>Saved through the share sheet</option>
+        <option>Opened as a page, not saved</option>
+        <option>Nothing happened</option>
+      </select>
+    </section>
+
+    <section class="proof">
+      <div class="head"><h2>Report</h2></div>
+      <p>This updates as you test. Copy it and paste it back to Claude.</p>
+      <textarea id="report" readonly aria-label="Test report"></textarea>
+      <div class="btns"><button id="copy">Copy report</button><button class="sec" id="clear">Clear test data</button></div>
+      <p class="small" id="copymsg"></p>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => new Date(t).toLocaleString();
+const R = { env: {}, p1: [], p2: [], p3: [] };
+
+let framed = false;
+try { framed = window.self !== window.top; } catch (e) { framed = true; }
+const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const ctx = standalone ? 'home-screen app' : (framed ? 'preview frame' : 'browser tab');
+const osm = navigator.userAgent.match(/OS (\d+)[_.](\d+)/);
+const os = osm ? 'iOS/iPadOS ' + osm[1] + '.' + osm[2] : (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'iPadOS (desktop mode)' : 'Not iOS');
+
+const ls = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+let dbp = null;
+const db = () => dbp || (dbp = new Promise((res) => {
+  try {
+    const r = indexedDB.open('nexus-proof', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => res(null);
+  } catch (e) { res(null); }
+}));
+const idb = async (mode, fn) => {
+  const d = await db(); if (!d) return null;
+  return new Promise(res => {
+    try {
+      const tx = d.transaction('kv', mode); const st = tx.objectStore('kv'); const q = fn(st);
+      tx.oncomplete = () => res(q && 'result' in q ? q.result : true);
+      tx.onerror = tx.onabort = () => res(null);
+    } catch (e) { res(null); }
+  });
+};
+const iget = k => idb('readonly', s => s.get(k));
+const iset = (k, v) => idb('readwrite', s => s.put(v, k));
+
+function verdict(n, text, kind) { const v = $('v' + n); v.textContent = text; v.className = 'verdict' + (kind ? ' ' + kind : ''); }
+function out(n, text) { $('o' + n).textContent = text; }
+function rec(sec, line) { R[sec].push(new Date().toLocaleTimeString() + '  ' + line); report(); }
+
+function report() {
+  const e = R.env;
+  const lines = ['NEXUS platform proofs report', 'Date: ' + new Date().toLocaleString(), 'Opened as: ' + ctx, 'System: ' + os, 'User agent: ' + navigator.userAgent, ''];
+  for (const k of Object.keys(e)) lines.push(k + ': ' + e[k]);
+  lines.push('', 'P-1 Leaving the app: ' + $('v1').textContent, ...R.p1, '', 'P-2 Keeping data: ' + $('v2').textContent, ...R.p2, '', 'P-3 Saving a file: ' + $('v3').textContent, ...R.p3);
+  const w = $('p3where').value; if (w) lines.push('Where it ended up: ' + w);
+  if (ctx !== 'home-screen app') lines.push('', 'NOTE: not run from the home-screen app, so these results do not count as proof.');
+  $('report').value = lines.join('\n');
+}
+
+async function env() {
+  const e = R.env;
+  e['Web Locks'] = 'locks' in navigator ? 'available' : 'missing';
+  e['IndexedDB'] = (await db()) ? 'works' : 'blocked';
+  e['Origin private files'] = navigator.storage && navigator.storage.getDirectory ? 'available' : 'missing';
+  e['Share files'] = navigator.canShare ? 'available' : 'missing';
+  try { e['Data kept (persisted)'] = navigator.storage && navigator.storage.persisted ? ((await navigator.storage.persisted()) ? 'yes' : 'no') : 'unsupported'; } catch (x) { e['Data kept (persisted)'] = 'error'; }
+  try { if (navigator.storage && navigator.storage.estimate) { const q = await navigator.storage.estimate(); e['Storage quota'] = Math.round((q.quota || 0) / 1048576).toLocaleString() + ' MB'; } } catch (x) { e['Storage quota'] = 'error'; }
+  const cells = [['Opened as', ctx], ['System', os], ...Object.entries(e)];
+  $('env').innerHTML = cells.map(([k, v]) => '<div><b>' + esc(k) + '</b><span>' + esc(v) + '</span></div>').join('');
+  const b = $('banner');
+  if (ctx !== 'home-screen app') {
+    b.hidden = false;
+    b.textContent = ctx === 'preview frame'
+      ? 'Preview only: this frame blocks downloads, sharing and parts of storage. Results count only when opened from the NEXUS home-screen app.'
+      : 'Opened in a Safari tab. Use this for the tab side of P-2; the other results count only from the home-screen app.';
+  }
+  report();
+}
+
+// P-1
+const TICK = 250; let timer = null, n = 0, hiddenAt = 0, nAtHide = 0;
+function tick() { n++; ls.set('nexus-proof-hb', { n, t: Date.now(), running: true }); if (n % 8 === 0) iset('hb', { n, t: Date.now() }); out(1, 'Running: ' + n + ' ticks saved.'); }
+$('p1start').addEventListener('click', () => {
+  n = 0; clearInterval(timer); timer = setInterval(tick, TICK);
+  $('p1start').disabled = true; $('p1stop').disabled = false;
+  verdict(1, 'Running'); rec('p1', 'Started in ' + ctx);
+});
+$('p1stop').addEventListener('click', () => {
+  clearInterval(timer); timer = null; ls.set('nexus-proof-hb', { n, t: Date.now(), running: false });
+  $('p1start').disabled = false; $('p1stop').disabled = true; rec('p1', 'Stopped at ' + n + ' ticks');
+});
+document.addEventListener('visibilitychange', async () => {
+  if (!timer) return;
+  if (document.hidden) { hiddenAt = Date.now(); nAtHide = n; rec('p1', 'Left the app at tick ' + n); return; }
+  const gap = (Date.now() - hiddenAt) / 1000, ran = n - nAtHide, expected = Math.round(gap * 1000 / TICK);
+  const saved = ls.get('nexus-proof-hb'), savedDb = await iget('hb');
+  const paused = ran < expected * 0.1;
+  verdict(1, paused ? 'Paused while away' : 'Kept running', paused ? 'warn' : 'ok');
+  const msg = 'Away ' + gap.toFixed(1) + ' s. Ticks while away: ' + ran + ' of ' + expected + ' expected. Saved progress: ' + (saved ? 'intact (tick ' + saved.n + ')' : 'missing') + '; database copy: ' + (savedDb ? 'tick ' + savedDb.n : 'missing') + '.';
+  out(1, msg); rec('p1', msg);
+});
+window.addEventListener('pageshow', ev => { if (ev.persisted) rec('p1', 'Page restored from the back-forward cache'); });
+
+// P-2
+async function showMarkers() {
+  const a = ls.get('nexus-proof-marker'), b = await iget('marker');
+  const lines = [];
+  if (!a && !b) lines.push('No marker found here.');
+  if (a) lines.push('Local storage marker: saved ' + fmt(a.t) + ' from the ' + a.ctx + '.');
+  if (b) lines.push('Database marker: saved ' + fmt(b.t) + ' from the ' + b.ctx + '.');
+  out(2, lines.join('\n'));
+  return lines;
+}
+$('p2persist').addEventListener('click', async () => {
+  let r = 'unsupported';
+  try { if (navigator.storage && navigator.storage.persist) r = (await navigator.storage.persist()) ? 'granted' : 'refused'; } catch (e) { r = 'error: ' + e.name; }
+  verdict(2, 'Keep data: ' + r, r === 'granted' ? 'ok' : 'warn');
+  rec('p2', 'Asked to keep data: ' + r + ' (opened as ' + ctx + ')');
+  env();
+});
+$('p2mark').addEventListener('click', async () => {
+  const m = { t: Date.now(), ctx };
+  const okLs = ls.set('nexus-proof-marker', m), okDb = await iset('marker', m);
+  rec('p2', 'Saved marker from ' + ctx + ' (local storage ' + (okLs ? 'ok' : 'failed') + ', database ' + (okDb ? 'ok' : 'failed') + ')');
+  (await showMarkers()).forEach(l => rec('p2', l));
+});
+
+// P-3
+function makeFile() {
+  const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  const text = 'NEXUS proof file\nSaved ' + d.toLocaleString() + ' from the ' + ctx + '.\n';
+  return new File([text], 'nexus-proof-' + stamp + '.txt', { type: 'text/plain' });
+}
+$('p3dl').addEventListener('click', () => {
+  try {
+    const f = makeFile(), u = URL.createObjectURL(f), a = document.createElement('a');
+    a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    out(3, 'Download started for ' + f.name + '. Check the Files app, then choose below.');
+    verdict(3, 'Check Files'); rec('p3', 'Download requested: ' + f.name);
+  } catch (e) { out(3, 'Download failed: ' + e.name); verdict(3, 'Download failed', 'warn'); rec('p3', 'Download failed: ' + e.name); }
+});
+$('p3share').addEventListener('click', async () => {
+  const f = makeFile();
+  if (!navigator.canShare || !navigator.canShare({ files: [f] })) { out(3, 'Sharing files is not available here.'); rec('p3', 'Share not available'); return; }
+  try { await navigator.share({ files: [f], title: f.name }); out(3, 'Share sheet completed for ' + f.name + '.'); verdict(3, 'Shared', 'ok'); rec('p3', 'Share completed: ' + f.name); }
+  catch (e) { out(3, 'Share ended: ' + e.name); rec('p3', 'Share ended: ' + e.name); }
+});
+$('p3where').addEventListener('change', () => {
+  const w = $('p3where').value; if (!w) return;
+  verdict(3, w === 'Nothing happened' ? 'Not saved' : 'Saved', w === 'Nothing happened' ? 'warn' : 'ok'); report();
+});
+
+// Report
+$('copy').addEventListener('click', async () => {
+  report();
+  try { await navigator.clipboard.writeText($('report').value); $('copymsg').textContent = 'Report copied.'; }
+  catch (e) { $('report').select(); $('copymsg').textContent = 'Copying is blocked here. The report is selected: copy it by hand.'; }
+});
+$('clear').addEventListener('click', async () => {
+  ls.del('nexus-proof-hb'); ls.del('nexus-proof-marker');
+  await idb('readwrite', s => s.clear());
+  R.p1 = []; R.p2 = []; R.p3 = []; ['1', '2', '3'].forEach(k => verdict(k, 'Not run'));
+  out(1, 'Counter idle.'); out(3, 'No file saved yet.'); $('p3where').value = '';
+  await showMarkers(); report();
+});
+
+(async () => {
+  const hb = ls.get('nexus-proof-hb');
+  if (hb && hb.running) rec('p1', 'Found an unfinished run from ' + fmt(hb.t) + ' (tick ' + hb.n + '): the page was reloaded while away.');
+  (await showMarkers()).forEach(l => R.p2.push('On open: ' + l));
+  await env();
+})();
+}
+</script>
+</body>
+</html>
