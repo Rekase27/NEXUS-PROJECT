@@ -1,0 +1,9 @@
+{
+  "name": "NEXUS platform proofs",
+  "short_name": "NEXUS proofs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b8f5d0"
+}
