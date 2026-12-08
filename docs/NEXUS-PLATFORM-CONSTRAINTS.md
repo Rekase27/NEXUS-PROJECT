@@ -57,7 +57,7 @@ Browser behaviour changes between OS releases. Re-check every **Reported** and *
 | # | Constraint | Effect on NEXUS | Confidence |
 |---|---|---|---|
 | C-141 | Safari on iOS doesn't support `showSaveFilePicker` or `showOpenFilePicker`, and WebKit opposes them on security grounds. [caniuse][ciu-save], [web-features][wf-fsa] | The PWA can't write into a folder the user picks. Save File in the PWA offers a download or share sheet (D-026). | Documented (compatibility data) |
-| C-142 | How a download from a home-screen web app reaches the Files app (download attribute, share sheet) wasn't confirmed by the sources checked. | Save File's PWA behaviour must be proved before the workflow spec fixes it. A plain download is **not reliable**: in the home-screen app it opened the file as a page; in a Safari tab it once opened as a page and once saved to Downloads. The share sheet is still to be tested. | Partly proven (P-3, §6.1) |
+| C-142 | How a download from a home-screen web app reaches the Files app (download attribute, share sheet) wasn't confirmed by the sources checked. | Save File's PWA behaviour must be proved before the workflow spec fixes it. A plain download is **not reliable**: in the home-screen app it opened the file as a page; in a Safari tab it once opened as a page and once saved to Downloads. The share sheet works: from the home-screen app it saved the file to Files. Save File in the PWA should therefore use the share sheet. | **Proven** (P-3, §6.1) |
 
 ### 1.6 Notifications
 
@@ -113,9 +113,9 @@ Run by the product owner on 8 December 2026 from the page `proofs/platform/` ser
 
 | Proof | Home-screen app (counts) | Safari tab (comparison) | Conclusion |
 |---|---|---|---|
-| **P-1** Leaving the app | Two breaks of 16.7 s and 3.1 s: 6 of 67 and 0 of 13 expected ticks ran. Saved progress intact both times. Once restored from the back-forward cache. | Five breaks of 1.6–26.3 s: 0–3 ticks ran each time. Saved progress intact. Once the page was reloaded while away. | Execution stops within about a second of leaving the app, and the page may be reloaded. Saved state survives. Confirms C-103: the PWA runs only in the foreground and must save progress before each step. |
+| **P-1** Leaving the app | Nine breaks of 1.7–68.3 s: at most 6 ticks ran each time, against 7–273 expected (the 68.3 s break: 5 of 273). Saved progress intact every time. Twice restored from the back-forward cache. | Five breaks of 1.6–26.3 s: 0–3 ticks ran each time. Saved progress intact. Once the page was reloaded while away. | Execution stops within about a second of leaving the app, and the page may be reloaded. Saved state survives. Confirms C-103: the PWA runs only in the foreground and must save progress before each step. |
 | **P-2** Keeping data | Persistent mode **granted**. A marker saved in a Safari tab at 09:12:51 was **not** visible in the app at 09:14. | Persistent mode **refused** in every attempt. | Confirms C-112's heuristic (granted only to the installed app) and C-114 (separate storage). Survival after a device restart is still to be tested. |
-| **P-3** Saving a file | Download opened the file as a page; nothing saved. Share sheet not tried. | One download opened as a page; a later one saved to Files → Downloads. One share attempt was cancelled (AbortError). | A plain download can't be relied on for Save File. The share sheet must be tested from the home-screen app before the workflow spec fixes Save File's PWA behaviour. |
+| **P-3** Saving a file | Download opened the file as a page; nothing saved. **Share sheet saved the file to Files** (09:16:48). | One download opened as a page; a later one saved to Files → Downloads. One share attempt was cancelled (AbortError). | A plain download can't be relied on for Save File. The share sheet works, so Save File in the PWA should offer the share sheet (the user picks where to save). Consistent with D-026 ("offers the file"); the workflow spec fixes the details. |
 
 A preview run inside Claude's artifact viewer was also made. It doesn't count: the frame refused persistent mode and blocked database writes, as expected.
 
@@ -135,7 +135,7 @@ A preview run inside Claude's artifact viewer was also made. It doesn't count: t
 | Reviewed by | Product owner |
 | Approved on | 8 December 2026 |
 | Changes requested | None |
-| Proof results | P-1 and P-2 recorded 8 December 2026 (§6.1). Pending: P-3 share sheet; P-2 survival after a device restart. |
+| Proof results | P-1, P-2 and P-3 recorded 8 December 2026 (§6.1). Pending: P-2 survival after a device restart. |
 
 ## Sources
 
