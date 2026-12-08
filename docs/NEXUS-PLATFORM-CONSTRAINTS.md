@@ -1,6 +1,6 @@
 # NEXUS Platform Constraints
 
-**Status:** Approved v1.0 (product owner, 8 December 2026). Rows marked *To prove* stay provisional until proofs P-1 to P-3 are recorded.  
+**Status:** Approved v1.0 (product owner, 8 December 2026). Proofs P-1 to P-3 recorded the same day (§6.1).  
 **Sources checked:** 7 December 2026  
 **Scope:** Verified limits of the runtimes and services the MVP depends on: Safari home-screen web apps (the PWA), the Node worker, GitHub Codespaces and GitHub Pages. Other specifications must design around these limits rather than assume them away.
 
@@ -113,8 +113,8 @@ Run by the product owner on 8 December 2026 from the page `proofs/platform/` ser
 
 | Proof | Home-screen app (counts) | Safari tab (comparison) | Conclusion |
 |---|---|---|---|
-| **P-1** Leaving the app | Nine breaks of 1.7–68.3 s: at most 6 ticks ran each time, against 7–273 expected (the 68.3 s break: 5 of 273). Saved progress intact every time. Twice restored from the back-forward cache. | Five breaks of 1.6–26.3 s: 0–3 ticks ran each time. Saved progress intact. Once the page was reloaded while away. | Execution stops within about a second of leaving the app, and the page may be reloaded. Saved state survives. Confirms C-103: the PWA runs only in the foreground and must save progress before each step. |
-| **P-2** Keeping data | Persistent mode **granted**. A marker saved in a Safari tab at 09:12:51 was **not** visible in the app at 09:14. | Persistent mode **refused** in every attempt. | Confirms C-112's heuristic (granted only to the installed app) and C-114 (separate storage). Survival after a device restart is still to be tested. |
+| **P-1** Leaving the app | Nine breaks of 1.7–68.3 s: at most 6 ticks ran each time, against 7–273 expected (the 68.3 s break: 5 of 273). Saved progress intact every time. Twice restored from the back-forward cache. | Five breaks of 1.6–26.3 s: 0–3 ticks ran each time. Saved progress intact. Once the page was reloaded while away. | Execution stops within about a second of leaving the app, and the page may be reloaded. Saved state survives. A run left going at 09:18 did not continue after the restart; only its saved progress remained. Confirms C-103: the PWA runs only in the foreground, must save progress before each step, and must resume from saved state rather than expect a run to continue. |
+| **P-2** Keeping data | Persistent mode **granted**. A marker saved in a Safari tab at 09:12:51 was **not** visible in the app at 09:14. | Persistent mode **refused** in every attempt. | Confirms C-112's heuristic (granted only to the installed app) and C-114 (separate storage). After the owner restarted the iPad, a fresh launch at 09:22 still had both copies of the 09:21:09 marker, and persistent mode was still granted. |
 | **P-3** Saving a file | Download opened the file as a page; nothing saved. **Share sheet saved the file to Files** (09:16:48). | One download opened as a page; a later one saved to Files → Downloads. One share attempt was cancelled (AbortError). | A plain download can't be relied on for Save File. The share sheet works, so Save File in the PWA should offer the share sheet (the user picks where to save). Consistent with D-026 ("offers the file"); the workflow spec fixes the details. |
 
 A preview run inside Claude's artifact viewer was also made. It doesn't count: the frame refused persistent mode and blocked database writes, as expected.
@@ -135,7 +135,7 @@ A preview run inside Claude's artifact viewer was also made. It doesn't count: t
 | Reviewed by | Product owner |
 | Approved on | 8 December 2026 |
 | Changes requested | None |
-| Proof results | P-1, P-2 and P-3 recorded 8 December 2026 (§6.1). Pending: P-2 survival after a device restart. |
+| Proof results | P-1, P-2 and P-3 recorded 8 December 2026 (§6.1), including the restart check. None pending. |
 
 ## Sources
 
