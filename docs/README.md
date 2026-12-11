@@ -58,6 +58,7 @@ Phase 0 is accepted only when every document above is Approved, every traceabili
 
 | Document | Status | Notes |
 |---|---|---|
+| [Phase 0 work summary](NEXUS-PHASE-0-WORK-SUMMARY.md) | Report | Everything written, changed and reviewed in Phase 0 so far. |
 | [Original roadmap](NEXUS-Development-and-Integration-Roadmap.md) | Reference, partly superseded | Kept unchanged. See ADR-0001 for superseded sections and the traceability table for everything else. |
 | [Revised cross-platform architecture](NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md) | Reference, superseded | Consolidated into the approved `NEXUS-ARCHITECTURE.md` (D-040). |
 | [Workspace review](NEXUS-ROADMAP-WORKSPACE-REVIEW.md) | Reference | R1–R6 dispositions are in the decision log. R3 is superseded. |
