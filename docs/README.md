@@ -45,11 +45,11 @@ The roadmap's eight required documents plus three added specifications (decision
 | 4 | [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) | Approved 2026-12-08 | Consolidates the revised architecture and ADR-0001 to ADR-0003 | PRD, platform constraints | Phase 1 |
 | 5 | [`NEXUS-WORKFLOW-SPEC.md`](NEXUS-WORKFLOW-SPEC.md) | Approved 2026-12-08 | Workflow schema, ports, triggers, expressions, versioning | Architecture, connector spec | Phase 2 |
 | 6 | [`NEXUS-CONNECTOR-SPEC.md`](NEXUS-CONNECTOR-SPEC.md) *(added)* | Approved 2026-12-08 | Node vs connector, capability vocabulary, manifest | Architecture | Phase 3 |
-| 7 | `NEXUS-EXECUTION-SPEC.md` *(added)* | Not started | State machine, checkpoints, ownership, uncertain outcomes, recovery per runtime | Workflow spec, platform constraints | Phase 3 |
-| 8 | `NEXUS-DATABASE-SPEC.md` | Not started | Storage-adapter contract, SQLite schema, migrations, sync-ready identifiers | Execution spec | Phase 4 |
-| 9 | `NEXUS-SECURITY-SPEC.md` | Not started | Threat model, credentials (including the PWA policy), SSRF, expression safety, audit | Workflow, connector, database specs | Phase 5 |
-| 10 | `NEXUS-TESTING-STANDARDS.md` | Not started | Test strategy, shared conformance fixtures, reliability tests | All of the above | All implementation |
-| 11 | `NEXUS-IMPLEMENTATION-PLAN.md` | Not started | The single phase plan; replaces roadmap Parts I–II for sequencing | All of the above | All phases |
+| 7 | [`NEXUS-EXECUTION-SPEC.md`](NEXUS-EXECUTION-SPEC.md) *(added)* | Draft | State machine, checkpoints, ownership, uncertain outcomes, recovery per runtime | Workflow spec, platform constraints | Phase 3 |
+| 8 | [`NEXUS-DATABASE-SPEC.md`](NEXUS-DATABASE-SPEC.md) | Draft | Storage-adapter contract, SQLite schema, migrations, sync-ready identifiers | Execution spec | Phase 4 |
+| 9 | [`NEXUS-SECURITY-SPEC.md`](NEXUS-SECURITY-SPEC.md) | Draft | Threat model, credentials (including the PWA policy), SSRF, expression safety, audit | Workflow, connector, database specs | Phase 5 |
+| 10 | [`NEXUS-TESTING-STANDARDS.md`](NEXUS-TESTING-STANDARDS.md) | Draft | Test strategy, shared conformance fixtures, reliability tests | All of the above | All implementation |
+| 11 | [`NEXUS-IMPLEMENTATION-PLAN.md`](NEXUS-IMPLEMENTATION-PLAN.md) | Draft | The single phase plan; replaces roadmap Parts I–II for sequencing | All of the above | All phases |
 | — | [`NEXUS-ROADMAP-TRACEABILITY.md`](NEXUS-ROADMAP-TRACEABILITY.md) *(added)* | Draft | Maps every roadmap requirement to where it went | Updated with each spec | Phase 0 acceptance |
 
 Phase 0 is accepted only when every document above is Approved, every traceability row has a final status, and the PWA storage proofs have run (done: platform constraints §6.1). Architecture proofs 1, 5 and 6 are early acceptance tests in Phases 1–3 instead (D-039).
