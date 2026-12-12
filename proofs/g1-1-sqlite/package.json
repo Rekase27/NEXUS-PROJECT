@@ -1,0 +1,9 @@
+{
+  "name": "nexus-proof-g1-1-sqlite",
+  "private": true,
+  "description": "Gate 1 proof G1-1 (DB-P1). Proof code only, not shipped (D-051).",
+  "type": "module",
+  "devDependencies": {
+    "better-sqlite3": "13.2.0"
+  }
+}

@@ -199,7 +199,7 @@ Each item needs its own approval, and some need money or hardware. Order follows
 A box is ticked only when the product owner approves that gate's completion report.
 
 - [x] Gate 0: specifications reconciled and approved (12 December 2026, D-048)
-- [ ] Gate 1: feasibility proofs recorded — G1-1 started (D-051)
+- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence recorded 12 Dec 2026 ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); macOS and Windows outstanding
 - [ ] Gate 2: reliable single-runtime engine (Phases 1 to 5)
 - [ ] Gate 3a: iOS/iPadOS PWA
 - [ ] Gate 3b: user-owned server runtime
