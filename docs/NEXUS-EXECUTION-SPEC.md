@@ -87,7 +87,7 @@ No implementation, dependency, schema or mechanism is approved by this document.
 
 ## 6. Run lifecycle
 
-### 6.1 Run states (Approved vocabulary, T2 and overlay)
+### 6.1 Run states (Approved: T2, overlay, EX-02 and D-046)
 
 | State | Meaning |
 |---|---|
@@ -99,38 +99,41 @@ No implementation, dependency, schema or mechanism is approved by this document.
 | `cancelled` | Cancellation finished and no unresolved side effect remains. |
 | `interrupted` | The runtime stopped or lost authority before a known outcome. Needs inspection. |
 | `needs_attention` | An outcome or recovery decision can't be resolved safely by automation. |
+| `on_hold` | Safely parked while diagnosis, a manual fix or another recovery decision is pending. It doesn't occupy the runtime's active runner. |
+| `recovering` | An authorized recovery action is being carried out and its postconditions checked. |
+| `awaiting_approval` | A specific recovery or resume plan is waiting for the user's explicit approval. |
 
 `waiting` is **reserved** for a future wait primitive (T2). It isn't used in the first release, and listing it doesn't approve any wait mechanism.
 
-**Open (conflict to resolve, OQ-1):** on 8 December 2026 the product owner approved a larger EX-02 state model that also contains `on_hold` (safely parked; releases the active runner), `recovering` (an authorized recovery is running and being verified) and `awaiting_approval` (a specific plan is waiting for the user). The later T2 decision (10 December) and the 11 December overlay list only the eight states above. Whether T2 replaced those three states or simply didn't restate them isn't recorded. This draft uses the eight states and doesn't remove the three; the product owner must decide.
+**Decided (D-046, 12 December 2026):** the product owner kept the three EX-02 states `on_hold`, `recovering` and `awaiting_approval` (approved 8 December 2026) alongside the eight states listed by T2 and the 11 December overlay. The run-state model therefore has these eleven states.
+
+**Run isolation (Approved, EX-02):** a run parked in `on_hold` releases the single active runner for its store, so a separate new run can start from its beginning. Each run keeps its own identity, checkpoints, node attempts, operation records and history. This doesn't allow parallel execution on one runner. A new run is still blocked or warned when it could duplicate an unresolved external side effect or conflict with a protected resource.
 
 ### 6.2 Transition rules (Approved)
 
 - Only explicitly allowed transitions may happen (T2).
-- `interrupted` requires inspection before recovery. It may return to `starting` only after a compatible checkpoint, safe ownership, operation reconciliation and explicit user approval are established (T2, EX-01).
+- `interrupted` requires inspection before recovery. It returns to execution only after a compatible checkpoint, safe ownership, operation reconciliation and explicit user approval are established (T2, EX-01), through `awaiting_approval` and `recovering` (§6.3).
 - `needs_attention` has no automatic transition. Resolution and any later recovery need an auditable decision and explicit user approval (T2).
 - `cancelled` isn't confirmed while an in-flight side effect is unresolved (T2, EX-11).
 - An earlier terminal or interrupted record is never overwritten to make history look uninterrupted (T5).
 
-### 6.3 Candidate transition table (Proposed)
+### 6.3 Transitions (Approved direction, EX-02 and D-046; guards Proposed)
 
-| From | To | Guard |
+| From | Allowed next states | Guard (Proposed) |
 |---|---|---|
-| `queued` | `starting` | A runtime claims the persisted run. |
-| `queued` | `cancelled` | Cancellation accepted before any node starts. |
-| `starting` | `running` | Validation passes; the initial checkpoint is persisted. |
-| `starting` | `failed` | Structural, workflow, capability or initialization validation fails. |
-| `starting` | `cancelled` | Cancellation accepted before execution begins. |
-| `running` | `succeeded` | No required work remains, and no failure or operation is unresolved. |
-| `running` | `failed` | An unhandled failure stops the run. |
-| `running` | `cancelled` | Cancellation acknowledged and every in-flight effect is known. |
-| `running` | `interrupted` | Runtime loss detected. |
-| `running` | `needs_attention` | An operation's outcome or a safe continuation can't be established. |
-| `interrupted` | `needs_attention` | Inspection finds an uncertain effect or an incompatible checkpoint. |
-| `interrupted` | `starting` | Approved recovery (§11), as a new execution attempt. |
-| `needs_attention` | — | No automatic transition. Allowed exits depend on OQ-1 and OQ-2. |
+| `queued` | `starting`, `cancelled` | A runtime claims the persisted run; or cancellation is accepted before any node starts. |
+| `starting` | `running`, `failed`, `cancelled` | Validation passes and the initial checkpoint is persisted; or validation fails; or cancellation is accepted before execution begins. |
+| `running` | `succeeded`, `on_hold`, `failed`, `cancelled`, `interrupted`, `needs_attention` | No required work or unresolved operation remains; or a failure needs diagnosis or a recovery decision; or an unhandled failure stops the run; or cancellation is acknowledged with every effect known; or runtime loss; or an outcome can't be established. |
+| `on_hold` | `recovering`, `awaiting_approval`, `failed`, `cancelled` | A policy-authorized low-risk recovery starts; or a plan needs the user; or the user or policy closes the run; or the user separately requests a safe cancellation. |
+| `recovering` | `running`, `on_hold`, `failed`, `needs_attention` | Postconditions verified; or recovery didn't work and the run is parked again; or it can't continue; or an uncertain effect appears. |
+| `awaiting_approval` | `recovering`, `on_hold`, `needs_attention` | The user approves that exact plan; or declines or withdraws approval (the run is parked, nothing else is authorized); or the situation becomes unsafe. |
+| `interrupted` | `awaiting_approval`, `needs_attention` | Inspection finds a safe, compatible checkpoint and a plan to propose; or it finds an uncertain effect or an incompatible checkpoint. |
+| `needs_attention` | `on_hold`, `failed` | Only through an auditable user decision; never automatically (T2). |
 
-The source table in the Notion draft is marked "for approval". If the EX-02 states are kept (OQ-1), the 8 December transition direction for them applies and this table must be redone.
+- A recovery that continues the run starts a **new Execution Attempt** under the same Run ID (T1). The route `interrupted` → `awaiting_approval` → `recovering` → `running` is how T2's "return to starting after explicit approval" is carried out.
+- A stale or materially changed plan is reassessed and approved again (T5).
+- `succeeded`, `failed` and `cancelled` are terminal.
+- **Open:** exact event guards, atomic persistence of each transition, and timeouts for `on_hold` and `awaiting_approval` (OQ-2).
 
 ### 6.4 Node states and handled errors
 
@@ -287,6 +290,8 @@ A run can be interrupted by app suspension, process exit, device shutdown, a cra
 7. After approval, continue the **same Run ID** from the last compatible safe checkpoint in a **new Execution Attempt**. Completed work isn't repeated just because the runtime restarted.
 8. **Append**, never rewrite: inspection evidence, diagnosis, the user's decision, the recovery attempt and its outcome. Dedicated operation records stay necessary; an event log alone isn't enough to settle side-effect outcomes (EX-01).
 
+In state terms: inspection happens while the run is `interrupted`; asking is `awaiting_approval`; the approved recovery is `recovering`, in a new Execution Attempt, then `running` (§6.3).
+
 If diagnosis fails or the AI provider is unavailable, the run stays safely stopped and the limitation is reported (EX-01 unknown-failure extension).
 
 **Open:** the safe-checkpoint compatibility rules, how approval is persisted and bound, and the recovery event model (OQ-7).
@@ -350,7 +355,7 @@ No general-purpose workflow credential vault. EX-16 approves only a dedicated AI
 
 - The AI Supervisor is **event-triggered**: unexpected failures, timeouts, interruptions, uncertain outcomes, capability loss, invalid output. Normal execution and deterministic branches don't invoke it. An error already handled by an explicit error path stays deterministic.
 - It diagnoses with bounded, read-only evidence and **recommends**. A deterministic Policy Engine **authorizes**. The execution engine performs only authorized actions. The Supervisor never mutates execution records, runs tools directly, or grants itself permission.
-- Automatic continuation after a failure is allowed only for an explicitly allowlisted, bounded, low-risk action that policy authorizes and whose postconditions are verified (EX-02 low-risk continuation A). This never applies to resuming an interrupted run (§11.2 step 5) or to uncertain side effects.
+- Automatic continuation after a failure is allowed only for an explicitly allowlisted, bounded, low-risk action that policy authorizes and whose postconditions are verified (EX-02 low-risk continuation A). In state terms: `running` → `on_hold` → `recovering` → `running`. This never applies to resuming an interrupted run (§11.2 step 5) or to uncertain side effects.
 - Unknown or unclassifiable failures fail closed: stop safely, keep the evidence, report facts and unknowns separately.
 
 The Supervisor's risk tiers, policy rules, approval behaviour and related decisions (EX-02 and EX-02-T01 onward in the Notion Execution Specification) belong to a separate AI supervision and policy specification, not yet written. This spec only fixes the boundary above.
@@ -359,8 +364,8 @@ The Supervisor's risk tiers, policy rules, approval behaviour and related decisi
 
 | ID | Question | Owner |
 |---|---|---|
-| OQ-1 | Do `on_hold`, `recovering` and `awaiting_approval` (EX-02, approved 8 December) remain in the run-state model after T2 (10 December) and the 11 December overlay, which list eight states? | **Product owner** |
-| OQ-2 | The allowed exits from `needs_attention` and `interrupted` once resolved: resume in a new attempt, fail, or (if OQ-1 keeps them) park in `on_hold`. | Product owner, then this spec |
+| OQ-1 | ~~Do `on_hold`, `recovering` and `awaiting_approval` remain in the run-state model?~~ **Decided:** kept (D-046, 12 December 2026). | Closed |
+| OQ-2 | Allowed exits are set by the EX-02 transition direction (§6.3). Remaining: exact event guards, atomic persistence of each transition, and timeouts for `on_hold` and `awaiting_approval`. | This spec, database spec |
 | OQ-3 | What counts as a "handled" error, and how a failed node inside a successful run is shown. | This spec, UI |
 | OQ-4 | Backoff values, total retry window and transient-error taxonomy per connector and platform. | This spec, connector spec |
 | OQ-5 | Workflow `retry.maxAttempts` 1–5 vs the ceiling of three attempts. *Product side settled by R3* (no limit looser than the ceiling). Remaining: reject at validation or cap at run time. | Technical; the workflow-spec change needs approval |
@@ -386,7 +391,7 @@ These map to Gate 1 and to the testing standards. None has been run.
 
 ## 17. Approval boundary
 
-This draft authorizes nothing to be built. It doesn't approve any schema, API, library, lock, lease, fencing or timing mechanism, numeric limit, security or privacy design, dependency, or code. Approving this specification later would approve the documented design, not its implementation, which needs separate approval (engineering rules §3; D-032). OQ-1 needs the product owner's decision. The Notion Master Project Handover (checked 12 December 2026) records both the 8 December EX-02 model and the 10 December T2 list without resolving them.
+This draft authorizes nothing to be built. It doesn't approve any schema, API, library, lock, lease, fencing or timing mechanism, numeric limit, security or privacy design, dependency, or code. Approving this specification later would approve the documented design, not its implementation, which needs separate approval (engineering rules §3; D-032). The run-state question (OQ-1) was decided by the product owner on 12 December 2026 (D-046).
 
 ---
 
@@ -394,7 +399,7 @@ This draft authorizes nothing to be built. It doesn't approve any schema, API, l
 
 | Earlier draft | This draft | Reason |
 |---|---|---|
-| States `pending`, `running`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled` | `queued`, `starting`, `running`, `succeeded`, `failed`, `cancelled`, `interrupted`, `needs_attention`; `waiting` reserved; EX-02 states flagged (OQ-1) | T2; overlay |
+| States `pending`, `running`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled` | Eleven states: `queued`, `starting`, `running`, `on_hold`, `recovering`, `awaiting_approval`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled`; `waiting` reserved | T2; overlay; EX-02; D-046 |
 | One execution ID per run | Run ID plus Execution Attempt ID; node attempts and operations separately identified | T1 |
 | Operation states `started`, `completed`, `failed`, `uncertain`, `resolved` | Six R1 outcomes; persisted states proposed only | R1 |
 | A single runner per store with a lock, a fencing token and a 30-second lease | Directions only (EX-06, EX-07); every mechanism open | Mechanisms open (D-044; engineering rules §6.8) |
