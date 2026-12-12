@@ -1,6 +1,6 @@
 # NEXUS Roadmap Traceability
 
-**Status:** Draft; reconciled with the approved decisions D-042 to D-045 on 11 December 2026  
+**Status:** **Approved** 12 December 2026 (D-048); reconciled with D-042 to D-047  
 **Source:** [`NEXUS-Development-and-Integration-Roadmap.md`](NEXUS-Development-and-Integration-Roadmap.md) ("RM"), which stays unchanged (decision D-024)  
 **Purpose:** Show where every roadmap requirement went, so none is dropped silently.
 
@@ -14,7 +14,7 @@
 | **Deferred** | Still intended, but outside the MVP. The reference says until when. |
 | **Open** | Not yet decided. The target document must decide it. |
 
-"Target" is the specification that must cover the requirement. Gate 0 can't pass while a row is still Open without an owner, or points to a target document that doesn't exist or doesn't cover it. EXECUTION-SPEC, DATABASE-SPEC, SECURITY-SPEC, TESTING-STANDARDS and IMPLEMENTATION-PLAN exist as Drafts (12 December 2026) and aren't approved. As of 12 December 2026 every row has a final status and every target document exists; coverage of the rows pointing to the new Drafts was checked, and gaps for T-200, T-230, T-233, T-250 and T-310 were filled (see the [Gate 0 review](NEXUS-GATE-0-REVIEW.md)).
+"Target" is the specification that must cover the requirement. Gate 0 can't pass while a row is still Open without an owner, or points to a target document that doesn't exist or doesn't cover it. EXECUTION-SPEC, DATABASE-SPEC, SECURITY-SPEC, TESTING-STANDARDS and IMPLEMENTATION-PLAN were approved on 12 December 2026 (D-048). As of 12 December 2026 every row has a final status and every target document exists; coverage of the rows pointing to the new Drafts was checked, and gaps for T-200, T-230, T-233, T-250 and T-310 were filled (see the [Gate 0 review](NEXUS-GATE-0-REVIEW.md)).
 
 **Reconciliation, 11 December 2026.** Rows T-002, T-004, T-006, T-007, T-013, T-015, T-016, T-102, T-113, T-131, T-150, T-152, T-160, T-163, T-170, T-191, T-194, T-201, T-221 and T-231 were updated for D-042 to D-045, as listed in the Notion Architecture Contracts & Validation Plan v0.1. "First-release direction" means approved product direction, not implemented or proven.
 

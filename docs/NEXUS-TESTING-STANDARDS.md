@@ -1,6 +1,6 @@
 # NEXUS Testing Standards
 
-**Status:** Draft v0.1, not yet approved by the product owner
+**Status:** **Approved** v1.0 (12 December 2026, D-048). Items labelled Proposed or Open inside it keep that label until separately decided.
 **Date:** 12 December 2026
 **Scope:** How NEXUS is tested and how test results count as evidence. It covers the kinds of test, the shared fixtures every runtime must pass, fault injection, determinism, CI gates, manual device checks, and how acceptance criteria and gate proofs are tied to tests.
 

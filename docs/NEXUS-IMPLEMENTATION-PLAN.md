@@ -1,6 +1,6 @@
 # NEXUS Implementation Plan
 
-**Status:** Draft v0.1, not yet approved by the product owner
+**Status:** **Approved** v1.0 (12 December 2026, D-048). Items labelled Proposed or Open inside it keep that label until separately decided.
 **Date:** 12 December 2026
 **Scope:** The order in which NEXUS is built, the gates between stages, what each stage delivers and how it is accepted. It replaces roadmap Parts I and II and decision D-016 for sequencing (ADR-0001; D-044). The roadmap's requirements still apply through the traceability table.
 
@@ -198,8 +198,8 @@ Each item needs its own approval, and some need money or hardware. Order follows
 
 A box is ticked only when the product owner approves that gate's completion report.
 
-- [ ] Gate 0: specifications reconciled and approved
-- [ ] Gate 1: feasibility proofs recorded
+- [x] Gate 0: specifications reconciled and approved (12 December 2026, D-048)
+- [ ] Gate 1: feasibility proofs recorded — G1-1 started (D-051)
 - [ ] Gate 2: reliable single-runtime engine (Phases 1 to 5)
 - [ ] Gate 3a: iOS/iPadOS PWA
 - [ ] Gate 3b: user-owned server runtime
