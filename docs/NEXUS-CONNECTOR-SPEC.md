@@ -390,7 +390,7 @@ The testing standards will set the details. This spec requires:
 
 | # | Item | Owner |
 |---|---|---|
-| C-1 | Private-address (SSRF) rules for the worker's HTTP Request node; required before any VPS (architecture §8 rule 6) | SECURITY-SPEC |
+| C-1 | Private-address (SSRF) rules for the HTTP Request node; required before it runs on any persistent runtime, not only a VPS (architecture §8 rule 6, reconciled for D-044). Proposed controls: security spec §8.2 (Draft). | SECURITY-SPEC |
 | C-2 | Credential storage per runtime, and when HTTP Request may use credentials | SECURITY-SPEC |
 | C-3 | Idempotency-key support for HTTP Request (`key-supported`) | Post-MVP; EXECUTION-SPEC |
 | C-4 | MCP representation and tool pinning | Roadmap Phase 11 |
