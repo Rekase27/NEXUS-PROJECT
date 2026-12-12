@@ -227,6 +227,35 @@ The proof areas are **Approved** (Section N). The itemized list below comes from
 
 The gap audit calls this list "Gate 2", but under the approved T8 sequence it belongs to Gate 5, MVP hardening. Its first three items repeat approved T5 release targets; the rest are Proposed. Critical conformance passes; high-risk approval-boundary tests pass; no blind retry of uncertain operations; dependencies are visible to users; failure behaviour is truthful; the privacy and security review is complete; and the staged implementation plan is approved.
 
+### 11.3 Integration matrix and end-to-end scenarios (roadmap Phase 13, reconciled)
+
+Integration tests start in Phase 3; Phase 13 is the final full-system gate, not the first run (engineering rules §9 rule 6). The roadmap's matrix, read against the approved first-release scope:
+
+| Roadmap integration | First-release form | Gate | Status |
+|---|---|---|---|
+| Workflow schema + engine | Definitions execute correctly | 2 | Carried |
+| Engine + SQLite | State persists and recovers | 2 | Carried |
+| Engine + connectors | The five official nodes (T3) | 2 | Carried |
+| Engine + AI | The AI Supervisor through the policy engine; AI workflow nodes are later | 5 track | Modified (T4; D-044) |
+| Engine + runtime coordinator | Eligibility and preference order for new runs (D-047) | 4 | Modified (Group A) |
+| iPad + iPhone sync; Apple + CloudKit | No sync in the first release | — | Deferred (database spec §11.3) |
+| Apple + VPS | Registration and new-run assignment with a user-owned server; no control of active runs | 4 | Modified (Group A; D-044) |
+| MCP + security | — | — | Deferred |
+| Builder + engine | The PWA builder matches execution behaviour | 3a | Carried |
+| VPS + database | Runs on a user-owned server survive restarts | 3b | Modified (D-044) |
+
+**End-to-end scenarios:**
+
+| Scenario | First-release form | Status |
+|---|---|---|
+| A. Local AI workflow | Needs an AI workflow node | Deferred until AI workflow nodes (the Supervisor is not a node) |
+| B. Apple ecosystem (Shortcuts) | — | Deferred with the native app |
+| C. Remote webhook | Public webhooks are not in the first release (Q1). **Proposed replacement:** scheduled trigger on a user-owned server → HTTP Request → Transform → Save File; the run survives a server restart and its history is complete. | Modified |
+| D. Interrupted execution | Per runtime: PWA reload and force-quit; process kill on desktop and server; recovery follows execution spec §11 | Carried |
+| E. Runtime incompatibility | A workflow needing a capability a runtime lacks fails validation with `CAPABILITY_MISSING` and is never silently run elsewhere; in Gate 4 it is assigned only to an eligible runtime | Carried |
+
+**Acceptance (carried from roadmap Phase 13):** all core scenarios pass; no silent data loss in defined failure tests; unsupported runtime execution is rejected; execution histories are complete; every failure scenario has documented recovery behaviour.
+
 ## 12. Approval boundary
 
 This document adds no dependency and authorizes no implementation. New test tools need the product owner's approval before they are installed (engineering rules §3). The tests in §11 are written when the phase that builds the behaviour starts, under the Gate 0 and Gate 1 sequence (D-044).

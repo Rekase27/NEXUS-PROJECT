@@ -14,7 +14,7 @@
 | **Deferred** | Still intended, but outside the MVP. The reference says until when. |
 | **Open** | Not yet decided. The target document must decide it. |
 
-"Target" is the specification that must cover the requirement. Gate 0 can't pass while a row is still Open without an owner, or points to a target document that doesn't exist or doesn't cover it. EXECUTION-SPEC, DATABASE-SPEC, SECURITY-SPEC, TESTING-STANDARDS and IMPLEMENTATION-PLAN exist as Drafts (12 December 2026) and aren't approved.
+"Target" is the specification that must cover the requirement. Gate 0 can't pass while a row is still Open without an owner, or points to a target document that doesn't exist or doesn't cover it. EXECUTION-SPEC, DATABASE-SPEC, SECURITY-SPEC, TESTING-STANDARDS and IMPLEMENTATION-PLAN exist as Drafts (12 December 2026) and aren't approved. As of 12 December 2026 every row has a final status and every target document exists; coverage of the rows pointing to the new Drafts was checked, and gaps for T-200, T-230, T-233, T-250 and T-310 were filled (see the [Gate 0 review](NEXUS-GATE-0-REVIEW.md)).
 
 **Reconciliation, 11 December 2026.** Rows T-002, T-004, T-006, T-007, T-013, T-015, T-016, T-102, T-113, T-131, T-150, T-152, T-160, T-163, T-170, T-191, T-194, T-201, T-221 and T-231 were updated for D-042 to D-045, as listed in the Notion Architecture Contracts & Validation Plan v0.1. "First-release direction" means approved product direction, not implemented or proven.
 
@@ -97,7 +97,7 @@ Abbreviations: **DL** decision log, **ARCH** revised cross-platform architecture
 | T-230 | Phase 13 integration test matrix | Carried; integration tests start in Phase 3 | RR O7, ARCH §8 | TESTING-STANDARDS |
 | T-231 | Phase 13 Scenario A (local AI workflow) | Deferred until AI workflow nodes; the Supervisor is not a node | D-025, D-044 | TESTING-STANDARDS |
 | T-232 | Phase 13 Scenario B (Shortcuts) | Deferred with the native app | D-028 | — |
-| T-233 | Phase 13 Scenarios C, D, E | Carried (C needs the VPS) | — | TESTING-STANDARDS |
+| T-233 | Phase 13 Scenarios C, D, E | D and E carried. C modified: public webhooks staged (Q1), replaced by a scheduled run on a user-owned server (testing standards §11.3) | D-044 | TESTING-STANDARDS |
 | T-240 | Phase 14 security, performance and reliability hardening | Carried; core threat model pulled into Phase 0 | RR O6 | SECURITY-SPEC, TESTING-STANDARDS |
 | T-250 | Phase 15 release tasks | Carried | — | IMPLEMENTATION-PLAN |
 | T-251 | Phase 15 target "Apple ecosystem: Shortcuts, CloudKit" | Modified | D-028 | PRD |
