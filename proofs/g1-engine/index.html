@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Gate 1 proof engine (G1-3, G1-4, G1-12)</title>
+<style>
+  body { font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0 auto; max-width: 760px; padding: 16px; color: #1a1a1a; }
+  h1 { font-size: 20px; } button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #888; background: #f4f4f4; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: 12px; border-radius: 8px; font-size: 13px; }
+  .note { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>NEXUS proof engine: browser run</h1>
+<p class="note">Throwaway proof code (D-054). Synthetic data only; nothing leaves the page. It runs the same fixtures and fault matrix as the Node run, with an in-memory journal and with IndexedDB.</p>
+<p><button id="run">Run all checks</button> <button id="copy">Copy report</button></p>
+<pre id="out">Not run yet.</pre>
+<script type="module">
+import { runAll, driveRecovery } from './runner.mjs';
+import { memoryStore, offeredFiles, httpDouble, seededIds, fakeClock } from './doubles.mjs';
+import { createEngine } from './engine.mjs';
+import { idbStore, deleteAll } from './idb-store.mjs';
+import { MATRIX } from './fixtures.mjs';
+
+const out = document.getElementById('out'); let report = null;
+const env = (kind) => kind === 'memory'
+  ? { name: navigator.userAgent, storeKind: 'memory', filesKind: 'offered', makeStore: async () => memoryStore(), makeFiles: async () => offeredFiles() }
+  : { name: navigator.userAgent, storeKind: 'indexeddb', filesKind: 'offered', makeStore: async (k) => idbStore(`g1e-${k}`), makeFiles: async () => offeredFiles() };
+
+async function runChecks() {
+  out.textContent = 'Running…';
+  await deleteAll('g1e-');
+  const mem = await runAll(env('memory'));
+  const idb = await runAll(env('idb'));
+  await deleteAll('g1e-');
+  const lines = [];
+  for (const r of [mem, idb]) {
+    lines.push(`== ${r.store} journal: digest ${r.digest.slice(0, 16)}, outcome ${r.outcomeDigest.slice(0, 16)}`);
+    for (const f of r.fixtures) lines.push(`${f.pass ? 'PASS' : 'FAIL'}  ${f.name}${f.fails.length ? '  ' + f.fails.join('; ') : ''}`);
+    lines.push(`${r.checks.matrix ? 'PASS' : 'FAIL'}  fault matrix: ${r.matrix.cases.filter((c) => c.pass).length}/${r.matrix.cases.length}`);
+    for (const c of r.matrix.cases) if (!c.pass) lines.push(`   FAIL ${c.label} ${c.fails.join('; ')}`);
+    lines.push(`${r.checks.staleRefused ? 'PASS' : 'FAIL'}  approval bound to the exact plan`);
+  }
+  report = { userAgent: navigator.userAgent, recordedAt: new Date().toISOString(), memory: { digest: mem.digest, outcome: mem.outcomeDigest, checks: mem.checks }, indexeddb: { digest: idb.digest, outcome: idb.outcomeDigest, checks: idb.checks }, starting: mem.starting };
+  lines.push(`${mem.digest === idb.digest ? 'PASS' : 'FAIL'}  memory and IndexedDB journals identical`);
+  out.textContent = lines.join('\n');
+  return report;
+}
+document.getElementById('run').onclick = runChecks;
+document.getElementById('copy').onclick = () => navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+
+// Hooks for auto.mjs: a run that stops at a fault point, and recovery after a page reload.
+window.g1engine = {
+  runChecks,
+  async startKilled(point, nodeId) {
+    await deleteAll('g1e-kill');
+    const store = await idbStore('g1e-kill'); const files = offeredFiles();
+    const http = httpDouble(MATRIX.http, store, { onArrive: (e) => window.g1world(e) });
+    const faults = async (p, ctx) => { if (p === point && (!nodeId || ctx.nodeId === nodeId)) { await window.g1hit(p); await new Promise(() => {}); } };
+    const engine = createEngine({ store, http, files, clock: fakeClock(), ids: seededIds(), capabilities: ['network.fetch', files.capability], faults });
+    const runId = await engine.submit(MATRIX.workflow, null, 'kill'); await engine.execute(runId);
+    return 'finished without stopping';
+  },
+  async recover(world) {
+    const store = await idbStore('g1e-kill'); const files = offeredFiles();
+    const http = httpDouble(MATRIX.http, store, { preload: world, onArrive: (e) => window.g1world(e) });
+    const ids = seededIds(); for (let i = 0; i < 100; i++) { ids.next('att'); ids.next('op'); }
+    const engine = createEngine({ store, http, files, clock: fakeClock(), ids, capabilities: ['network.fetch', files.capability] });
+    const found = await engine.startup(); const log = [`startup: ${found.map((x) => x.from).join(',') || 'nothing'}`];
+    const runId = (await store.listRuns())[0];
+    const p = await driveRecovery(engine, runId, http, log);
+    const res = { state: p.state, attempts: p.attempts.map((a) => a.attemptId), log, files: await files.list(p), outputs: Object.fromEntries(Object.entries(p.nodes).map(([k, n]) => [k, n.output])) };
+    store.close(); await deleteAll('g1e-kill');
+    return res;
+  },
+};
+</script>
+</body>
+</html>
