@@ -388,7 +388,7 @@ The product and commercial EX-02 decisions (T01–T78 and R79–R88) move out of
 
 ## 16. Proofs and tests required before implementation (Proposed)
 
-These map to Gate 1 and to the testing standards. None has been run.
+These map to Gate 1 and to the testing standards. Items 1, 2 and 7, and the retry and reconciliation parts of item 4, were run against a throwaway proof engine on 12 December 2026 (D-054; [`proofs/g1-engine`](../proofs/g1-engine/README.md)). Its finding F1, that a run interrupted while `starting` has no allowed transition, belongs to OQ-2. The rest haven't been run.
 
 1. **Scheduler conformance:** the approved workflow fixtures run unchanged; one node at a time; array-order ties; skipped branches; type-version pinning; output-schema validation; normalized errors.
 2. **Crash points:** after run creation; after the node-start checkpoint; after operation intent but before dispatch; right after dispatch; after the response but before the result checkpoint; after node completion but before the next node. Persistence failure at each point dispatches nothing unrecorded.

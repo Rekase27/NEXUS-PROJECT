@@ -1,0 +1,250 @@
+{
+  "proof": "G1-3, G1-4, G1-12 browser part (proof engine, D-054)",
+  "recordedAt": "2026-12-12T16:20:29.358Z",
+  "browser": "Chromium 158.0.8127.88 (headless)",
+  "platform": "linux",
+  "comparedWith": [
+    {
+      "node": "v22.23.5",
+      "platform": "linux",
+      "arch": "x64",
+      "os": "Linux 6.18.44-fc-v1607"
+    },
+    {
+      "node": "v24.24.0",
+      "platform": "linux",
+      "arch": "x64",
+      "os": "Linux 6.18.44-fc-v1607"
+    }
+  ],
+  "digests": {
+    "memory": [
+      "5a8a4a696cf715508a7a50612fce66dbf50b359e9fdc52629ad98db8a23c50ce",
+      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+    ],
+    "indexeddb": [
+      "5a8a4a696cf715508a7a50612fce66dbf50b359e9fdc52629ad98db8a23c50ce",
+      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+    ]
+  },
+  "results": [
+    {
+      "id": "fixtures, memory journal",
+      "pass": true
+    },
+    {
+      "id": "fixtures, IndexedDB journal",
+      "pass": true
+    },
+    {
+      "id": "fault matrix, memory journal",
+      "pass": true
+    },
+    {
+      "id": "fault matrix, IndexedDB journal",
+      "pass": true
+    },
+    {
+      "id": "approval bound to the exact plan",
+      "pass": true
+    },
+    {
+      "id": "memory and IndexedDB journals identical",
+      "pass": true
+    },
+    {
+      "id": "identical to the Node v22.23.5 run, recovery path included",
+      "pass": true,
+      "detail": {
+        "browser": "5a8a4a696cf71550",
+        "node": "5a8a4a696cf71550"
+      }
+    },
+    {
+      "id": "identical to the Node v24.24.0 run, recovery path included",
+      "pass": true,
+      "detail": {
+        "browser": "5a8a4a696cf71550",
+        "node": "5a8a4a696cf71550"
+      }
+    },
+    {
+      "id": "same outcomes as the Node worker with folder Save File",
+      "pass": true
+    },
+    {
+      "id": "no page errors",
+      "pass": true
+    },
+    {
+      "id": "browser SIGKILL at every crash point (IndexedDB journal)",
+      "pass": true,
+      "detail": {
+        "passed": "16/16"
+      }
+    }
+  ],
+  "sigkill": [
+    {
+      "label": "P1 run-created browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: queued",
+        "execute queued run"
+      ]
+    },
+    {
+      "label": "P2 node-started @start browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve bdb31656c2cf0eb9 rerun=start"
+      ]
+    },
+    {
+      "label": "P2 node-started @fetch browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 44d2d3251c90709a rerun=fetch"
+      ]
+    },
+    {
+      "label": "P2 node-started @notify browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 4f4ee6ad46b2a7bf rerun=notify"
+      ]
+    },
+    {
+      "label": "P2 node-started @save browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve dce05c56f4c1e385 rerun=save"
+      ]
+    },
+    {
+      "label": "P3 op-intent @notify browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve f40d53756daec632 rerun=notify"
+      ]
+    },
+    {
+      "label": "P3 op-intent @save browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @notify browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> needs_attention",
+        "user: op_0001 applied (destination has it)",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @save browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P5 node-result @start browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @fetch browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @notify browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @save browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve cc30ba1e52f7fc4b rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @start browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @fetch browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @notify browser SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    }
+  ]
+}
