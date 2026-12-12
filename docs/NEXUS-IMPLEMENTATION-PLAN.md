@@ -74,8 +74,8 @@ The proof areas are Approved (Section N). The itemized checklist is in testing s
 |---|---|---|---|
 | G1-1 | SQLite durability, transactions, crash recovery, concurrency (DB-P1) | Linux container and CI | Approval of the candidate library (`better-sqlite3` is conditional, Section B) |
 | G1-2 | IndexedDB persistence, eviction, reload, storage exhaustion (DB-P2) | Owner's iPad and iPhone; a browser engine | OQ-T1 for the automated part |
-| G1-3 | Engine conformance across runtimes | Node and a browser engine | OQ-P1 |
-| G1-4 | Fault injection at every checkpoint, before and after dispatch | Node and a browser engine | OQ-P1 |
+| G1-3 | Engine conformance across runtimes | Node and a browser engine | Proof engine approved (D-054); not yet built |
+| G1-4 | Fault injection at every checkpoint, before and after dispatch | Node and a browser engine | Proof engine approved (D-054); not yet built |
 | G1-5 | One-owner enforcement and stale-coordinator rejection | Node | The ownership mechanism (Open) |
 | G1-6 | Runtime registration, authentication and revocation | — | The runtime identity and pairing design (Open; threat model) |
 | G1-7 | macOS and Windows runtime lifecycle | Real macOS and Windows machines | OQ-T2: the owner has no desktop (D-018) |
@@ -83,7 +83,7 @@ The proof areas are Approved (Section N). The itemized checklist is in testing s
 | G1-9 | AI-provider authentication and credential isolation (EX-16) | Each proposed platform | The EX-16 security design review |
 | G1-10 | Data placement: no unintended sync of credentials, device-bound files or ownership | Per runtime | Depends on G1-5 and G1-6 |
 | G1-11 | Retention, export, deletion, backup and restore | Node; browser engine | Backup design (Open) |
-| G1-12 | Retry and reconciliation of HTTP and file side effects | Node | OQ-P1 |
+| G1-12 | Retry and reconciliation of HTTP and file side effects | Node | Proof engine approved (D-054); not yet built |
 | G1-13 | Update interruption and recovery; duplicate-safe scheduling; priority fallback | Per runtime | Runtime designs (Open) |
 
 ### 4.3 What can start first (Proposed)
@@ -180,7 +180,7 @@ Each item needs its own approval, and some need money or hardware. Order follows
 
 | ID | Question | Needed before |
 |---|---|---|
-| OQ-P1 | Gate 1 lists "engine conformance across runtimes" and checkpoint fault injection, but T8 puts the engine itself in Gate 2. **Recommendation:** run G1-3, G1-4 and G1-12 against a minimal proof engine in `proofs/`, then repeat them as Phase 3 and 4 acceptance tests. The alternative is to move them to Gate 2 acceptance. | Gate 1 |
+| OQ-P1 | ~~How Gate 1 tests engine conformance before Gate 2 builds the engine~~ **Decided (D-054):** G1-3, G1-4 and G1-12 run against a throwaway proof engine in `proofs/`, then are repeated as Phase 3 and 4 acceptance tests. | — |
 | OQ-P2 | The exact Phase 1 dependency list and versions (tools already chosen in ADR-0003) | Phase 1 |
 | OQ-P3 | The platform order in Gate 3 (recommendation in §6) | Gate 3 |
 | OQ-P4 | The UI stack (React and Vite are Proposed, D-005) | Frontend track |
@@ -199,7 +199,7 @@ Each item needs its own approval, and some need money or hardware. Order follows
 A box is ticked only when the product owner approves that gate's completion report.
 
 - [x] Gate 0: specifications reconciled and approved (12 December 2026, D-048)
-- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence recorded 12 Dec 2026 ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); macOS and Windows outstanding
+- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence recorded 12 Dec 2026 ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); macOS and Windows outstanding. G1-2 and G1-8: Chromium evidence recorded ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)); iPad and iPhone runs outstanding
 - [ ] Gate 2: reliable single-runtime engine (Phases 1 to 5)
 - [ ] Gate 3a: iOS/iPadOS PWA
 - [ ] Gate 3b: user-owned server runtime

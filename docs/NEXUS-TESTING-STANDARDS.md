@@ -151,7 +151,7 @@ Every pull request runs these on GitHub Actions. All must pass before merging.
 | Lint and format check | ESLint, Prettier | Approved (ADR-0003 §2) |
 | Package boundaries | Dependency rules (architecture §3) checked by tooling | Proposed; tool needs approval |
 | Unit, contract, conformance, integration, recovery and security tests | Vitest | Approved tool (ADR-0003 §2) |
-| Browser conformance | Run fixtures and the IndexedDB adapter suite in a browser engine | Proposed; needs new development dependencies (OQ-T1) |
+| Browser conformance | Run fixtures and the IndexedDB adapter suite in a browser engine | Tools approved (D-053); gate Proposed; needs new development dependencies (OQ-T1) |
 | Coverage floor | 90% lines and 85% branches in `packages/schema`, `packages/engine`, `packages/nodes`; 80% lines in `packages/storage` | Proposed numbers (OQ-T4) |
 | Dependency audit | Known-vulnerability check (security spec §14) | Proposed |
 
@@ -264,7 +264,7 @@ This document adds no dependency and authorizes no implementation. New test tool
 
 | ID | Question |
 |---|---|
-| OQ-T1 | Approve the browser test tools (for example Vitest browser mode and Playwright) as development dependencies. A browser engine in CI isn't the same as Safari on an iPad, so it doesn't replace §8.1. |
+| OQ-T1 | ~~Approve the browser test tools~~ **Decided (D-053):** Vitest browser mode and Playwright approved as development dependencies. A browser engine in CI isn't the same as Safari on an iPad, so it doesn't replace §8.1. |
 | OQ-T2 | Where macOS and Windows lifecycle tests run: owner hardware, a borrowed device, or hosted runners (whose terms and cost need checking first). |
 | OQ-T3 | Who does the independent security review before major releases (S9), and when. |
 | OQ-T4 | Numeric performance targets and coverage floors. |
