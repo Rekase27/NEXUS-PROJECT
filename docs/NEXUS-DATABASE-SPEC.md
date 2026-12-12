@@ -232,7 +232,7 @@ One authoritative primary workspace. Users choose which data categories sync. Re
 These map to Gate 1 (the Section N proof areas, approved; and the Gate 1 checklist in the Handover's 11 December gap audit, which is findings only). None has been run. Each proof is recorded as Pass, Conditional Pass or Fail, with reproducible evidence (Section N).
 
 1. **Adapter conformance suite** for every adapter (§5.4).
-2. **DB-P1, SQLite:** the EX-05 list in §6.2, including process termination during a stream of writes: every write reported committed must be there afterwards.
+2. **DB-P1, SQLite:** the EX-05 list in §6.2, including process termination during a stream of writes: every write reported committed must be there afterwards. *Linux evidence for both candidate libraries recorded 12 December 2026 in [`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md); macOS and Windows not yet run.*
 3. **DB-P2, IndexedDB:** write, force-quit, reopen and check; reload; persistence denial; eviction; quota exhaustion; transaction abort.
 4. **Rollback and conditional writes;** concurrent writers and duplicate submissions.
 5. **Storage-full and busy errors** (SQLite full and busy; IndexedDB quota and abort) at each execution durability point; no unrecorded side effect follows.
