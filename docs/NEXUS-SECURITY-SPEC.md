@@ -390,7 +390,9 @@ Every GitHub Pages site of the account is served from one origin, so any page th
 5. Never commit secrets, `.env` files, runtime data folders, databases, backups, exports or logs: the repository is public (C-501).
 6. No arbitrary code execution: no code nodes, no `eval`, no JavaScript in templates (ADR-0004).
 
-**Open, product owner (OQ-S11):** switching on GitHub's free Dependabot alerts, secret scanning and push protection, and branch protection for `main`. These are repository settings only the owner can change.
+**Done (12 December 2026):** branch protection for `main` is on, as a ruleset named "protect main". It blocks deletion and force pushes, and requires a pull request with 0 approvals; the bypass list is empty. Required status checks are to be added once CI exists.
+
+**Open, product owner (OQ-S11):** switching on GitHub's free Dependabot alerts, secret scanning and push protection. These are repository settings only the owner can change.
 
 ## 15. Security testing (Approved, S9, N9; Section N)
 
@@ -431,7 +433,7 @@ Critical security failures block the relevant release gate. Each proof is record
 | OQ-S8 | Encryption algorithms, key storage, rotation, recovery; backup encryption | This spec; Level 3 approval |
 | OQ-S9 | Audit access, retention and location | This spec, database spec |
 | OQ-S10 | Incident severity levels, playbooks and notification wording | This spec |
-| OQ-S11 | Switching on Dependabot alerts, secret scanning, push protection and branch protection | **Product owner** (repository settings) |
+| OQ-S11 | Switching on Dependabot alerts, secret scanning and push protection (branch protection done 12 Dec 2026) | **Product owner** (repository settings) |
 | OQ-S12 | Safe AI-provider sign-in from the iOS/iPadOS PWA alone (EX-16 blocker) | Gate 1 proof |
 
 ## 18. Approval boundary
