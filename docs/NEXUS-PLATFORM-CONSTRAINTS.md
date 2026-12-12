@@ -1,8 +1,10 @@
 # NEXUS Platform Constraints
 
-**Status:** Approved v1.0 (product owner, 8 December 2026). Proofs P-1 to P-3 recorded the same day (§6.1).  
+**Status:** Approved v1.0 (product owner, 8 December 2026). Proofs P-1 to P-3 recorded the same day (§6.1). Reconciliation note added 11 December 2026.  
 **Sources checked:** 7 December 2026  
 **Scope:** Verified limits of the runtimes and services the MVP depends on: Safari home-screen web apps (the PWA), the Node worker, GitHub Codespaces and GitHub Pages. Other specifications must design around these limits rather than assume them away.
+
+> **Reconciliation note, 11 December 2026.** The constraints below are facts and stay in force. Two things around them changed: D-034's zero-cost requirement is superseded by the BYOI cost model (D-043), so references to "breaking D-034" now mean "creating a cost the product owner hasn't approved"; and macOS and Windows are first-class runtime targets delivered in stages (D-044). Their constraints are not yet researched here and must be added, with sources, before any specification relies on them. No new proof result is claimed.
 
 ## How to read this document
 
@@ -24,7 +26,7 @@ Browser behaviour changes between OS releases. Re-check every **Reported** and *
 
 | # | Constraint | Effect on NEXUS | Confidence |
 |---|---|---|---|
-| C-101 | Safari on iOS doesn't support Periodic Background Sync. [caniuse][ciu-pbs], [web-features][wf-pbs] | The PWA can't run scheduled workflows. Schedules need the Node worker or a VPS. | Documented (compatibility data) |
+| C-101 | Safari on iOS doesn't support Periodic Background Sync. [caniuse][ciu-pbs], [web-features][wf-pbs] | The PWA can't run scheduled workflows. Schedules need the Node worker or a VPS (since D-044: any eligible persistent runtime, which may include macOS, Windows or a user-owned server once their capabilities are researched and validated; that evidence doesn't exist yet). | Documented (compatibility data) |
 | C-102 | One-off Background Sync is reported as unsupported on Safari for iOS; one caniuse page disagrees. [caniuse][ciu-bs], [web-features][wf-bs], [WebKit bug 201866][wk-201866] | The PWA can't finish a workflow after the user leaves the app. Treat it as unsupported. | Reported |
 | C-103 | When the user leaves the app, iOS suspends its JavaScript. | Any execution in the PWA can stop between two steps without warning. Execution in the PWA is foreground-only (ADR-0002 §3) and must checkpoint as if every step could be its last. | **Proven** (P-1, §6.1) |
 
@@ -84,14 +86,14 @@ These are unavailable to a Safari web app and are deferred with a native app (AD
 | C-401 | A codespace stops after 30 minutes of inactivity by default; the setting can be 5 to 240 minutes. [GitHub][gh-timeout] | The worker in Codespaces is for development and testing only (ADR-0002 §2). It can't be a 24/7 host. | Documented |
 | C-402 | A codespace has a maximum lifetime of 12 hours regardless of the idle setting. [GitHub][gh-lifecycle] | Long-running tests and reliability runs must fit in 12 hours. | Documented |
 | C-403 | Stopped codespaces are deleted after 30 days of inactivity by default (configurable 0–30 days). [GitHub][gh-delete] | Anything worth keeping, including a worker's SQLite database used for testing, must be committed or exported. | Documented |
-| C-404 | GitHub Free includes 120 core hours and 15 GB-month of storage per month. A 2-core machine uses 2 core hours per hour, so 60 hours a month. [GitHub][gh-billing], [GitHub changelog][gh-free] | Usage beyond this is billed, which would break D-034 (no-cost MVP). Use 2-core machines, stop codespaces after use, and avoid prebuilds, which consume storage. | Documented |
+| C-404 | GitHub Free includes 120 core hours and 15 GB-month of storage per month. A 2-core machine uses 2 core hours per hour, so 60 hours a month. [GitHub][gh-billing], [GitHub changelog][gh-free] | Usage beyond this is billed, which would break D-034 (no-cost MVP; superseded by D-043, but any spend still needs the owner's approval). Use 2-core machines, stop codespaces after use, and avoid prebuilds, which consume storage. | Documented |
 | C-405 | Codespaces can't build or sign Apple apps. | Consistent with ADR-0001 and D-033. | Documented (workspace review R3) |
 
 ## 5. GitHub Pages (PWA hosting)
 
 | # | Constraint | Effect on NEXUS | Confidence |
 |---|---|---|---|
-| C-501 | Pages is free for public repositories on GitHub Free. Private repositories need a paid plan. [GitHub][gh-plans] | The repository must stay public for D-034. | Documented |
+| C-501 | Pages is free for public repositories on GitHub Free. Private repositories need a paid plan. [GitHub][gh-plans] | The repository must stay public for D-034 (superseded by D-043; making it private would add a cost that needs approval). | Documented |
 | C-502 | A published site may be at most 1 GB; bandwidth has a soft limit of 100 GB per month; deployments time out after 10 minutes. [GitHub][gh-pages] | Far above a single user's PWA. No design change. | Documented |
 | C-503 | Pages serves static files only. | The PWA has no server-side code, which matches the MVP (no proxy, no push). | Documented |
 

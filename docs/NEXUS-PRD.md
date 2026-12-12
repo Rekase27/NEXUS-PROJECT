@@ -1,9 +1,21 @@
 # NEXUS Product Requirements (PRD)
 
-**Status:** Approved v1.0 (product owner, 8 December 2026)  
-**Date:** 7 December 2026  
-**Owner:** Product owner (approval required to become Approved)  
-**Scope:** What NEXUS is, who it is for, what the MVP must and must not do. Technical design belongs to the other specifications listed in [`docs/README.md`](README.md).
+**Status:** **Historical baseline.** Approved v1.0 (product owner, 8 December 2026; D-035). Superseded wherever later approved decisions (D-042 to D-045) conflict.  
+**Date:** 7 December 2026; reconciliation note added 11 December 2026  
+**Owner:** Product owner  
+**Scope:** What NEXUS was specified to be on 8 December 2026. Technical design belongs to the other specifications listed in [`docs/README.md`](README.md).
+
+> **Reconciliation note, 11 December 2026.** Under D-042, product requirements and release scope are now governed by the Notion PRD (currently **v0.3, Draft**) and the decisions in the Notion Master Project Handover. This v1.0 text is kept unchanged as the approved historical baseline; it is not replaced by an unapproved draft. Read it with these changes:
+>
+> | Section | What changed | Decision |
+> |---|---|---|
+> | §1, §2 | Apple-first, **not Apple-only**. AI-provider access is part of the product, not post-MVP: a supported AI provider is required for full activation (BYOI). | D-043, D-044 |
+> | §3, §4 | Platform priority is iOS/iPadOS (PWA first), then macOS and Windows as first-class runtime targets delivered in stages; optional user-owned server or cloud; Android future-compatible. No simultaneous launch or identical behaviour is promised. Basic registration and assignment of *new* runs to eligible runtimes is staged after the single-runtime foundation; active-run transfer stays excluded. | D-044 (supersedes D-017, D-018 in part) |
+> | §4.1 | The zero-cost requirement is replaced by BYOI: no NEXUS-hosted execution or credits by default; users' own third-party charges may apply and are disclosed; no silent provider or model switching. NEXUS pricing is undecided. | D-043 (supersedes D-034) |
+> | §5.3 | The five nodes stand; no sixth initial node. The AI Supervisor is a product service, not a node. | D-044 (clarifies D-025) |
+> | §5, §6 | A broad mock/preview accompanies the functional core. It uses synthetic data, labels every capability, and never counts as acceptance evidence. | D-045 |
+> | §7 | No longer out of scope: the core AI Supervisor, scheduled triggers (on an eligible persistent runtime), macOS and Windows targets, basic new-run assignment. Still staged or deferred: webhook triggers, broad connector framework, MCP, broad sync, active-run transfer, coordinator failover, advanced federation, marketplace, general credential vault, AI workflow nodes. | D-044 (supersedes D-027 in part) |
+> | §10 | D-035 approves this v1.0 only. It doesn't approve Notion PRD v0.3. | D-044 |
 
 Every requirement here cites the decision or roadmap section it comes from. Anything not yet decided is listed in §9 rather than assumed.
 
@@ -50,7 +62,7 @@ Multi-user, team and enterprise use are out of scope (roadmap Part III "Later").
 
 Each runtime runs only its own jobs. The PWA does not control the worker in the MVP (D-017).
 
-### 4.1 Cost constraint (D-034)
+### 4.1 Cost constraint (D-034) — superseded by D-043 (BYOI); see the reconciliation note
 
 The MVP must cost nothing to build, host and use:
 
@@ -110,7 +122,7 @@ From ARCH §10 "MVP acceptance" and roadmap Phases 2–4. Each must pass with au
 7. Capability mismatches, such as CORS-blocked requests in the PWA, are visible to the user.
 8. No secret appears in a workflow definition, export or log.
 
-## 7. Out of scope for the MVP (D-027)
+## 7. Out of scope for the MVP (D-027) — superseded in part by D-044; see the reconciliation note
 
 Deferred, not rejected:
 
@@ -154,3 +166,5 @@ The full-product targets in roadmap Phase 15 remain the direction, with the Appl
 | Changes requested | None |
 
 Approved as written (decision log D-035). Changes now follow the change-control rule: a decision-log entry or ADR first, then an update to this document. The open questions in §9 stay open and are settled in the documents named there.
+
+**Historical baseline since 11 December 2026.** A reconciled PRD is not written here until the product owner approves the Notion PRD (now v0.3, Draft). Until then this document is not edited beyond the reconciliation note at the top.

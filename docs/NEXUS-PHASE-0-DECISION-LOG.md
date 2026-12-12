@@ -1,15 +1,18 @@
 # NEXUS Phase 0 Decision Log
 
 **Project:** NEXUS — Personal Automation Operating System  
-**Decision status:** Approved direction, 7 December 2026  
+**Decision status:** Approved direction, 7 December 2026; amended by later records through D-045 (11 December 2026)  
 **Scope:** Product identity and cross-platform architecture direction  
 **Implementation status:** Documentation only. No application code or dependencies are authorized by this decision log.
+
+> **Gate 0 reconciliation, 11 December 2026.** Later product-owner decisions made in Notion (Groups A–T, architecture readiness Sections A–N, the five technical contract directions and the BYOI cost choice) change several entries below. They are recorded as [D-042 to D-045](#decisions-recorded-at-gate-0-reconciliation). Historical entries are kept unchanged in substance; where a later decision replaces one, the entry carries a supersession note and the [supersession register](#supersession-register) lists the scope. Read the register before relying on D-013, D-016, D-017, D-018, D-025, D-027, D-034 or D-035.
 
 ## Decision-record conventions
 
 - **Approved** means the product owner explicitly approved the direction in the 7 December 2026 conversation.
 - **Proposed / requires specification** means the direction is approved at a high level, but detailed technical design and validation remain part of Phase 0.
 - **Open** means the decision has not yet been made.
+- **Approved by the product owner in Notion** (D-042 onward) means the owner approved the decision in the Notion Master Project Handover on the date given. The decision is valid from that approval; the entry here records it in GitHub and doesn't create it. Under D-042, a later approved product decision governs over an earlier entry or ADR in the same domain.
 - **Approved (delegated)** means the lead engineer made the decision under the product owner's blanket approval ("do whatever you recommend and I will accept", 7 December 2026). The owner may reverse any such decision with a later entry; until then it binds like any other approved decision.
 
 ## Approved decisions
@@ -99,12 +102,12 @@ Approved by the product owner on 7 December 2026, on the lead engineer's recomme
 
 | ID | Decision | Status | Record |
 |---|---|---|---|
-| D-013 | Where documents conflict, ADRs take precedence, then this log, then the architecture plan, then the roadmap. The roadmap's native-Swift sections and workspace review R3 are superseded. | Approved | [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md) |
+| D-013 | Where documents conflict, ADRs take precedence, then this log, then the architecture plan, then the roadmap. The roadmap's native-Swift sections and workspace review R3 are superseded. | Approved. **Superseded in part by D-042 (11 Dec 2026):** only the global precedence order. The cross-platform pivot and the roadmap supersession stand. | [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md) |
 | D-014 | One shared TypeScript engine implementation, free of platform-specific APIs. | Approved | [ADR-0002](decisions/ADR-0002-headless-node-worker-and-build-order.md) |
 | D-015 | Persistent execution runs in a headless Node worker. A future desktop app runs it as a Tauri sidecar, and the optional VPS runs the same worker. The PWA runs the engine in the foreground only. | Approved; the desktop sidecar needs a proof before desktop work | ADR-0002 |
-| D-016 | Build order: engine and Node worker, then PWA, then the optional VPS and the desktop app in an order still to be decided. | Approved | ADR-0002 |
-| D-017 | No cross-device control in the MVP. Each runtime runs only its own jobs. | Approved | ADR-0002 |
-| D-018 | The product owner has no desktop or laptop. Desktop app work is deferred until one is available to test on, and the desktop OS target is undecided. For the owner, persistent execution requires the optional VPS. D-007 and D-009 are unchanged as product direction. | Approved | ADR-0002 |
+| D-016 | Build order: engine and Node worker, then PWA, then the optional VPS and the desktop app in an order still to be decided. | Approved. **Note (D-044):** not current release sequencing. Factual constraints stand; sequencing is replaced only through an approved `NEXUS-IMPLEMENTATION-PLAN.md`. | ADR-0002 |
+| D-017 | No cross-device control in the MVP. Each runtime runs only its own jobs. | Approved. **Superseded in part by D-044 (11 Dec 2026):** only for basic runtime registration and assignment of *new* runs, staged after the single-runtime foundation. Transfer of an active run between runtimes stays excluded. | ADR-0002 |
+| D-018 | The product owner has no desktop or laptop. Desktop app work is deferred until one is available to test on, and the desktop OS target is undecided. For the owner, persistent execution requires the optional VPS. D-007 and D-009 are unchanged as product direction. | Approved. **Superseded in part by D-044 (11 Dec 2026)** as a product-priority statement: macOS and Windows are first-class runtime targets, delivered in stages. The fact that the owner has no desktop to test on is kept; it limits development scheduling, not product scope. | ADR-0002 |
 | D-019 | One pnpm monorepo with the layout, tooling and dependency rules in ADR-0003. The PWA is hosted on GitHub Pages. | Approved | [ADR-0003](decisions/ADR-0003-repository-layout-tooling-and-phase-1-gating.md) |
 | D-020 | Phase 1 (tooling only) may start before the full Phase 0 specification set is accepted. Each later phase is gated on its specification. This deviates from the roadmap's Phase 0 exit condition. | Approved | ADR-0003 |
 | D-021 | The README may be updated to match D-001. This lifts that item from the approval boundary below. | Approved | — |
@@ -115,11 +118,11 @@ Approved by the product owner on 7 December 2026, on the lead engineer's recomme
 |---|---|
 | Single monorepo | Resolved: D-019 |
 | Repository folder layout and document naming | Resolved: D-019 |
-| Desktop operating systems and minimum versions | Deferred: D-018 |
+| Desktop operating systems and minimum versions | Deferred: D-018. *Since D-044: macOS and Windows are the first-class desktop targets, delivered in stages. Minimum versions, runtime capabilities and their proofs are still open.* |
 | Mobile browsers and minimum iPadOS/iOS versions | Initial target Safari on iPadOS/iOS 17+, to be re-checked in Phase 0 (ADR-0002) |
-| macOS as a supported runtime | Deferred with desktop work: D-018 |
+| macOS as a supported runtime | Deferred with desktop work: D-018. *Resolved as direction by D-044: macOS is a first-class runtime target, delivered in stages. That is not a release date or a proven runtime capability; macOS capability research and proofs are open.* |
 | Desktop packaging, signing, update and distribution | Deferred: D-018 |
-| First desktop target | Deferred: D-018 |
+| First desktop target | Deferred: D-018. *Since D-044: macOS and Windows, staged; no simultaneous release is promised. Which comes first is open (implementation plan), and Windows capability research and proofs are open.* |
 | PWA hosted locally, remotely or both | Resolved: GitHub Pages (D-019) |
 | Boundary between browser UI, local desktop worker and remote worker | Resolved for the MVP: D-015, D-017 |
 | Whether TypeScript is sufficient, and which desktop parts need Rust | Resolved for the engine: D-014, D-015. Rust is limited to the Tauri shell. |
@@ -133,17 +136,17 @@ Recorded 7 December 2026. The product owner asked for a Phase 0 documentation fo
 | D-022 | The cross-platform direction in D-001 to D-021 and ADR-0001 to ADR-0003 is the Phase 0 baseline. The roadmap's native Swift/SwiftUI plan stays superseded and deferred (D-011). Reason: no Mac or paid Apple build service is available (D-010), and reversing ADR-0001 would invalidate the approved decisions without a new constraint to justify it. | Approved (delegated) | ADR-0001 |
 | D-023 | The Phase 0 document set and layout are those listed in `docs/README.md`: the roadmap's eight specifications plus `NEXUS-PLATFORM-CONSTRAINTS.md`, `NEXUS-CONNECTOR-SPEC.md`, `NEXUS-EXECUTION-SPEC.md` and `NEXUS-ROADMAP-TRACEABILITY.md`. Existing documents keep their names and locations (ADR-0003 §4). | Approved (delegated) | `docs/README.md` |
 | D-024 | Every requirement in the roadmap must be traceable to *carried*, *modified*, *superseded* (with a reference), *deferred* or *open*. `NEXUS-ROADMAP-TRACEABILITY.md` is the record. The roadmap itself stays unchanged. | Approved (delegated) | `NEXUS-ROADMAP-TRACEABILITY.md` |
-| D-025 | The MVP node list is Manual Trigger, HTTP Request, Condition, Transform/JSON and Save File. AI Generate is deferred until the NexusAI contract (roadmap Phase 7) is implemented and tested. This settles workspace review R1 and the ADR-0003 Phase 1 gate "PRD MVP node list confirmed". | Approved (delegated) | `NEXUS-PRD.md` §5 |
+| D-025 | The MVP node list is Manual Trigger, HTTP Request, Condition, Transform/JSON and Save File. AI Generate is deferred until the NexusAI contract (roadmap Phase 7) is implemented and tested. This settles workspace review R1 and the ADR-0003 Phase 1 gate "PRD MVP node list confirmed". | Approved (delegated). **Clarified by D-044 (11 Dec 2026):** the five nodes remain, and no sixth initial node is added. The core NEXUS AI Supervisor is a product service, not a workflow node. AI Generate and other AI workflow nodes stay staged. | `NEXUS-PRD.md` §5 |
 | D-026 | MVP per-runtime behaviour follows ADR-0002 §4. The PWA's HTTP Request reaches only services that permit browser requests (CORS), and the MVP adds **no proxy**. The PWA's Save File offers a download. The Node worker writes only into a configured folder. | Approved (delegated) | `NEXUS-PRD.md` §5 |
-| D-027 | The MVP excludes: NexusAI and AI nodes; the connector framework beyond the HTTP Request node; MCP; VPS deployment; the desktop app; sync between devices; scheduled and webhook triggers; native Apple integrations; iCloud calendar and contacts access. These are deferred, not rejected. | Approved (delegated) | `NEXUS-PRD.md` §7 |
+| D-027 | The MVP excludes: NexusAI and AI nodes; the connector framework beyond the HTTP Request node; MCP; VPS deployment; the desktop app; sync between devices; scheduled and webhook triggers; native Apple integrations; iCloud calendar and contacts access. These are deferred, not rejected. | Approved (delegated). **Superseded in part by D-044 (11 Dec 2026)** for: the core AI Supervisor, scheduled triggers, macOS and Windows as targets, and basic registration and new-run assignment. Webhook triggers, the broad connector framework, broad sync, MCP, active-run transfer, advanced federation, a marketplace and native-only integrations stay staged or deferred. | `NEXUS-PRD.md` §7 |
 | D-028 | "Apple-first" means an iPad- and iPhone-first experience delivered through Safari. Native Apple integrations (Shortcuts, App Intents, EventKit, Contacts, Keychain, CloudKit) are deferred with the native app. MCP remains an interoperability capability, client first (D-012). | Approved (delegated) | `NEXUS-PRD.md` §2 |
 | D-029 | iCloud calendar and contacts are a **candidate** post-MVP integration through CalDAV/CardDAV with an app-specific password. Only a runtime outside the browser could do this, because of CORS. It is not committed scope and needs its own connector specification. | Approved (delegated) as a deferred candidate | `NEXUS-PRD.md` §8 |
 | D-030 | Status corrections from consistency review X-10: D-004, D-005 (React) and D-008 are "Proposed / requires specification", not "Approved". | Approved (delegated) | This log |
 | D-031 | D-020 stays in force: Phase 1 (tooling only) may begin before the full specification set is accepted, once the ADR-0003 gates are met. No Phase 1 work starts during this documentation task. | Approved (delegated) | ADR-0003 §5 |
 | D-032 | Documentation changes may be committed and pushed to the session branch for review. Merging into `main` stays with the product owner. Application code, dependencies and scaffolding remain unauthorized. | Approved by the product owner | Approval boundary below |
 | D-033 | The product owner considered replacing the browser app with a native app and chose to **keep the browser-based PWA** (D-003 unchanged). Options compared: React Native with Expo (keeps the single TypeScript engine; cloud builds without a Mac) and native Swift in Swift Playgrounds (most native; needs a second engine). Both can be tried free inside Expo Go or Swift Playgrounds, but a standalone installed app needs the Apple Developer Program (US$99/year), which conflicts with D-034. If a native app is revisited, Expo is the recommended starting point unless Shortcuts, widgets or App Intents become the main reason, in which case Swift. | Approved by the product owner | This log |
-| D-034 | **The MVP must be buildable, hostable and usable at no cost**: GitHub Pages hosting (requires the repository to stay public), Safari installation, GitHub Actions CI, and Codespaces within its free monthly allowance. Paid items are optional and post-MVP: a VPS (needed for 24/7, scheduled and webhook execution), AI provider usage, paid third-party APIs and a custom domain. Adding any paid dependency to the MVP needs the product owner's approval. | Approved by the product owner | `NEXUS-PRD.md` §4 |
-| D-035 | The product owner approved `NEXUS-PRD.md` and `NEXUS-PLATFORM-CONSTRAINTS.md` as written. The PRD's five-node MVP list now meets the ADR-0003 Phase 1 gate "PRD MVP node list confirmed". | Approved by the product owner, 8 December 2026 | Both documents' approval tables |
+| D-034 | **The MVP must be buildable, hostable and usable at no cost**: GitHub Pages hosting (requires the repository to stay public), Safari installation, GitHub Actions CI, and Codespaces within its free monthly allowance. Paid items are optional and post-MVP: a VPS (needed for 24/7, scheduled and webhook execution), AI provider usage, paid third-party APIs and a custom domain. Adding any paid dependency to the MVP needs the product owner's approval. | Approved by the product owner. **Superseded by D-043 (11 Dec 2026):** the BYOI cost model replaces the zero-cost requirement. The facts it recorded (GitHub Pages needs a public repository; Codespaces allowance) are kept in the platform constraints. | `NEXUS-PRD.md` §4 |
+| D-035 | The product owner approved `NEXUS-PRD.md` and `NEXUS-PLATFORM-CONSTRAINTS.md` as written. The PRD's five-node MVP list now meets the ADR-0003 Phase 1 gate "PRD MVP node list confirmed". | Approved by the product owner, 8 December 2026. **Historical (D-044):** approves the 8 December PRD v1.0 only. It doesn't approve any later PRD; Notion PRD v0.3 is Draft. | Both documents' approval tables |
 | D-036 | The product owner approved a small standalone test page for proofs P-1 to P-3 (platform constraints §6). It is a throwaway diagnostic, not application code: it is not part of the monorepo, ships no dependencies, and doesn't start Phase 1. Results count only when run from the installed home-screen app on the real hosting origin; a preview elsewhere is for trying it out. | Approved by the product owner, 8 December 2026 | Platform constraints §6 |
 | D-037 | The product owner asked for the open pull requests to be merged into `main`: PR #1 is closed as superseded (PR #2 contains all its commits), PR #2 is merged, then the session branch is merged. | Approved by the product owner, 8 December 2026 | — |
 | D-038 | Save File in the PWA keeps the **download** (D-026 unchanged). In the home-screen app the downloaded file opens, and the user taps to save it to Files; the product owner confirmed this works. The share sheet also saves the file (proof P-3) and may be offered as an alternative; the workflow specification decides. PRD §5.3 needs no change. | Approved by the product owner, 8 December 2026 | Platform constraints §6.1; `NEXUS-ARCHITECTURE.md` §10 |
@@ -172,6 +175,62 @@ Recorded 7 December 2026. The product owner asked for a Phase 0 documentation fo
 | R5 AI node in the schema example | Accepted: the example is illustrative; unsupported nodes must fail validation. Detailed in `NEXUS-WORKFLOW-SPEC.md`. |
 | R6 Specifications not written | Open until the document set in D-023 is approved. |
 
+## Decisions recorded at Gate 0 reconciliation
+
+The product owner made these decisions in Notion on 10–11 December 2026 (Master Project Handover: Group T, the BYOI cost decision, Groups A–T and architecture readiness Sections A–N). The Handover's reconciliation map proposed recording them here as D-042 to D-045, and on 12 December 2026 the product owner explicitly confirmed D-042 to D-045 as **approved decision records** (recorded in the Notion Master Project Handover). Each keeps its original source and date below.
+
+**Approving a decision is not approving its implementation.** None of these records approves implementation, dependencies, purchases, providers, security mechanisms, numeric limits, commits, merges or releases; each of those needs its own approval.
+
+| ID | Decision | Status | Source |
+|---|---|---|---|
+| D-042 | **Domain-based document authority.** Each source is authoritative for its own domain: (1) the product owner's current explicit instruction and later approved decisions; (2) the Notion Master Project Handover for product direction and cross-agent context; (3) the Notion PRD for product requirements and release scope; (4) the Notion Execution Specification for approved execution behaviour; (5) GitHub architecture and technical specifications for the reconciled technical design, which must satisfy (1)–(4); (6) GitHub ADRs, only for the explicit technical decisions within their stated scope; (7) source code, which records implemented behaviour and never silently changes a requirement. An older ADR never overrides a later product decision. Review documents are evidence, not decisions. If sources conflict across domains, a technical design can't meet a product requirement, or a decision is ambiguous, stop and ask the product owner. Supersedes only the global precedence order of D-013 and ADR-0001. | Approved by the product owner in Notion, 11 December 2026 (Group T, T7 A). Record confirmed by the product owner, 12 December 2026. | Handover Group T; reconciliation map §1 |
+| D-043 | **BYOI (bring your own infrastructure) cost model.** NEXUS-hosted execution or credits are not required by default. Users supply their own AI provider access, APIs, services and optional infrastructure, and third-party charges may apply. A supported AI provider is required for full NEXUS activation; consumer AI chat subscriptions don't necessarily include API access. NEXUS discloses the provider, model and usage it will use, never switches provider or model silently, never falls back to a provider the user hasn't approved, never causes unexpected charges, and enforces user limits where the provider offers reliable controls. NEXUS pricing is undecided. Supersedes D-034. Authorizes no purchase, subscription, API spend, account, provider connection or pricing decision. | Approved by the product owner in Notion, 11 December 2026 (user choice B). Record confirmed by the product owner, 12 December 2026. | Handover, Gate 0 BYOI cost resolution |
+| D-044 | **Reconciled product and first-release direction.** NEXUS is a Personal Automation Operating System: Apple-first, not Apple-only, local-first, with BYOI (D-043). Platform priority is iOS/iPadOS (PWA first, until a native App Store path is feasible), macOS and Windows as first-class runtime targets delivered in stages, optional user-owned server or cloud runtimes, and Android future-compatible; no simultaneous launch and no identical behaviour across platforms are promised. The five initial workflow nodes remain (D-025). The core NEXUS AI Supervisor is a product service, not a workflow node: it diagnoses and proposes, deterministic policy authorizes, the engine executes. Manual and scheduled triggers are in the first-release direction; scheduled execution needs an eligible persistent runtime and is never promised from the PWA in the background. Basic runtime registration and assignment of new runs to explicitly enabled, eligible runtimes come after the single-runtime foundation is reliable. Stays staged or deferred: active-run transfer, automatic coordinator failover, advanced federation, broad sync, webhook triggers, a community marketplace, a general credential vault, and a broad AI-node and agent ecosystem. Proposes no release dates or platform order. | Approved by the product owner in Notion, 10–11 December 2026 (Groups A–T; Sections A–N; five technical contract directions). Record confirmed by the product owner, 12 December 2026. | Handover Groups A–T, Sections A–N; Notion PRD v0.3 (Draft) |
+| D-045 | **Full-featured mock/preview boundary.** A smaller, genuinely functional core ships with a broader preview of the intended product. The preview uses synthetic, isolated data and labels every capability Available, Simulated, Planned, Unavailable or Platform-limited. It never collects real credentials, causes external side effects or implies that inactive capabilities (integrations, execution, AI actions, sync, notifications, security guarantees, background behaviour) work. It is a demonstration and planning surface, not functional, reliability or security acceptance evidence. | Approved by the product owner in Notion, 11 December 2026 (Group T, T1 A as amended). Record confirmed by the product owner, 12 December 2026. | Handover Group T |
+
+### Supersession register
+
+Historical entries stay in this log. This register says how far each later decision reaches.
+
+| Earlier record | Superseded by | Scope of supersession | What stays in force |
+|---|---|---|---|
+| D-013 / ADR-0001 precedence clause | D-042 | The global "ADRs first" precedence order only | The cross-platform pivot; supersession of the roadmap's native-Swift sections and of review R3 |
+| D-016 | D-044 | Not to be read as current release sequencing | Engine-first build direction as history; sequencing changes only through an approved implementation plan |
+| D-017 / ADR-0002 §3 | D-044 | Basic runtime registration and assignment of new runs, staged after the single-runtime foundation | No transfer of an active run between runtimes; one owner and one journal per run |
+| D-018 / ADR-0002 | D-044 | Desktop as a product priority: macOS and Windows are first-class, staged targets | The owner has no desktop to test on; this constrains development scheduling |
+| D-025 | D-044 (clarification) | None: the five-node list stands | Five initial nodes; no sixth node; the AI Supervisor is not a node; AI Generate stays staged |
+| D-027 | D-044 | Exclusions of the core AI Supervisor, scheduled triggers, macOS/Windows targets, and basic registration/new-run assignment | Webhook triggers, broad connector framework, MCP, broad sync, active-run transfer, advanced federation, marketplace, native-only integrations stay staged or deferred |
+| D-034 | D-043 | Fully: the zero-cost MVP requirement | Factual platform constraints (GitHub Pages needs a public repository; Codespaces allowance) |
+| D-035 | D-044 | None: it is the historical approval of PRD v1.0 (8 December) | PRD v1.0 is the historical baseline; it doesn't approve Notion PRD v0.3, which is Draft |
+| ADR-0003 §5 Phase 1 exception (D-020, D-031) | D-044 with the Gate 0 / Gate 1 sequence | Must not be read as authorization to implement | Repository layout and tooling decisions |
+
+### Gate status
+
+| Gate | Meaning | Status, 11 December 2026 |
+|---|---|---|
+| Gate 0 | The specifications are reconciled, coherent and testable | **In progress, not passed** |
+| Gate 1 | Feasibility evidence for the mechanisms the specifications depend on | **Not passed** |
+
+Implementation is 0%. No mechanism listed under [open technical decisions](#open-technical-decisions-gate-0-reconciliation) is selected or proven.
+
+### Open technical decisions (Gate 0 reconciliation)
+
+These stay unresolved, unselected and unimplemented. Each needs engineering evidence and a separate product-owner approval.
+
+- macOS and Windows runtime capability research and proofs. The platform constraints don't cover them yet, and the connector spec's runtime list (§5) and the architecture's capability table (§5) still describe only the Node worker and the PWA.
+- Runtime identity and capability schema implementation.
+- Cryptographic algorithms; pairing, authentication and runtime identity protocols; key storage, rotation, recovery and lifecycle.
+- Coordinator lease, fencing, election, quorum and split-brain prevention.
+- Database schema, SQLite library selection and final configuration (whether `better-sqlite3` passes its compatibility and crash-recovery tests), and crash-durability proofs for SQLite and IndexedDB.
+- How AI-provider authentication can work securely from the iOS/iPadOS PWA alone (an open feasibility blocker, Execution Spec EX-16).
+- Connector sandbox and OS-level network and filesystem enforcement.
+- Scheduler implementation, schedule representation (dedicated node, trigger configuration or durable registration) and its numeric thresholds.
+- Numeric quotas and limits, including missed-occurrence catch-up bounds, queue expiry and the retry-setting range.
+- Backup encryption, key recovery and synchronization implementation.
+- Deployment topology.
+- Any new dependency, provider or paid infrastructure.
+- Release order and dates per platform.
+
 ## Required follow-up records
 
 Create individual Architecture Decision Records (ADRs) when a decision is finalized, especially for:
@@ -186,7 +245,7 @@ Create individual Architecture Decision Records (ADRs) when a decision is finali
 
 ## Approval boundary
 
-This decision log authorizes **Phase 0 specification work only**. D-032 later authorized committing and pushing documentation to the session branch. It does not authorize:
+This decision log authorizes **Phase 0 specification work only**. Two items in the list below were later changed: D-021 allowed the README to be updated, and D-032 allowed documentation to be committed and pushed to a review branch. Commits, pushes, merges and releases still each need the product owner's explicit approval (engineering rules §3). It does not authorize:
 - Creating application source code.
 - Installing dependencies.
 - Creating the PWA or desktop app.

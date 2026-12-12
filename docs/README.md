@@ -1,17 +1,27 @@
 # NEXUS documentation index
 
-This is the list of NEXUS planning and specification documents and the status of each. Phase 0 (specification) is in progress. No phase is complete.
+This is the list of NEXUS planning and specification documents and the status of each. Gate 0 (reconciled, coherent, testable specifications) is **in progress and not passed**. Gate 1 (feasibility evidence) is **not passed**. No phase is complete and no implementation has started.
 
-**Where documents conflict**, follow the precedence order in [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md):
+## Document authority
 
-1. Architecture Decision Records in [`decisions/`](decisions/), newest first
-2. [Decision log](NEXUS-PHASE-0-DECISION-LOG.md)
-3. Approved specifications (below)
-4. [Revised cross-platform architecture](NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md)
-5. [Original roadmap](NEXUS-Development-and-Integration-Roadmap.md)
-6. Review documents, which are findings, not decisions
+Authority is by domain, not one global order ([D-042](NEXUS-PHASE-0-DECISION-LOG.md#decisions-recorded-at-gate-0-reconciliation), which supersedes the global precedence clause of ADR-0001 and D-013):
 
-If the order doesn't settle a conflict, stop and ask the product owner.
+| # | Source | Authoritative for |
+|---|---|---|
+| 1 | The product owner's current explicit instruction and later approved decisions | The current task and product-owner intent |
+| 2 | Notion **Master Project Handover** | Product direction and cross-agent project context |
+| 3 | Notion **PRD** (currently v0.3, Draft) | Product requirements and release scope |
+| 4 | Notion **Execution Specification** (currently v0.2, Draft; its 11 December overlay records approved behaviour) | Approved execution behaviour and operational rules |
+| 5 | GitHub architecture and technical specifications (this folder) | The reconciled technical design. It must satisfy 1–4. |
+| 6 | GitHub ADRs in [`decisions/`](decisions/) | Only the explicit technical decisions within each ADR's stated scope |
+| 7 | Source code | What is implemented. Never authority to change a requirement silently. |
+
+- An older ADR or entry never overrides a later approved product decision. History is kept: superseded entries carry a note and the [supersession register](NEXUS-PHASE-0-DECISION-LOG.md#supersession-register) gives the scope.
+- Review documents and the [original roadmap](NEXUS-Development-and-Integration-Roadmap.md) are evidence and history, not decisions.
+- A Draft document is a proposal, not an instruction. A specific decision in it binds when the product owner explicitly approved it and it is recorded in the canonical Notion sources. A decision approved in the Notion Master Handover is valid without waiting for a GitHub decision-log or ADR entry.
+- **If sources conflict across domains, a technical design can't satisfy a product requirement, or a decision is ambiguous, stop and ask the product owner.**
+
+The Notion pages live in the owner's private workspace and are not copied here. Where a GitHub document below disagrees with them, it carries a reconciliation note saying which parts are superseded.
 
 ## Status values
 
@@ -19,7 +29,9 @@ If the order doesn't settle a conflict, stop and ask the product owner.
 |---|---|
 | Not started | The document doesn't exist yet. |
 | Draft | Written, not yet reviewed by the product owner. Not a source of truth. |
-| Approved | Reviewed and approved by the product owner, with date. Engineering source of truth for its scope. |
+| Approved | Reviewed and approved by the product owner, with date. Engineering source of truth for its scope, within the authority above. |
+| Superseded in part | Approved, but later decisions replace the sections named in its reconciliation note. The rest still applies. |
+| Historical baseline | An approved earlier version kept for history. Later decisions win wherever they conflict. |
 | Superseded | Kept for history. Read the record named in its entry instead. |
 | Reference | A review or historical source. Informs decisions but doesn't decide anything. |
 
@@ -27,10 +39,10 @@ If the order doesn't settle a conflict, stop and ask the product owner.
 
 | Document | Status | Purpose |
 |---|---|---|
-| [Decision log](NEXUS-PHASE-0-DECISION-LOG.md) | Active | Approved, delegated and open decisions |
-| [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md) | Accepted | Cross-platform pivot; which roadmap sections it supersedes; precedence |
-| [ADR-0002](decisions/ADR-0002-headless-node-worker-and-build-order.md) | Accepted | Shared engine in a headless Node worker; build order |
-| [ADR-0003](decisions/ADR-0003-repository-layout-tooling-and-phase-1-gating.md) | Accepted | Repository layout, tooling, PWA hosting, phase gates |
+| [Decision log](NEXUS-PHASE-0-DECISION-LOG.md) | Active | Approved, delegated and open decisions; D-042 to D-045 and the supersession register |
+| [ADR-0001](decisions/ADR-0001-cross-platform-pivot-supersession.md) | Accepted; precedence clause superseded by D-042 | Cross-platform pivot; which roadmap sections it supersedes |
+| [ADR-0002](decisions/ADR-0002-headless-node-worker-and-build-order.md) | Accepted; superseded in part by D-044 | Shared engine in a headless Node worker; build order |
+| [ADR-0003](decisions/ADR-0003-repository-layout-tooling-and-phase-1-gating.md) | Accepted; Phase 1 exception read with the Gate 0 / Gate 1 sequence (D-044) | Repository layout, tooling, PWA hosting, phase gates |
 | [ADR-0004](decisions/ADR-0004-workflow-template-language.md) | Accepted | Workflow template language and structured conditions |
 
 ## Phase 0 specification set
@@ -39,26 +51,27 @@ The roadmap's eight required documents plus three added specifications (decision
 
 | # | Document | Status | Purpose | Depends on | Gates |
 |---|---|---|---|---|---|
-| 1 | [`NEXUS-PRD.md`](NEXUS-PRD.md) | Approved 2026-12-08 | Users, MVP scope, five MVP nodes, non-goals | — | Phase 1 (MVP node list) |
-| 2 | [`NEXUS-PLATFORM-CONSTRAINTS.md`](NEXUS-PLATFORM-CONSTRAINTS.md) *(added)* | Approved 2026-12-08; proofs P-1 to P-3 complete | Verified limits of Safari PWAs, the Node worker, Codespaces and the optional VPS, with sources | PRD | Architecture, execution, security |
-| 3 | [`NEXUS-ENGINEERING-RULES.md`](NEXUS-ENGINEERING-RULES.md) | Approved 2026-12-08 | Permanent rules from roadmap Part IV, plus document precedence | — | All implementation |
-| 4 | [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) | Approved 2026-12-08 | Consolidates the revised architecture and ADR-0001 to ADR-0003 | PRD, platform constraints | Phase 1 |
-| 5 | [`NEXUS-WORKFLOW-SPEC.md`](NEXUS-WORKFLOW-SPEC.md) | Approved 2026-12-08 | Workflow schema, ports, triggers, expressions, versioning | Architecture, connector spec | Phase 2 |
-| 6 | [`NEXUS-CONNECTOR-SPEC.md`](NEXUS-CONNECTOR-SPEC.md) *(added)* | Approved 2026-12-08 | Node vs connector, capability vocabulary, manifest | Architecture | Phase 3 |
-| 7 | `NEXUS-EXECUTION-SPEC.md` *(added)* | Not started | State machine, checkpoints, ownership, uncertain outcomes, recovery per runtime | Workflow spec, platform constraints | Phase 3 |
-| 8 | `NEXUS-DATABASE-SPEC.md` | Not started | Storage-adapter contract, SQLite schema, migrations, sync-ready identifiers | Execution spec | Phase 4 |
-| 9 | `NEXUS-SECURITY-SPEC.md` | Not started | Threat model, credentials (including the PWA policy), SSRF, expression safety, audit | Workflow, connector, database specs | Phase 5 |
-| 10 | `NEXUS-TESTING-STANDARDS.md` | Not started | Test strategy, shared conformance fixtures, reliability tests | All of the above | All implementation |
-| 11 | `NEXUS-IMPLEMENTATION-PLAN.md` | Not started | The single phase plan; replaces roadmap Parts I–II for sequencing | All of the above | All phases |
-| — | [`NEXUS-ROADMAP-TRACEABILITY.md`](NEXUS-ROADMAP-TRACEABILITY.md) *(added)* | Draft | Maps every roadmap requirement to where it went | Updated with each spec | Phase 0 acceptance |
+| 1 | [`NEXUS-PRD.md`](NEXUS-PRD.md) | **Historical baseline**: v1.0 approved 2026-12-08 (D-035); superseded where D-042 to D-045 conflict. Current requirements: Notion PRD v0.3 (Draft). | Users, MVP scope, five MVP nodes, non-goals | — | Phase 1 (MVP node list; historical). This gate reference doesn't make v1.0 override current approved product requirements. |
+| 2 | [`NEXUS-PLATFORM-CONSTRAINTS.md`](NEXUS-PLATFORM-CONSTRAINTS.md) *(added)* | Approved 2026-12-08; proofs P-1 to P-3 complete. Cost rows reinterpreted by D-043. | Verified limits of Safari PWAs, the Node worker, Codespaces and the optional VPS, with sources | PRD | Architecture, execution, security |
+| 3 | [`NEXUS-ENGINEERING-RULES.md`](NEXUS-ENGINEERING-RULES.md) | Approved 2026-12-08; §1, §2, §3, §5, §6, §7 and §8 amended for D-042 to D-045 (11 December 2026) | Permanent rules from roadmap Part IV, plus document authority | — | All implementation |
+| 4 | [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) | Approved 2026-12-08; **superseded in part** (see its reconciliation note) | Consolidates the revised architecture and ADR-0001 to ADR-0003 | PRD, platform constraints | Phase 1 |
+| 5 | [`NEXUS-WORKFLOW-SPEC.md`](NEXUS-WORKFLOW-SPEC.md) | Approved 2026-12-08; **superseded in part** (Schedule trigger direction) | Workflow schema, ports, triggers, expressions, versioning | Architecture, connector spec | Phase 2 |
+| 6 | [`NEXUS-CONNECTOR-SPEC.md`](NEXUS-CONNECTOR-SPEC.md) *(added)* | Approved 2026-12-08; **superseded in part** (minimal connector/action contract) | Node vs connector, capability vocabulary, manifest | Architecture | Phase 3 |
+| 7 | `NEXUS-EXECUTION-SPEC.md` *(added)* | Not yet in the repository. An earlier unreviewed draft predates D-042 to D-045 and must be reconciled with Notion Execution Spec v0.2 before it is proposed. | State machine, checkpoints, ownership, uncertain outcomes, recovery per runtime | Workflow spec, platform constraints | Phase 3 |
+| 8 | `NEXUS-DATABASE-SPEC.md` | Not yet in the repository. An earlier unreviewed draft predates D-042 to D-045 and must be reconciled before it is proposed. | Storage-adapter contract, persistence record classes, migrations, sync-ready identifiers | Execution spec | Phase 4 |
+| 9 | `NEXUS-SECURITY-SPEC.md` | Not yet in the repository. An earlier unreviewed draft predates D-042 to D-045 and must be reconciled before it is proposed. | Threat model, credentials (including the PWA policy), AI-provider authentication, SSRF, expression safety, audit | Workflow, connector, database specs | Phase 5 |
+| 10 | `NEXUS-TESTING-STANDARDS.md` | Not yet in the repository. An earlier unreviewed draft predates D-042 to D-045 and must be reconciled before it is proposed. | Test strategy, shared conformance fixtures, reliability tests | All of the above | All implementation |
+| 11 | `NEXUS-IMPLEMENTATION-PLAN.md` | Not yet in the repository. An earlier unreviewed draft predates D-042 to D-045 and must be reconciled before it is proposed. | The single phase plan; replaces roadmap Parts I–II and D-016 for sequencing | All of the above | All phases |
+| — | [`NEXUS-ROADMAP-TRACEABILITY.md`](NEXUS-ROADMAP-TRACEABILITY.md) *(added)* | Draft | Maps every roadmap requirement to where it went | Updated with each spec | Gate 0 |
 
-Phase 0 is accepted only when every document above is Approved, every traceability row has a final status, and the PWA storage proofs have run (done: platform constraints §6.1). Architecture proofs 1, 5 and 6 are early acceptance tests in Phases 1–3 instead (D-039).
+**Gate 0** passes only when the specifications above are reconciled with D-042 to D-045, coherent with each other and testable; every traceability row has a final status; and the product owner approves them. **Gate 1** needs feasibility evidence for the mechanisms they depend on (see the decision log's [open technical decisions](NEXUS-PHASE-0-DECISION-LOG.md#open-technical-decisions-gate-0-reconciliation)). Neither gate has passed. The PWA storage proofs have run (platform constraints §6.1); architecture proofs 1, 5 and 6 are early acceptance tests (D-039). Preview (mock) screens never count as acceptance evidence (D-045).
 
 ## Sources and reviews
 
 | Document | Status | Notes |
 |---|---|---|
 | [Original roadmap](NEXUS-Development-and-Integration-Roadmap.md) | Reference, partly superseded | Kept unchanged. See ADR-0001 for superseded sections and the traceability table for everything else. |
+| Notion Master Project Handover, PRD v0.3, Execution Specification v0.2, Architecture Contracts & Validation Plan v0.1, Agent Operating Guide v0.0.7 | Owner's private workspace | Authority as above. PRD v0.3, Execution Spec v0.2 and Contracts v0.1 are Draft; only the decisions they record as owner-approved bind. |
 | [Revised cross-platform architecture](NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md) | Reference, superseded | Consolidated into the approved `NEXUS-ARCHITECTURE.md` (D-040). |
 | [Workspace review](NEXUS-ROADMAP-WORKSPACE-REVIEW.md) | Reference | R1–R6 dispositions are in the decision log. R3 is superseded. |
 | [Phase 0 readiness review](NEXUS-PHASE-0-READINESS-REVIEW.md) | Reference | Swift-specific recommendations are superseded (ADR-0001). |

@@ -1,6 +1,6 @@
 # ADR-0001: The cross-platform pivot supersedes the native-Swift sections of earlier documents
 
-- **Status:** Accepted
+- **Status:** Accepted. **Decision 1 (precedence) superseded by D-042, 11 December 2026**; the rest stands.
 - **Date:** 2026-12-07
 - **Decided by:** Product owner, on the lead engineer's recommendation
 - **Related:** Decision log D-003, D-004, D-005, D-010, D-011; Cross-Platform Consistency Review findings X-2, X-3, X-4, X-9
@@ -13,7 +13,7 @@ No document recorded which parts of the earlier documents that decision replaced
 
 ## Decision
 
-1. **Precedence.** Where documents conflict, the most specific later decision wins, in this order:
+1. **Precedence.** *(Superseded by D-042 on 11 December 2026: authority is now by domain, as set out in [`docs/README.md`](../README.md#document-authority). The list below is kept for history. An older ADR no longer overrides a later product decision.)* Where documents conflict, the most specific later decision wins, in this order:
    1. Architecture Decision Records in `docs/decisions/` (newest first)
    2. `docs/NEXUS-PHASE-0-DECISION-LOG.md`
    3. `docs/NEXUS-REVISED-CROSS-PLATFORM-ARCHITECTURE.md`
@@ -58,5 +58,5 @@ No document recorded which parts of the earlier documents that decision replaced
 
 ## Consequences
 
-- Implementers follow the precedence order above, and must stop and report any conflict it doesn't settle.
+- Implementers follow the precedence order above, and must stop and report any conflict it doesn't settle. *(Since D-042: implementers follow the domain-based authority in `docs/README.md` and stop and ask on any cross-domain conflict or ambiguity.)*
 - The future implementation plan (`NEXUS-IMPLEMENTATION-PLAN.md`) will replace RM Parts I and II for sequencing.

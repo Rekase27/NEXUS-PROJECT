@@ -1,6 +1,6 @@
 # ADR-0002: Shared engine in a headless Node worker; engine-first build order
 
-- **Status:** Accepted
+- **Status:** Accepted; **superseded in part by D-044, 11 December 2026.** §§1–3 stand. §4 stands as the historical MVP node table for the PWA and the worker. §5 is superseded only for basic runtime registration and new-run assignment; transfer of an active run stays excluded. §6 is kept as history, not current release sequencing. §7's desktop deferral is superseded as a product priority: macOS and Windows are first-class targets delivered in stages, while order, minimum versions and runtime capability proofs stay open.
 - **Date:** 2026-12-07
 - **Decided by:** Product owner, on the lead engineer's recommendation
 - **Related:** Decision log D-004 to D-009; Cross-Platform Consistency Review risks K-1, K-2, K-4, K-7 and decisions P1-1, P1-2, P1-3, P1-5, P1-7, P1-9
@@ -47,11 +47,15 @@ The node list itself is still subject to PRD approval (ARCH §8 Phase 3).
 
 ### 5. No cross-device control in the MVP (P1-5)
 
+*Superseded in part by D-044 (11 December 2026): basic registration and assignment of **new** runs to eligible runtimes are staged after the single-runtime foundation. Transfer of an active run stays excluded.*
+
 - The iPad PWA does not connect to or control a worker on another device in the MVP.
 - Each runtime owns and runs only its own jobs, as decision log constraint 6 requires.
 - A secure PWA-to-worker connection is a later design topic.
 
 ### 6. Build order
+
+*Note (D-044, 11 December 2026): kept as history. Release sequencing now comes only from an approved implementation plan. Persistent and scheduled execution may run on any eligible persistent runtime (macOS, Windows or a user-owned server), not only the VPS.*
 
 1. **Engine and Node worker:** workflow schema, engine and the MVP nodes, run from the worker's command-line interface. Fully developed and tested in Codespaces.
 2. **PWA:** workflow editor, execution history and foreground execution. Hosted on GitHub Pages (ADR-0003) and tested on the owner's iPad.
@@ -62,7 +66,7 @@ The node list itself is still subject to PRD approval (ARCH §8 Phase 3).
 ### 7. Supported platforms to start (P1-1, P1-9)
 
 - **Mobile:** Safari on iPadOS and iOS 17 or later, as an installed home-screen web app. To be re-checked when browser support is verified in Phase 0.
-- **Desktop OS target:** undecided. No desktop is available, so the choice is deferred until desktop work is scheduled.
+- **Desktop OS target:** undecided. No desktop is available, so the choice is deferred until desktop work is scheduled. *(Superseded in part by D-044, 11 December 2026: macOS and Windows are first-class runtime targets, delivered in stages. Order, minimum versions, runtime capability research and proofs, and the test-hardware constraint are still open.)*
 
 ## Consequences
 
