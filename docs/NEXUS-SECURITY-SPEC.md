@@ -96,6 +96,8 @@ Other approved directions sit beside these. Under BYOI, user-owned infrastructur
 
 ## 5. Threat model outline (Proposed; the formal model is required by S2)
 
+The formal model is now drafted in [`NEXUS-THREAT-MODEL.md`](NEXUS-THREAT-MODEL.md) (Draft v0.1, 12 December 2026). It maps T1 to T14 below to TM-01 to TM-26. Once approved, it replaces this outline.
+
 ### 5.1 Assets
 
 | Asset | Where it lives |

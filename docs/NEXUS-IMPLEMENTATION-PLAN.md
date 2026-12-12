@@ -51,7 +51,7 @@ A Draft binds only where it repeats an approved decision (D-042). **This plan au
 
 **Still needed:**
 1. This implementation plan, approved.
-2. **The formal threat model** (S2; T6), with device identity, pairing, trust and revocation design.
+2. **The formal threat model** (S2; T6): drafted as [`NEXUS-THREAT-MODEL.md`](NEXUS-THREAT-MODEL.md), awaiting approval. The device identity, pairing, trust and revocation design it depends on is still Open (OQ-S2); it isn't needed until Gate 4.
 3. **PRD v0.3 approved** in Notion, with the functional MVP journey and its feature-by-feature sequence (gap audit).
 4. **A platform capability and support matrix** for iOS/iPadOS, macOS, Windows and user-owned server or cloud runtimes (gap audit; Section A).
 5. **Every traceability row with a final status.**
