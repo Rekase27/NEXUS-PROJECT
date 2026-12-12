@@ -151,7 +151,7 @@ Deletion markers, sync metadata and which runtime stores the workflow are kept b
 | Setting | Default | Meaning |
 |---|---|---|
 | `timeoutMs` | The manifest's `timeouts.defaultMs` | Must not exceed the manifest's `timeouts.maxMs`. |
-| `retry` | No retries | `{ "maxAttempts": 1–5, "delayMs": 0–60,000 }`. A request, not a promise: the execution spec retries only failures that are retryable **and** safe to repeat (`outcome` `none`, or idempotency `inherent`). An uncertain outcome is never retried automatically (roadmap Phase 4). *Reconciled (D-044; Notion Execution Spec v0.2 overlay):* at most **two automatic retries** after the first attempt, for transient failures only. The range `maxAttempts` 1–5 conflicts with that limit; whether larger values are rejected by validation or capped is decided when the execution spec is reconciled. |
+| `retry` | No retries | `{ "maxAttempts": 1–3 }`: **total** attempts, so at most two automatic retries. A request, not a promise: the execution spec retries only explicitly transient failures whose eligibility is proven by R2 evidence (execution spec §10.3). Idempotency `inherent` alone isn't enough. An uncertain outcome is never retried automatically (roadmap Phase 4). *Reconciled (Notion Master Project Handover, "Execution Specification v0.2 review — six decisions approved (11 December 2026)", decision 2; execution spec ESR-2):* the cap of 3 also covers side-effect-free nodes. **Backoff is engine-owned**, so the earlier `delayMs` field (0–60,000) is ignored and not part of new documents. Whether a `maxAttempts` above 3 is rejected at validation or capped is still open (execution spec OQ-5). |
 
 ### 4.3 The trigger
 
@@ -325,7 +325,7 @@ A template is a string containing references in double braces:
 | `nodes.<node id>.output` | The value an **upstream** node emitted: on `main`, `true` or `false`, or the error object on `error`. |
 | `vars.<name>` | A workflow variable (§8). |
 | `workflow.id`, `workflow.name`, `workflow.version` | About this workflow. |
-| `execution.id`, `execution.startedAt` | About this execution. `startedAt` is ISO 8601 UTC. |
+| `execution.id`, `execution.attemptId`, `execution.startedAt` | About this execution. `execution.id` is the permanent **Run ID**. `execution.attemptId` is the current **Execution Attempt ID**, which changes on each recovery (Notion Master Project Handover, "Execution Specification v0.2 review — six decisions approved (11 December 2026)", decision 3; execution spec §5). `startedAt` is ISO 8601 UTC. |
 
 **Paths** continue with `.name` for an object field (letters, digits and underscores, not starting with a digit), `["any key"]` for other field names, and `[0]` for an array element. Spaces are allowed just inside the braces. A literal `{{` is written `\{{`.
 

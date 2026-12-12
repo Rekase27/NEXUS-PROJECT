@@ -66,10 +66,10 @@ Abbreviations: **DL** decision log, **ARCH** revised cross-platform architecture
 | T-130 | Phase 3 engine tasks | Carried | — | EXECUTION-SPEC |
 | T-131 | Phase 3 five initial nodes | Modified: AI Generate replaced by Transform/JSON. No sixth initial node; the AI Supervisor is not a node. | D-025, D-044 | PRD |
 | T-132 | Phase 3 acceptance criteria | Carried | — | TESTING-STANDARDS |
-| T-140 | Phase 4 durable execution tasks | Carried | — | EXECUTION-SPEC |
+| T-140 | Phase 4 durable execution tasks | Carried; run states, retries, run identity, handled errors and Save File updated by the Handover's "Execution Specification v0.2 review — six decisions approved (11 December 2026)" | ESR-1 to ESR-6 | EXECUTION-SPEC |
 | T-141 | Phase 4 needs persistence before Phase 5 | Modified: minimal persistence moves into Phase 4 | WR R2, ARCH §8 | DATABASE-SPEC, IMPLEMENTATION-PLAN |
 | T-142 | Phase 4 recovery behaviour table | Carried; needs per-runtime definitions | CR M-10 | EXECUTION-SPEC |
-| T-143 | Phase 4 critical reliability rules | Carried | — | EXECUTION-SPEC, ENGINEERING-RULES |
+| T-143 | Phase 4 critical reliability rules | Carried; retry rule reworded for R2 evidence and the R3 cap (Handover six decisions, decision 2) | ESR-2 | EXECUTION-SPEC, ENGINEERING-RULES |
 | T-150 | Phase 5 SQLite with GRDB | Superseded: SQLite on persistent runtimes; `better-sqlite3` conditional on its proofs; library not selected | ADR-0001, D-008, D-044 | DATABASE-SPEC |
 | T-151 | Phase 5 migrations, data domains, export, backup/restore, audit, retention | Carried | — | DATABASE-SPEC, SECURITY-SPEC |
 | T-152 | Phase 5 Keychain credential storage | Superseded; replacement credential policy open. No general credential vault in the MVP; AI-provider authentication is a narrow separate scope (EX-16). | ADR-0001, CR M-13, D-044 | SECURITY-SPEC |

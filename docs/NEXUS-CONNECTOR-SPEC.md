@@ -198,11 +198,11 @@ The full configuration of each node is in the workflow spec §6. This table summ
 | `requiresWhen` | — | `http:` URL needs `network.outbound` | — | — | — |
 | `permissions` | — | `network.send` | — | — | `files.write` |
 | `sideEffects` | `none` | `config-dependent`: `none` for GET and HEAD, `external` otherwise | `none` | `none` | `local` |
-| `idempotency` | `not-applicable` | `inherent` for GET and HEAD; `none` otherwise | `inherent` | `inherent` | `none` |
+| `idempotency` | `not-applicable` | `none` (an HTTP method alone is never evidence; see below) | `inherent` | `inherent` | `none` |
 | `timeouts` (default / max) | — | 30 s / 120 s | 1 s / 5 s | 5 s / 30 s | 30 s / 120 s |
 | `outputClassification` | `user-provided` | `external-untrusted` | same as its input | derived from its inputs | `derived` |
 
-The HTTP Request node's `idempotency` is `none` for methods other than GET and HEAD even though some APIs accept an idempotency key. Supporting keys is a post-MVP option recorded in §8.
+The HTTP Request node's `idempotency` is `none`. *Reconciled (Notion Master Project Handover, "Execution Specification v0.2 review — six decisions approved (11 December 2026)", decision 2; R2):* an HTTP method alone never makes an action safe to retry, so the earlier "`inherent` for GET and HEAD" is removed. A GET or HEAD may still be retried when R2 evidence shows it safe (execution spec §10.3). Some APIs accept an idempotency key; supporting keys is a post-MVP option recorded in §8.
 
 ## 7. Implementation contract
 
@@ -216,7 +216,8 @@ interface NodeImplementation {
 }
 
 interface NodeContext {
-  executionId: string;
+  executionId: string;             // the permanent Run ID (execution spec §5)
+  attemptId: string;               // the current Execution Attempt ID (execution spec §5, ESR-3)
   nodeId: string;
   matchedCapabilities: string[];   // the alternative from requires.anyOf that matched (§4.4)
   signal: AbortSignal;             // fires on cancellation or timeout
@@ -238,7 +239,7 @@ type NodeResult =
 1. **One result per run.** A node emits exactly one value on exactly one output port, or one error. Multiple items and loops are post-MVP (roadmap Phase 10).
 2. **Configuration arrives resolved.** The engine evaluates templates (workflow spec §7) before calling `execute`. The implementation never evaluates templates itself.
 3. **Only adapters reach the outside world.** An implementation must not import Node-only or browser-only APIs (architecture §3). It uses the adapters it is given, chosen by `matchedCapabilities`.
-4. **Record before acting.** A node with `external` or `local` side effects calls `recordOperation` before it starts the side effect, so an interruption leaves a trace (architecture §6; the execution spec defines what is recorded and when).
+4. **Record before acting.** A node with `external` or `local` side effects calls `recordOperation` before it starts the side effect, so an interruption leaves a trace (architecture §6; the execution spec defines what is recorded and when). *Flagged, not decided:* this contract records only the intent. It has no way to mark the dispatch boundary or record the outcome that execution spec §10.2 (R1) distinguishes. How to close that gap is open (execution spec OQ-6).
 5. **Respect the signal.** On cancellation or timeout the node stops as soon as it safely can and returns `CANCELLED` or `TIMEOUT`.
 6. **Errors are returned, not thrown.** Anything thrown is caught by the engine and reported as `INTERNAL`, which counts as a bug.
 7. **Output is checked.** The engine validates the value against the manifest's `outputSchema` for that port. A mismatch is reported as `INTERNAL`.
@@ -260,7 +261,7 @@ These declarations feed the execution spec, which decides retries and recovery. 
 
 | Value | Meaning |
 |---|---|
-| `inherent` | Repeating the operation gives the same result and no extra effect. Safe to retry. |
+| `inherent` | Repeating the operation is expected to give the same result and no extra effect. **A hint only:** a retry still needs R2 evidence and stays within the R3 cap of 3 total attempts (execution spec §10.3–§10.4; Notion Master Project Handover, "Execution Specification v0.2 review — six decisions approved (11 December 2026)", decision 2). |
 | `key-supported` | The destination accepts an idempotency key, so a retry with the same key is safe. Post-MVP. |
 | `none` | A repeat may duplicate the effect. If the outcome is unknown, the operation is marked **uncertain** and not retried automatically (roadmap Phase 4). |
 | `not-applicable` | The node has no effect to repeat (triggers). |

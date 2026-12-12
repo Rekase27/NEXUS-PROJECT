@@ -13,6 +13,7 @@
   - EX-14 and EX-15 (approved 10 December 2026); EX-13 local-first retention (approved 11 December 2026);
   - EX-02 state model (approved 8 December 2026);
   - Group B "Database and persistence architecture";
+  - "Execution Specification v0.2 review — six decisions approved (11 December 2026)", recorded 12 December 2026; cited below as **ESR-1** to **ESR-6**;
 - GitHub: decisions D-042 to D-045; architecture §6 and §15; workflow spec §4.2, §5.3, §5.4 and §13.1; connector spec §7, §8, §9 and §16; engineering rules §6, §7 and §8.
 
 **Related:** [`NEXUS-WORKFLOW-SPEC.md`](NEXUS-WORKFLOW-SPEC.md) (the document being run), [`NEXUS-CONNECTOR-SPEC.md`](NEXUS-CONNECTOR-SPEC.md) (node manifests, side-effect and idempotency declarations, normalized errors), [`NEXUS-ARCHITECTURE.md`](NEXUS-ARCHITECTURE.md) (runtimes, stores, authority domains), [`NEXUS-PLATFORM-CONSTRAINTS.md`](NEXUS-PLATFORM-CONSTRAINTS.md).
@@ -82,6 +83,7 @@ No implementation, dependency, schema or mechanism is approved by this document.
 2. Every execution period gets a new **Execution Attempt ID**, linked to the Run ID. Recovery never reuses or overwrites an earlier attempt.
 3. Node attempts and operation records have their own IDs and link to their run and execution attempt.
 4. An intentional "run again" creates a **new** Run ID (EX-14).
+5. **In templates and node code** (ESR-3): the template value `execution.id` is the Run ID. The Execution Attempt ID is exposed separately, as `execution.attemptId` in templates (workflow spec §7.1) and `NodeContext.attemptId` in the node contract (connector spec §7).
 
 **Open:** ID format, generation and ordering properties (database spec).
 
@@ -103,9 +105,9 @@ No implementation, dependency, schema or mechanism is approved by this document.
 | `recovering` | An authorized recovery action is being carried out and its postconditions checked. |
 | `awaiting_approval` | A specific recovery or resume plan is waiting for the user's explicit approval. |
 
-`waiting` is **reserved** for a future wait primitive (T2). It isn't used in the first release, and listing it doesn't approve any wait mechanism.
+`waiting` is **not part of the first release** (ESR-1). T2 had listed it as reserved for a future wait primitive; no wait mechanism is approved.
 
-**Decided (D-046, 12 December 2026):** the product owner kept the three EX-02 states `on_hold`, `recovering` and `awaiting_approval` (approved 8 December 2026) alongside the eight states listed by T2 and the 11 December overlay. The run-state model therefore has these eleven states.
+**Decided (ESR-1, approved 11 December 2026; D-046, 12 December 2026):** the product owner kept the three EX-02 states `on_hold`, `recovering` and `awaiting_approval` (approved 8 December 2026) alongside the eight states listed by T2 and the 11 December overlay. The run-state model therefore has these eleven states.
 
 **Run isolation (Approved, EX-02):** a run parked in `on_hold` releases the single active runner for its store, so a separate new run can start from its beginning. Each run keeps its own identity, checkpoints, node attempts, operation records and history. This doesn't allow parallel execution on one runner. A new run is still blocked or warned when it could duplicate an unresolved external side effect or conflict with a protected resource.
 
@@ -139,9 +141,12 @@ No implementation, dependency, schema or mechanism is approved by this document.
 
 **Proposed** node states: `pending`, `ready`, `running`, `succeeded`, `failed`, `skipped`, `cancelled`, `needs_attention`. A branch not taken is `skipped`, never `failed`.
 
-**Approved direction** (EX-03 B, 8 December 2026; §17 mapping): an explicit error path may let the overall run succeed. The workflow spec's rule stands: a node whose `error` port has an edge is marked failed and the run continues; with no edge, the run fails (workflow spec §5.3).
+**Approved** (EX-03 B, 8 December 2026; ESR-4, 11 December 2026):
+1. Automatic retries (§10.4) run first. The node's `error` route is taken only after its last attempt fails.
+2. That node ends `failed`. The run continues down the error route (workflow spec §5.3) and may end `succeeded`, with a visible **"succeeded with handled errors"** flag.
+3. With no `error` edge, the run fails (workflow spec §5.3).
 
-**Open:** what exactly counts as "handled", and how the UI shows a failed node inside a successful run (OQ-3).
+**Open:** the UI detail of how the flag and the failed node are shown (OQ-3).
 
 ## 7. Execution protocol (Approved behaviour; steps Proposed)
 
@@ -243,7 +248,7 @@ The connector spec's error `outcome` field (`none`, `uncertain`, `applied`) is h
 | Dispatched and non-idempotent | Never. |
 | Uncertain | Never. Reconcile first; if still unresolved, pause and ask the user. |
 
-AI or model output can't override these rules (R2; EX-02).
+AI or model output can't override these rules (R2; EX-02). R1–R4 take precedence over the workflow and connector specifications (ESR-2). A connector's `inherent` idempotency is only a hint and still needs R2 evidence; an HTTP method alone never makes an action safe to retry (ESR-2).
 
 ### 10.4 Bounded retry policy (Approved, R3)
 
@@ -251,8 +256,10 @@ AI or model output can't override these rules (R2; EX-02).
 - Exponential backoff and a maximum total retry window.
 - Only explicitly classified **transient** failures. Never permanent, validation or permission failures.
 - A connector or node may set a stricter limit, never a looser one. Not every connector must support retries.
+- The cap also covers **side-effect-free nodes**. They need no reconciliation, but still get at most three attempts (ESR-2).
+- **Backoff is engine-owned** (ESR-2). A workflow can't set its own delay.
 
-**Open:** backoff values, the total retry window and the transient-error taxonomy, per connector and platform (OQ-4). The workflow spec's `retry.maxAttempts` range of 1–5 exceeds this ceiling; R3 settles the product side: a node-specific limit may be equal to or stricter than the platform ceiling, never looser, so values above 3 aren't permitted. Whether they're rejected by validation or capped at run time is a technical choice that changes the approved workflow spec, so it needs change control (OQ-5). Until then, no workflow may get more than two automatic retries.
+**Open:** backoff values, the total retry window and the transient-error taxonomy, per connector and platform (OQ-4). The workflow setting `retry.maxAttempts` is capped at **3 total attempts** (ESR-2; workflow spec §4.2). Only one question is left: whether larger values are rejected at validation or capped (OQ-5).
 
 ### 10.5 Uncertain outcomes and reconciliation (Approved, R4; EX-10)
 
@@ -269,9 +276,12 @@ When an outcome is uncertain:
 
 The workflow spec's rule stands: a POST, PUT, PATCH or DELETE that may have reached the server and then fails is uncertain and isn't retried automatically.
 
-### 10.6 Save File (Approved behaviour, D-038 and connector spec §8; mechanism Open)
+### 10.6 Save File (Approved behaviour, D-038, ESR-6 and connector spec §8; mechanism Open)
 
-Save File is a local side effect and is recorded before it acts. In the PWA it hands a file to the user (`files.offer.download`); in a persistent runtime it writes to the configured output folder. A lost acknowledgement after the write is an uncertain local outcome. How duplicates and overwrites are avoided (for example write-then-rename) is **Open** (database spec and platform proofs).
+Save File is a local side effect and is recorded before it acts.
+
+- **PWA:** it hands a file to the user (`files.offer.download`). The node **succeeds once the file is offered**; no reconciliation is needed (ESR-6).
+- **Persistent runtime:** it writes to the configured output folder. A lost acknowledgement after the write is an uncertain local outcome. How duplicates and overwrites are avoided (for example write-then-rename) is **Open** (database spec and platform proofs).
 
 ## 11. Interruption and recovery (Approved, EX-01, T4, T5)
 
@@ -358,17 +368,17 @@ No general-purpose workflow credential vault. EX-16 approves only a dedicated AI
 - Automatic continuation after a failure is allowed only for an explicitly allowlisted, bounded, low-risk action that policy authorizes and whose postconditions are verified (EX-02 low-risk continuation A). In state terms: `running` → `on_hold` → `recovering` → `running`. This never applies to resuming an interrupted run (§11.2 step 5) or to uncertain side effects.
 - Unknown or unclassifiable failures fail closed: stop safely, keep the evidence, report facts and unknowns separately.
 
-The Supervisor's risk tiers, policy rules, approval behaviour and related decisions (EX-02 and EX-02-T01 onward in the Notion Execution Specification) belong to a separate AI supervision and policy specification, not yet written. This spec only fixes the boundary above.
+The product and commercial EX-02 decisions (T01–T78 and R79–R88) move out of the Execution Specification into the PRD / product decision register (ESR-5). T34–T54 stay future options under BYOI (D-043). This spec keeps only the execution-relevant safety rules above, plus those referenced elsewhere: EX-01 ask-before-resuming (§11.2), uncertain effects never retried (§10), policy authorizes (§14.3), and fail-closed unknown failures. The Supervisor's risk tiers, policy rules and approval behaviour belong to a separate AI supervision and policy specification, not yet written.
 
 ## 15. Open questions
 
 | ID | Question | Owner |
 |---|---|---|
-| OQ-1 | ~~Do `on_hold`, `recovering` and `awaiting_approval` remain in the run-state model?~~ **Decided:** kept (D-046, 12 December 2026). | Closed |
-| OQ-2 | Allowed exits are set by the EX-02 transition direction (§6.3). Remaining: exact event guards, atomic persistence of each transition, and timeouts for `on_hold` and `awaiting_approval`. | This spec, database spec |
-| OQ-3 | What counts as a "handled" error, and how a failed node inside a successful run is shown. | This spec, UI |
+| OQ-1 | ~~Do `on_hold`, `recovering` and `awaiting_approval` remain in the run-state model?~~ **Settled:** the EX-02 eleven-state model is adopted and `waiting` isn't in the first release (ESR-1; D-046). | Closed |
+| OQ-2 | `on_hold` now exists (ESR-1). Its exits, like the others, follow the EX-02 transition direction (§6.3) but aren't final. Remaining: exact event guards, atomic persistence of each transition, and timeouts for `on_hold` and `awaiting_approval`. | This spec, database spec |
+| OQ-3 | *Product side settled (ESR-4):* retries first, then the error route; the node ends `failed`; the run may end `succeeded` with a "succeeded with handled errors" flag. Remaining: UI detail. | UI |
 | OQ-4 | Backoff values, total retry window and transient-error taxonomy per connector and platform. | This spec, connector spec |
-| OQ-5 | Workflow `retry.maxAttempts` 1–5 vs the ceiling of three attempts. *Product side settled by R3* (no limit looser than the ceiling). Remaining: reject at validation or cap at run time. | Technical; the workflow-spec change needs approval |
+| OQ-5 | *Settled (ESR-2):* workflow `retry.maxAttempts` is capped at 3 total attempts. Remaining: whether larger values are rejected at validation or capped. | This spec, workflow spec |
 | OQ-6 | Mapping of the connector error `outcome` (`none`, `uncertain`, `applied`) to the R1 outcomes, and the persisted operation states. | This spec, connector spec |
 | OQ-7 | Safe-checkpoint compatibility rules; how recovery approval is persisted and bound to the plan; the recovery event model. | This spec, database spec |
 | OQ-8 | Local runner-guard mechanisms (EX-06, EX-07 details), runtime-loss detection, and coordinator lease, fencing and election. | This spec, architecture |
@@ -399,11 +409,11 @@ This draft authorizes nothing to be built. It doesn't approve any schema, API, l
 
 | Earlier draft | This draft | Reason |
 |---|---|---|
-| States `pending`, `running`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled` | Eleven states: `queued`, `starting`, `running`, `on_hold`, `recovering`, `awaiting_approval`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled`; `waiting` reserved | T2; overlay; EX-02; D-046 |
+| States `pending`, `running`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled` | Eleven states: `queued`, `starting`, `running`, `on_hold`, `recovering`, `awaiting_approval`, `interrupted`, `needs_attention`, `succeeded`, `failed`, `cancelled`; no `waiting` in the first release | T2; overlay; EX-02; D-046; ESR-1 |
 | One execution ID per run | Run ID plus Execution Attempt ID; node attempts and operations separately identified | T1 |
 | Operation states `started`, `completed`, `failed`, `uncertain`, `resolved` | Six R1 outcomes; persisted states proposed only | R1 |
 | A single runner per store with a lock, a fencing token and a 30-second lease | Directions only (EX-06, EX-07); every mechanism open | Mechanisms open (D-044; engineering rules §6.8) |
-| Retries from `settings.retry`, 1–5 attempts | Ceiling of two automatic retries; transient only; eligibility by R2 | R2–R3; OQ-5 |
+| Retries from `settings.retry`, 1–5 attempts | At most 3 total attempts, including side-effect-free nodes; engine-owned backoff; transient only; eligibility by R2 | R2–R3; ESR-2; OQ-5 |
 | "Nothing moves between runtimes" (D-017) | One owner per run; new-run assignment staged; no active-run transfer | D-044; architecture §15 |
 | Runtimes: worker and PWA only | Any eligible runtime reporting the capabilities; macOS and Windows first-class but staged | D-044 |
 | Explicit resume | Inspect, explain, reconcile, ask; approval bound to the plan; new attempt under the same Run ID | EX-01; T4–T5 |
