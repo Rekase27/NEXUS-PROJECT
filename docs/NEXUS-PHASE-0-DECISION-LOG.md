@@ -160,7 +160,7 @@ Recorded 7 December 2026. The product owner asked for a Phase 0 documentation fo
 |---|---|
 | SQLite library for the Node worker, and the storage-adapter transaction contract | `NEXUS-DATABASE-SPEC.md`, with a proof |
 | ~~Expression and data-reference language~~ | Resolved: ADR-0004 (D-041) |
-| Whether PWA foreground execution must survive a reload in the MVP, given browser storage eviction | `NEXUS-EXECUTION-SPEC.md`, after `NEXUS-PLATFORM-CONSTRAINTS.md` |
+| Whether PWA foreground execution must survive a reload in the MVP, given browser storage eviction. *Answered from approved sources (12 December 2026): a run is recoverable after a reload from its last checkpoint, with the user's approval; it doesn't keep running. See execution spec OQ-11; the proof is Gate 1.* | `NEXUS-EXECUTION-SPEC.md`, after `NEXUS-PLATFORM-CONSTRAINTS.md` |
 | Credential policy for the PWA | `NEXUS-SECURITY-SPEC.md` |
 | One-runner-per-device locking | `NEXUS-EXECUTION-SPEC.md` |
 

@@ -249,7 +249,7 @@ AI or model output can't override these rules (R2; EX-02).
 - Only explicitly classified **transient** failures. Never permanent, validation or permission failures.
 - A connector or node may set a stricter limit, never a looser one. Not every connector must support retries.
 
-**Open:** backoff values, the total retry window and the transient-error taxonomy, per connector and platform (OQ-4). The workflow spec's `retry.maxAttempts` range of 1–5 exceeds this ceiling; whether values above 3 are rejected by validation or capped at run time is **Open** (OQ-5). Until decided, no workflow may get more than two automatic retries.
+**Open:** backoff values, the total retry window and the transient-error taxonomy, per connector and platform (OQ-4). The workflow spec's `retry.maxAttempts` range of 1–5 exceeds this ceiling; R3 settles the product side: a node-specific limit may be equal to or stricter than the platform ceiling, never looser, so values above 3 aren't permitted. Whether they're rejected by validation or capped at run time is a technical choice that changes the approved workflow spec, so it needs change control (OQ-5). Until then, no workflow may get more than two automatic retries.
 
 ### 10.5 Uncertain outcomes and reconciliation (Approved, R4; EX-10)
 
@@ -363,13 +363,13 @@ The Supervisor's risk tiers, policy rules, approval behaviour and related decisi
 | OQ-2 | The allowed exits from `needs_attention` and `interrupted` once resolved: resume in a new attempt, fail, or (if OQ-1 keeps them) park in `on_hold`. | Product owner, then this spec |
 | OQ-3 | What counts as a "handled" error, and how a failed node inside a successful run is shown. | This spec, UI |
 | OQ-4 | Backoff values, total retry window and transient-error taxonomy per connector and platform. | This spec, connector spec |
-| OQ-5 | Workflow `retry.maxAttempts` 1–5 vs the ceiling of three attempts: reject at validation or cap at run time. | Product owner (changes an approved spec) |
+| OQ-5 | Workflow `retry.maxAttempts` 1–5 vs the ceiling of three attempts. *Product side settled by R3* (no limit looser than the ceiling). Remaining: reject at validation or cap at run time. | Technical; the workflow-spec change needs approval |
 | OQ-6 | Mapping of the connector error `outcome` (`none`, `uncertain`, `applied`) to the R1 outcomes, and the persisted operation states. | This spec, connector spec |
 | OQ-7 | Safe-checkpoint compatibility rules; how recovery approval is persisted and bound to the plan; the recovery event model. | This spec, database spec |
 | OQ-8 | Local runner-guard mechanisms (EX-06, EX-07 details), runtime-loss detection, and coordinator lease, fencing and election. | This spec, architecture |
 | OQ-9 | Duplicate-submission identity, scope and window. | This spec |
 | OQ-10 | Numeric resource limits and storage-full behaviour. | This spec, database spec; Level 3 where cost, security or privacy is affected |
-| OQ-11 | Whether PWA foreground execution must survive a reload in the first release, given storage eviction (decision log, open questions). | Product owner |
+| OQ-11 | ~~Whether PWA foreground execution must survive a reload.~~ **Answered by approved sources:** a PWA run doesn't keep running through a reload, but must be *recoverable* after one. Architecture §6 rule 2 (approved): after an interruption, reload or restart a run continues only from its last saved checkpoint (P-1). Here, recovery means §11: inspect, then resume only with the user's approval (EX-01). The Handover's Gate 1 list requires an IndexedDB reload and eviction proof. Storage eviction isn't promised away (C-112; Handover: "do not promise indefinite local retention as guaranteed durability"). | Closed; proof is Gate 1 |
 
 ## 16. Proofs and tests required before implementation (Proposed)
 
@@ -386,7 +386,7 @@ These map to Gate 1 and to the testing standards. None has been run.
 
 ## 17. Approval boundary
 
-This draft authorizes nothing to be built. It doesn't approve any schema, API, library, lock, lease, fencing or timing mechanism, numeric limit, security or privacy design, dependency, or code. Approving this specification later would approve the documented design, not its implementation, which needs separate approval (engineering rules §3; D-032). OQ-1, OQ-5 and OQ-11 need the product owner's decision.
+This draft authorizes nothing to be built. It doesn't approve any schema, API, library, lock, lease, fencing or timing mechanism, numeric limit, security or privacy design, dependency, or code. Approving this specification later would approve the documented design, not its implementation, which needs separate approval (engineering rules §3; D-032). OQ-1 needs the product owner's decision. The Notion Master Project Handover (checked 12 December 2026) records both the 8 December EX-02 model and the 10 December T2 list without resolving them.
 
 ---
 
