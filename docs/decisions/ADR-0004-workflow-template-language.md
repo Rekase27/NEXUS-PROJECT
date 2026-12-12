@@ -1,6 +1,6 @@
 # ADR-0004: Workflow template language and structured conditions
 
-- **Status:** Accepted
+- **Status:** Accepted. Checked against D-042 to D-045 on 11 December 2026: no conflict found; unchanged.
 - **Date:** 2026-12-08
 - **Decided by:** Product owner, on the lead engineer's recommendation
 - **Related:** `NEXUS-WORKFLOW-SPEC.md` §6.3 and §7; decision log "Deliberately left open" (expression and data-reference language) and D-041; readiness review §3; consistency review K-12; architecture §8 rule 4

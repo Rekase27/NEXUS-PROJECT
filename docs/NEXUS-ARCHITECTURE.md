@@ -1,10 +1,19 @@
 # NEXUS Architecture
 
-**Status:** Approved v1.0 (product owner, 8 December 2026)  
-**Date:** 8 December 2026  
+**Status:** Approved v1.0 (product owner, 8 December 2026); **superseded in part** by D-042 to D-045 (11 December 2026). See the reconciliation note and §15.  
+**Date:** 8 December 2026; reconciled 11 December 2026  
 **Scope:** The system's runtimes, packages, boundaries and responsibilities for the MVP, and how later capabilities attach. Detailed contracts belong to the workflow, connector, execution, database and security specifications.
 
 **Consolidates:** the revised cross-platform architecture ("ARCH"), ADR-0001 to ADR-0003, decisions D-001 to D-037, the approved PRD and the proven platform constraints. When this document is approved, ARCH becomes a reference document; where they differ, this document and the ADRs apply.
+
+> **Reconciliation note, 11 December 2026.** Later approved product decisions change parts of this document. Where §1–§14 conflict with [§15](#15-reconciled-architecture-direction-11-december-2026), §15 wins. In short:
+>
+> - Runtimes: iOS/iPadOS PWA first; macOS and Windows are first-class runtime targets delivered in stages; optional user-owned server or cloud; Android future-compatible (D-044). §2's "two MVP runtimes" describes the first build step, not the product boundary.
+> - Run ownership: one owner and one journal per run; active runs never move. Basic registration and assignment of *new* runs are staged after the single-runtime foundation (D-044, amending D-017). §2 runtime rule 1 stays true for active runs.
+> - AI: the core NEXUS AI Supervisor is a product service, not a node (D-044). §11's "NexusAI after the MVP" is superseded for the Supervisor only.
+> - Cost: BYOI replaces "free to build, host and use" (D-043). §1 and §9 cost statements are historical.
+> - Persistence: SQLite on persistent runtimes with the `better-sqlite3` direction kept conditional on its proofs; §7's `node:sqlite` candidate note is superseded as a direction. No library is selected.
+> - Mechanisms (cryptography, pairing, coordinator lease and fencing, schema, scheduler, sandbox, limits) remain open (decision log, open technical decisions).
 
 ---
 
@@ -14,8 +23,8 @@
 - **Two MVP runtimes host it:**
   - a **headless Node worker**, which keeps execution records in SQLite;
   - a **PWA** installed from Safari on iPad and iPhone, which runs workflows only in the foreground.
-- **Each runtime owns its own jobs and data.** Nothing is shared between devices in the MVP (D-017).
-- **The MVP is free to build, host and use** (D-034).
+- **Each runtime owns its own jobs and data.** Nothing is shared between devices in the MVP (D-017). *Reconciled (D-044):* each run keeps one owner; basic registration and new-run assignment are staged (§15.1, §15.2).
+- ~~**The MVP is free to build, host and use** (D-034).~~ Superseded by BYOI (D-043): no NEXUS-hosted execution by default; users' own third-party charges may apply and are disclosed.
 - **Later additions run the same worker and engine:** a VPS, a desktop app and integrations.
 
 ## 2. Runtimes
@@ -24,14 +33,14 @@
 |---|---|---|---|---|---|
 | **Node worker** (`apps/worker`) | MVP, increment 1 | Engine, MVP nodes, command-line interface | SQLite | Yes, while its host runs | In Codespaces: stops after inactivity, 12-hour maximum, development only (C-401, C-402) |
 | **PWA** (`apps/pwa`) | MVP, increment 2 | Engine, MVP nodes, editor, history | IndexedDB, persistent mode requested | Only while the app is open (C-103, proven) | CORS (C-131); no background (C-101); home-screen use only (C-112, C-114, proven) |
-| Optional VPS | Deferred | The same Node worker | SQLite on the server | Yes, always on | Costs money (D-034) |
-| Desktop app (`apps/desktop`, Tauri) | Deferred until a computer is available (D-018) | The worker as a sidecar process | SQLite | Yes, while the computer is awake | Needs a proof first (ADR-0002 §2) |
+| Optional VPS | Deferred | The same Node worker | SQLite on the server | Yes, always on | Costs money (D-034; under BYOI the user's own cost, disclosed, D-043) |
+| Desktop app (`apps/desktop`, Tauri) | Deferred until a computer is available (D-018). *Reconciled (D-044): macOS and Windows are first-class runtime targets, staged; the shell choice (D-004) is still unproven.* | The worker as a sidecar process | SQLite | Yes, while the computer is awake | Needs a proof first (ADR-0002 §2) |
 | Native iPad/iPhone app | Deferred (D-011, D-033) | — | — | — | Needs the Apple Developer Program |
 
 **Runtime rules:**
-1. A job belongs to the runtime that created it and never moves in the MVP (D-017; DL constraint 6).
+1. A job belongs to the runtime that created it and never moves in the MVP (D-017; DL constraint 6). *Reconciled (D-044):* an active run never moves; new runs may later be assigned to another eligible runtime (§15.2).
 2. The PWA does not connect to or control a worker (ADR-0002 §5). A PWA on HTTPS can't call a plain-HTTP local worker anyway (C-132).
-3. Always-on, scheduled and webhook execution need the VPS (ADR-0002 §6; C-101).
+3. Always-on, scheduled and webhook execution need the VPS (ADR-0002 §6; C-101). *Reconciled (D-044):* they need an eligible persistent runtime, which may be a macOS or Windows runtime or an optional user-owned server once that runtime's capabilities have been researched and validated (not yet done; see platform constraints); never the PWA in the background.
 
 ## 3. Repository and packages
 
@@ -119,7 +128,7 @@ The execution specification defines states, checkpoints, retries and reconciliat
 **Storage rules:**
 - Each store is authoritative for its own runtime (engineering rules §8).
 - The PWA requests persistent storage on first launch, and warns when opened in a Safari tab (C-112, C-114, proven).
-- The SQLite library for the worker is open. `node:sqlite` is a candidate but is a release candidate, not stable (C-302); the database specification decides.
+- The SQLite library for the worker is open. `node:sqlite` is a candidate but is a release candidate, not stable (C-302); the database specification decides. *Reconciled (D-044, Section B):* the approved direction keeps `better-sqlite3` as the conditional choice for Node-based persistent runtimes, adopted only if its compatibility, reliability and crash-recovery tests pass. No library is selected.
 - Sync is not in the MVP. Identifiers and metadata are designed to be sync-ready (stable IDs, soft-delete markers, version metadata) without building sync (ARCH §8 Phase 5; RR O3).
 
 ## 8. Security boundaries
@@ -131,7 +140,7 @@ From ARCH §7, the engineering rules and the platform constraints. The security 
 3. **Content from HTTP responses is untrusted,** including when it later feeds AI or MCP (post-MVP).
 4. **No arbitrary code in expressions.** Transform/JSON and Condition use a restricted expression language (ARCH §11; WORKFLOW-SPEC).
 5. **Validation and size limits** on workflow inputs and HTTP responses.
-6. **SSRF protection** for the worker's HTTP node before it runs on a VPS (ARCH §7).
+6. **SSRF protection** for the worker's HTTP node before it runs on a VPS (ARCH §7). *Reconciled (D-044):* also before it runs on any persistent runtime, including macOS, Windows and user-owned servers, where local-network probing is a risk too.
 
 ## 9. Hosting, build and cost
 
@@ -161,12 +170,12 @@ From the PRD §5.3 and ADR-0002 §4, updated by proof P-3:
 
 | Capability | Attaches as | Comes back when |
 |---|---|---|
-| VPS worker | The same `apps/worker`, deployed to a server | The owner approves a paid server (D-034) |
+| VPS worker | The same `apps/worker`, deployed to a server | The owner approves a server (D-034, superseded by D-043: the user's own server, with costs disclosed) |
 | Desktop app | Tauri shell + worker sidecar | A computer is available, and the sidecar proof passes (D-018; ADR-0002 §2) |
-| PWA ↔ worker connection | An authenticated protocol, to be designed | After the MVP (D-017; consistency review M-5) |
+| PWA ↔ worker connection | An authenticated protocol, to be designed | Staged after the single-runtime foundation (D-044; consistency review M-5). Protocol open. |
 | Sync between devices | A separate protocol; carrier undecided | After the MVP (consistency review M-15) |
-| Connectors beyond HTTP | Connector registry (roadmap Phase 6) | After the MVP (D-027) |
-| NexusAI and AI nodes | Provider adapters behind one contract (roadmap Phase 7) | After the MVP (D-025) |
+| Connectors beyond HTTP | Connector registry (roadmap Phase 6) | After the MVP (D-027). *Reconciled (D-044): the shared connector/action contract is first-release direction with a small official set (connector spec §16).* |
+| NexusAI and AI nodes | Provider adapters behind one contract (roadmap Phase 7) | AI workflow nodes: staged (D-025). The core AI Supervisor is first-release direction, not deferred (D-044, §15.5). |
 | MCP client | Remote MCP over HTTP; local stdio only outside the browser | Roadmap Phase 11 (D-012) |
 | iCloud calendar and contacts | CalDAV/CardDAV connector, worker only | A connector spec is approved (D-029) |
 | Native Apple app | Expo recommended if revisited | The owner approves the Apple membership (D-033) |
@@ -207,3 +216,61 @@ Proofs 1, 5 and 6 need code, so they don't gate Phase 0. They become early accep
 | Changes requested | Save File keeps the download (D-038); proofs 1, 5 and 6 move into Phases 1–3 (D-039) |
 
 Approved with those changes (D-040). Further changes follow change control.
+
+## 15. Reconciled architecture direction (11 December 2026)
+
+Recorded from the product owner's approvals in Notion (Groups A–T, architecture readiness Sections A–N, the five technical contract directions; D-044). This section states **direction and target requirements only**. It selects no mechanism, protocol, algorithm, library, number or provider. Each open item is in the decision log's open technical decisions and needs evidence (Gate 1) and separate approval.
+
+### 15.1 Three authority domains
+
+| Domain | Holder | Responsible for | Not responsible for |
+|---|---|---|---|
+| **Workspace definition authority** | Logical; not one central database | Workspace settings, versioned workflow definitions, runtime enrollment and revocation, permissions | Running anything |
+| **Coordinator authority** | One per workspace at a time | Issuing *new* run assignments to eligible runtimes | Owning or moving runs already assigned |
+| **Run execution authority** | Exactly one runtime per run (per Execution Attempt) | Executing the run and keeping its authoritative local journal | Changing workspace definitions |
+
+Rules:
+1. Every run has **one owner and one authoritative journal**. Replication or sync of a journal doesn't transfer ownership.
+2. **No silent transfer of an active run.** Losing the coordinator doesn't transfer ownership of running work.
+3. When coordinator authority is uncertain, **stop issuing new assignments**. When a run's state or ownership is uncertain, **pause it** for inspection or reconciliation.
+4. How coordinator authority is held, handed over or recovered (lease, fencing, election, quorum) is **open**.
+
+### 15.2 Runtimes, registration and assignment
+
+**Provenance.**
+- *Approved direction:* Notion Master Project Handover, "Runtime capability and priority-based selection" (10 December 2026), and approved technical contract directions **#3** (runtime identity and capability envelope) and **#4** (runtime registration and communication lifecycle) (11 December 2026); recorded here through D-044.
+- *Immediate documentary source:* Notion Architecture Contracts & Validation Plan v0.1 (Draft): §5 "Runtime identity, capability, and availability contract"; normative clarification §C "Runtime identity/capability envelope" and §D "Runtime lifecycle/message semantics"; §6.2 "Run ownership" (assignment binding); §7 "Runtime selection and BYOI contract".
+- *Status of the detail:* the high-level directions are approved. The field lists, message list and ordering below are **draft technical elaborations** from the Contracts plan, not separately approved final schemas.
+
+- **Staging.** Multi-runtime registration and assignment come only after the single-runtime foundation is reliable.
+- **Identity and capability envelope (draft elaboration).** Versioned and platform-neutral. It accounts for: a stable runtime ID and a user-visible identity; platform family, runtime class, platform version, runtime software version and protocol version; declared and verified capabilities, kept separate; supported connector/action contract versions; accessible resource references and data locality; trust and permission references and status, without secrets; availability (Available, Busy, Limited, Unavailable, Unknown), the last successful status time and freshness; known platform limitations; and enrollment or revocation state. Declared capabilities are not trusted until verified, and the envelope never grants permission. Handling of unknown fields and versions is open.
+- **Lifecycle messages.** Discovery (informational only), registration, authentication and authorization, status, assignment with acknowledgement or rejection, revocation, disconnect, re-enrollment. The wire protocol and the pairing and identity mechanisms are **open**.
+- **Assignment binding.** Every assignment binds the workspace, Run ID, Execution Attempt ID, workflow version, runtime, coordinator authority context, required capabilities and authorization.
+- **Selection.** **Eligibility always comes before preference** (approved): a runtime is first filtered on (1) workflow requirements, (2) capability and connector compatibility, (3) trust and permissions, (4) locality and (5) fresh availability; an ineligible runtime is skipped whatever its priority. Only then are preferences applied: workflow-specific preference, the workspace's BYOI preference and user-approved tie-breakers. **The relative precedence between workflow-specific and workspace/global BYOI preferences is proposed, not approved:** the Contracts plan §7 lists workflow preference first, and that ordering stays open pending the product owner's explicit approval. The BYOI preference is configurable by the user; there is no hard-coded ranking of platforms or providers. If no runtime qualifies, the run is queued under an expiry policy still to be defined, and the user is told.
+
+### 15.3 Platforms
+
+iOS/iPadOS through the PWA first, until a native App Store path is feasible; macOS and Windows as first-class desktop and runtime targets, delivered in stages; optional user-owned server or cloud runtimes; Android future-compatible. One product and workflow model; platform-specific UI, storage and runtime adapters. **No platform is promised identical behaviour**, and the PWA is never promised background execution. Release order and dates are open.
+
+### 15.4 Persistence
+
+- Local-first and relational: **IndexedDB** in the PWA; **SQLite** on persistent runtimes. `better-sqlite3` stays conditional on compatibility, reliability and crash-recovery tests. No database library, schema or final SQLite configuration is selected or proven.
+- Logical record classes stay distinct: workspace and settings, versioned workflows, runtime registrations, runs, Execution Attempts, node attempts, operation records, checkpoints and events, artifact metadata, trigger occurrences, AI memories, audit and security events.
+- **Append-only** execution history; current state is a projection of it. Intent is persisted before a side effect is dispatched. Critical records are durable before the step that depends on them; if required persistence fails, dispatch stops.
+- **Artifacts** are stored separately from execution records, referenced by metadata.
+- **Sync and backup are separate from ownership.** Copying records never moves authority. Backup encryption is open.
+
+### 15.5 AI Supervisor and secrets
+
+- The core **NEXUS AI Supervisor** is a product-level service, not a workflow node. It diagnoses and proposes; **deterministic policy authorizes; the engine executes.** It can't grant permissions or approve its own proposals.
+- A supported AI provider is required for full activation (BYOI, D-043). The provider, model and usage are disclosed; no silent switching or fallback to an unapproved provider.
+- **Raw secrets never enter** AI context, workflow definitions, logs, exports or AI memories.
+- The browser-secret rule (§8.2) is unchanged. How the PWA alone could authenticate to an AI provider is an **open feasibility blocker** (Execution Spec EX-16). Investigation paths (for example OAuth with PKCE, short-lived in-memory tokens, a trusted user-owned runtime, native secure storage) are listed for study only; none is selected.
+
+### 15.6 Triggers and connectors
+
+Manual and Schedule triggers are first-release direction; see [workflow spec §13.1](NEXUS-WORKFLOW-SPEC.md#131-reconciled-trigger-direction-11-december-2026). The minimal connector/action contract is in [connector spec §16](NEXUS-CONNECTOR-SPEC.md#16-reconciled-connectoraction-contract-direction-11-december-2026).
+
+### 15.7 Preview
+
+The full-featured mock/preview (D-045) runs on synthetic, isolated data, labels capabilities Available, Simulated, Planned, Unavailable or Platform-limited, never uses real credentials or causes side effects, and is not acceptance evidence. It must not share stores with real execution.

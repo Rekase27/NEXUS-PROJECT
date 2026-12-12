@@ -1,7 +1,7 @@
 # NEXUS Connector Specification
 
-**Status:** Approved v1.0 (product owner, 8 December 2026)  
-**Date:** 8 December 2026  
+**Status:** Approved v1.0 (product owner, 8 December 2026); **superseded in part** by D-044 (11 December 2026): see §16 for the minimal connector/action contract direction.  
+**Date:** 8 December 2026; reconciled 11 December 2026  
 **Scope:** What a node type and a connector are, the capability vocabulary that runtimes report and nodes require, the node manifest every node type must have, the contract a node implementation follows, and the normalized error model. It also fixes the connector manifest format for roadmap Phase 6, which isn't built in the MVP.
 
 **Sources:**
@@ -21,7 +21,7 @@
 
 - A **node type** is one step that can appear in a workflow, such as `core.http-request`. Every node type has a **node manifest** (§6) and one implementation per **type version**.
 - A **connector** describes one external service: how to authenticate, which hosts it calls, and which node types it provides. One connector can provide several node types (readiness review §3).
-- **The MVP has no connector framework** (D-027). It has five built-in node types in one package, `core`. Each has a node manifest. The connector manifest format is fixed here (§11) so the MVP manifests stay compatible with Phase 6, but nothing in the MVP reads it.
+- **The MVP has no connector framework** (D-027). *Reconciled (D-044):* this sentence is superseded in part. The first-release direction includes a **minimal** shared, versioned connector/action contract (§16) and a **small, tested official connector set**. A broad third-party connector ecosystem, community distribution, a marketplace and a general-purpose credential vault stay staged or deferred. The 8 December text below describes the original MVP and is kept for history. It has five built-in node types in one package, `core`. Each has a node manifest. The connector manifest format is fixed here (§11) so the MVP manifests stay compatible with Phase 6, but nothing in the MVP reads it.
 - **Runtimes are chosen by capability, never by device name** (roadmap §2 principle 4; architecture §5). A runtime reports what it can do (§4). A node manifest says what the node needs (§5). The engine refuses to run a node whose needs aren't met, and says why.
 - **Errors are normalized** into one shape with a fixed list of codes (§9), so that the PWA and the worker report the same failure the same way.
 
@@ -406,3 +406,37 @@ The testing standards will set the details. This spec requires:
 | Changes requested | None |
 
 Approved as written (D-041). Further changes follow change control.
+
+## 16. Reconciled connector/action contract direction (11 December 2026)
+
+**Provenance.**
+- *Approved direction:* Notion Master Project Handover **Group M (M1–M6)**, integration and connector architecture (11 December 2026), and approved technical contract direction **#5** (minimal shared connector framework, 11 December 2026); recorded here through D-044. Security and isolation boundaries come from **Group N** (connector security and isolation). Side-effect, retry and reconciliation semantics follow **Group R1–R4** as referenced by M5.
+- *Immediate documentary source:* Notion Architecture Contracts & Validation Plan v0.1 (Draft): §9 "Connector and action contract" and normative clarification §E "Minimal connector/action contract".
+- *Status of the detail:* the high-level contract direction is approved. The field list below is a **draft technical elaboration** from the Contracts plan, not a separately approved final schema.
+
+This section fixes the **minimum** every connector action must declare. It doesn't define a manifest schema, a sandbox, a credential store or a distribution channel; §11 remains the starting point for the manifest format.
+
+| Field | Meaning |
+|---|---|
+| Identity and version | Connector ID, action ID and semantic versions |
+| Input and output schemas | Validated before and after each call |
+| Action semantics | What the action does, read or write, and its outputs and error codes (§9) |
+| Capabilities | What the runtime must provide (§4) |
+| Permission scopes | The data and actions it asks for, per action |
+| Execution location | Which runtime classes may run it (for example persistent runtime only) |
+| Authentication category | The category of authentication an action needs, never the secret itself. *Illustrative examples only, not an approved support commitment:* none, a user-supplied key, OAuth, a platform-native mechanism. Which mechanisms are supported, and how credentials are stored, stays open for engineering validation and separate approval. This does not approve the dedicated AI-provider authentication mechanism under EX-16, which is also open. |
+| Network and filesystem needs | Hosts it calls; resource-specific file access, where read never implies write or delete |
+| Resources | Expected time and size needs, for limits set later |
+| Side-effect and idempotency semantics | §8.1 and §8.2 classes |
+| Reconciliation method and outcome evidence | How an uncertain outcome is checked, and what proves success |
+| Compatibility | Runtime, engine and protocol versions it supports |
+| Deprecation | Status and replacement, so upgrades are never silent |
+
+Rules:
+1. **A declaration grants nothing.** NEXUS policy authorizes each action and data scope; the user approves sensitive permissions.
+2. Connectors use controlled interfaces. They can't modify execution records directly or read another connector's private data.
+3. Network access is controlled. SSRF, redirects, DNS rebinding, local-network probing and proxies are assessed in the security specification.
+4. Data a connector returns is **untrusted** and can't override NEXUS policy or AI safety rules.
+5. Logical separation is not described as a sandbox. Real process or OS isolation must be proven per platform; the **connector sandbox is open**.
+6. **No general-purpose workflow credential vault** in the MVP. AI-provider authentication is a separate, narrow scope (Execution Spec EX-16). §12's rule that no MVP node accepts credentials stands until the security specification says otherwise.
+7. A small, tested official set first. Community distribution and a marketplace stay staged.

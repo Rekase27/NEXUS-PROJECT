@@ -1,6 +1,6 @@
 # ADR-0003: Repository layout, tooling, PWA hosting and Phase 1 gating
 
-- **Status:** Accepted
+- **Status:** Accepted. **§5 read with D-044 (11 December 2026):** the Phase 1 exception is not authorization to implement; the Gate 0 / Gate 1 sequence governs. §1 to §4 stand.
 - **Date:** 2026-12-07
 - **Decided by:** Product owner, on the lead engineer's recommendation
 - **Related:** Decision log "Before Phase 1" items; Cross-Platform Consistency Review decisions P1-4, P1-8 and the Phase 0 gate; ADR-0002
@@ -59,6 +59,8 @@ Exact package versions are pinned in the lockfile when Phase 1 installs them.
 - New specifications go in `docs/` using the `NEXUS-<NAME>.md` pattern from the roadmap's Phase 0 list.
 
 ### 5. Phase 1 may start before the full Phase 0 specification set is accepted
+
+*Note (D-044, 11 December 2026): this exception does not authorize implementation. Gate 0 (reconciled, testable specifications) and Gate 1 (feasibility evidence) come first, and starting any phase still needs the product owner's explicit approval.*
 
 This is a deliberate deviation from the roadmap's Phase 0 exit condition ("No unresolved critical architectural decisions remain"), approved by the product owner on 2026-12-07.
 

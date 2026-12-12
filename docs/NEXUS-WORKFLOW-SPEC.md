@@ -1,7 +1,7 @@
 # NEXUS Workflow Specification
 
-**Status:** Approved v1.0 (product owner, 8 December 2026)  
-**Date:** 8 December 2026  
+**Status:** Approved v1.0 (product owner, 8 December 2026); **superseded in part** by D-044 (11 December 2026): the Schedule trigger direction (§13.1) and the retry ceiling (§4.2 note).  
+**Date:** 8 December 2026; reconciled 11 December 2026  
 **Scope:** The workflow document: its JSON format, nodes, ports and edges, the configuration of the five MVP nodes, the template language that refers to data, validation, limits, versioning and migration, import and export. How an execution runs, is saved and recovers is the execution spec's job. What node types and capabilities are is in the connector spec.
 
 **Sources:**
@@ -151,13 +151,14 @@ Deletion markers, sync metadata and which runtime stores the workflow are kept b
 | Setting | Default | Meaning |
 |---|---|---|
 | `timeoutMs` | The manifest's `timeouts.defaultMs` | Must not exceed the manifest's `timeouts.maxMs`. |
-| `retry` | No retries | `{ "maxAttempts": 1–5, "delayMs": 0–60,000 }`. A request, not a promise: the execution spec retries only failures that are retryable **and** safe to repeat (`outcome` `none`, or idempotency `inherent`). An uncertain outcome is never retried automatically (roadmap Phase 4). |
+| `retry` | No retries | `{ "maxAttempts": 1–5, "delayMs": 0–60,000 }`. A request, not a promise: the execution spec retries only failures that are retryable **and** safe to repeat (`outcome` `none`, or idempotency `inherent`). An uncertain outcome is never retried automatically (roadmap Phase 4). *Reconciled (D-044; Notion Execution Spec v0.2 overlay):* at most **two automatic retries** after the first attempt, for transient failures only. The range `maxAttempts` 1–5 conflicts with that limit; whether larger values are rejected by validation or capped is decided when the execution spec is reconciled. |
 
 ### 4.3 The trigger
 
 - A workflow has **exactly one** trigger node, of category `trigger` (connector spec §6). None is `TRIGGER_MISSING`; more than one is `TRIGGER_MULTIPLE`. Several triggers per workflow are post-MVP (roadmap Phase 10).
 - The trigger has no input ports. Every other node must be reachable from it.
 - The MVP has one trigger type, `core.manual-trigger`. Others are listed in §13.
+- *Reconciled (D-044):* a workflow still has **exactly one logical trigger**, Manual or Schedule. No sixth initial node is added: whether a schedule is a dedicated trigger node, a configuration of the trigger, or a durable registration outside the graph is open (§13.1).
 
 ## 5. Ports, edges and the graph
 
@@ -451,10 +452,26 @@ RFC 8785 is short enough to implement in `packages/schema` without a new depende
 | Trigger | Node type | Node worker | PWA | Status |
 |---|---|---|---|---|
 | Manual | `core.manual-trigger` | Run command in the command-line interface, with optional JSON input | Run button, with optional JSON input | **MVP** |
-| Schedule | Reserved: `core.schedule-trigger` | Needs `execution.scheduled`: only an always-on worker, so the VPS for the product owner | Never: no background execution (C-101) | Post-MVP (roadmap Phase 10) |
+| Schedule | Reserved: `core.schedule-trigger` | Needs `execution.scheduled`: only an always-on worker, so the VPS for the product owner | Never: no background execution (C-101) | ~~Post-MVP (roadmap Phase 10)~~ First-release direction on an eligible persistent runtime; representation open (§13.1, D-044) |
 | Webhook | Reserved: `core.webhook-trigger` | Needs `network.inbound.public`: the VPS | Never | Post-MVP (roadmap Phase 10) |
 
 A reserved type is not registered in the MVP, so using it fails with `UNKNOWN_NODE_TYPE`.
+
+### 13.1 Reconciled trigger direction (11 December 2026)
+
+The product owner approved manual and scheduled triggers for the first-release direction (Notion Handover Group Q and architecture readiness Section F; D-044). This supersedes the "Post-MVP" status of Schedule in the table above. Webhook stays staged.
+
+- **One logical trigger per workflow.** Manual or Schedule. The five initial node types stay as they are; Schedule does **not** become a sixth initial node by default.
+- **Representation open.** A dedicated `core.schedule-trigger` node (the reserved name above), a generalized trigger configuration, or a durable schedule registration outside the graph. The choice belongs to a later specification, with migration rules for existing documents.
+- **Where schedules run.** Only on an eligible, available, authorized **persistent runtime** (macOS, Windows or a user-owned server). The PWA never promises background scheduling (C-101). If no eligible runtime is available, the workflow's missed-occurrence policy applies and the user is told.
+- **Trigger ownership is separate from execution ownership.** The runtime that holds a schedule raises a durable run request; it isn't automatically entitled to execute the run, which is assigned under the runtime selection rules (architecture §15.2).
+- **Stable occurrence identity.** Each occurrence has a stable identity and is persisted **before** a durable run request is created.
+- **Duplicate protection.** One active trigger owner or registration per schedule, or an equivalent proven mechanism. No exactly-once promise across external systems.
+- **Time zones.** An explicit, user-selected IANA time zone, with defined daylight-saving behaviour (skipped and repeated local times). A device time-zone change never silently changes what a schedule means.
+- **Missed occurrences.** Skipped by default. Catch-up is user-configurable and bounded. Age, count, coalescing, expiry and notification rules are open.
+- **Overlap.** A new scheduled run queues behind a running one by default. Parallel runs need explicit opt-in and proven isolation, resource, ownership and side-effect safety.
+- **Visibility.** Show the trigger source, enabled state, next occurrence, last run, missed occurrences, pending requests, failures and the responsible runtime.
+- **Not selected:** scheduler implementation, schedule syntax, storage, and every number above.
 
 ## 14. What a workflow needs
 
@@ -503,3 +520,5 @@ The PWA shows this list with the workflow. The command-line interface prints it 
 | Changes requested | None |
 
 Approved as written (D-041). Further changes follow change control.
+
+**Reconciliation, 11 December 2026.** §4.2 (retry ceiling note), §4.3 and §13.1 (trigger direction) were added for the approved decision D-044. Nothing else changed; the five-node format, templates and validation stand.
