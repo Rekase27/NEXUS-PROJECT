@@ -141,6 +141,15 @@ Blocked until these exist and pass Gate 1: runtime identity, pairing and revocat
 
 **Release:** passing tests don't authorize release (Group L). Release needs the product owner's approval of the final completion report.
 
+**Release tasks (carried from roadmap Phase 15, reconciled; Proposed for the first release):**
+- onboarding, user documentation and troubleshooting guides;
+- a setup guide for a user-owned server runtime (replaces the "VPS deployment guide", D-044);
+- clear disclosure of BYOI costs, providers and dependencies (T9);
+- a privacy policy and terms where applicable, and the privacy center (S8);
+- release packaging and signing per platform, the versioning and update strategy, upgrade and rollback procedures (S7);
+- support and feedback channels;
+- workflow templates, if the product owner approves shipping any.
+
 ## 9. Tracks that run beside the gates (Proposed)
 
 | Track | Scope | When | Rule |
@@ -148,6 +157,24 @@ Blocked until these exist and pass Gate 1: runtime identity, pairing and revocat
 | **AI Supervisor** (T4) | Explanation, contextual help, evidence-based diagnosis, safe recovery recommendations, policy-bounded low-risk recovery | After Gate 2, on each platform once G1-9 passes there | No raw credentials reach AI or workflow nodes (EX-16) |
 | **Frontend foundations** | The Handover's frontend milestones: tokens and themes, shared components, editor shell, canvas, node library and inspector, execution visualization, AI interface, quality validation | Milestones 1 to 3 can start after Gate 0 and approval; later milestones consume the engine contracts and follow Phase 2 and 3 | No fake execution; fixtures clearly labelled (Handover frontend plan) |
 | **Preview** (T1; D-045) | The broader mock of the target product | After frontend foundations | Synthetic data, isolated state, the five D-045 labels, no credentials, no side effects; never acceptance evidence |
+
+## 9A. After the first release (carried from roadmap Part III, reconciled)
+
+Each item needs its own approval, and some need money or hardware. Order follows roadmap Part III priorities and the Handover's later-stage list; it is a recommendation (Proposed).
+
+| Work | Status |
+|---|---|
+| AI workflow nodes and AI-generated workflows | Later stage (T4; D-044) |
+| Webhook and external-event triggers | Staged until their reliability and security are proven (Q1) |
+| Advanced workflow features: loops, merge, waits, sub-workflows | Deferred (D-027) |
+| Visual canvas and advanced editor | After the foundation |
+| Broader connector catalog; MCP client | Later stage |
+| Synchronization between runtimes | Staged; sync carrier open (database spec §11.3) |
+| Active-run transfer; automatic coordinator failover; advanced federation | Not in the first release (Group A) |
+| Native Apple app | When feasible (Section A; D-033) |
+| Android | Future-compatible, not an initial priority (T2) |
+
+**Deliberately postponed (roadmap Part III, carried):** a public connector marketplace; arbitrary custom code execution (ADR-0004); advanced autonomous AI agents (T4); complex multi-device handoff; Kubernetes and microservices. "Multiple VPS workers" is **modified**: several registered runtimes are first-release direction, limited to new-run assignment (Group A).
 
 ## 10. Open questions
 
