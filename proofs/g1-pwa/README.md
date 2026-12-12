@@ -1,0 +1,60 @@
+# Gate 1 proofs G1-2 (iPad storage, DB-P2) and G1-8 (iPad app lifecycle)
+
+**Proof code only.** It isn't shipped and isn't product code (D-052). Synthetic data only, so it may run on the shared `rekase27.github.io` origin before NEXUS moves to its own (D-050).
+
+- `index.html`: the test page. It is a standalone file with no dependencies and no outside requests, in the same style as `proofs/platform/` (D-036).
+- `auto.mjs`: the automated run in Chromium, using the Playwright already installed on the machine. Nothing is added to this folder.
+
+## How the product owner runs it on the iPad and iPhone
+
+1. Open the page from GitHub Pages in Safari, at the `proofs/g1-pwa/` path of the repository's Pages site, the same way as the earlier `proofs/platform/` page.
+2. Share → **Add to Home Screen**, then open **NEXUS G1** from the Home Screen. Only runs from the home-screen app count (D-036).
+3. Tap **Request persistent storage** (proof 5).
+4. Run proofs 1 to 4 and 6, following the steps on the page. Repeat proofs 1, 2 and 6 a few times; for proof 6, try leaving the app for under 10 seconds, for a minute, locking the screen, and force-quitting.
+5. **Copy report** and paste it back to Claude.
+6. Open the app again after a few days and after a device restart: proof 5 shows whether the data is still there.
+
+## What each proof checks
+
+| # | Proof | Pass condition |
+|---|---|---|
+| 1 | Force-quit during writes | Every batch confirmed before the quit is there afterwards; no batch is partial |
+| 2 | Reload during writes | Same, after a reload at a random moment |
+| 3 | Aborted and failed saves | A cancelled transaction and one that fails on a duplicate leave none of their records |
+| 4 | Storage full | Refusal is reported as `QuotaExceededError`; earlier data is intact; the test data is then deleted |
+| 5 | Persistence and eviction | Persistent-storage result; a dated marker shows whether data was removed over days |
+| 6 | Run recovery (G1-8) | Each of 20 steps is saved as started and then done. After leaving, reloading or force-quitting, the saved progress is consistent: done steps form an unbroken sequence, and at most one step is started but not done (in the product, that step would need checking before it repeats). Resume completes the run. The report shows whether any step completed while the app was hidden. |
+
+**Acknowledgements are kept in IndexedDB,** each in its own transaction after the data's transaction completes. A copy also goes to localStorage, but only to measure whether localStorage survives the same event.
+
+## Evidence record (testing standards §2): automated part
+
+| Field | Value |
+|---|---|
+| Proofs | G1-2 (DB-P2) and G1-8, automated subset |
+| Approved by | Product owner, 12 December 2026 (D-052) |
+| Date run | 12 December 2026 |
+| Environment | Headless Chromium 158.0.8127.88 through Playwright 1.63.0; Node 22.23.5; Linux x64 cloud container |
+| How to repeat | `node proofs/g1-pwa/auto.mjs 10` |
+| Raw results | `evidence-chromium-linux.json` |
+
+| Check | Result |
+|---|---|
+| Aborted and failed transactions leave nothing | Pass |
+| Reload at a random moment during writes, 10 rounds, about 2,900 confirmed batches | Pass: none missing, none partial |
+| Browser process killed (SIGKILL) during writes, 10 rounds, about 2,800 confirmed batches | Pass: none missing, none partial. The harness also recorded acknowledgements outside the browser; the page never recorded fewer. |
+| Storage full | Pass: `QuotaExceededError` after about 820 to 1,010 MB, and earlier data intact. The attempt to lower the quota to 40 MB through DevTools had no effect, so the real headless quota was hit. |
+| Run recovery after a reload mid-run, 5 rounds | Pass: progress consistent, resume completed |
+| Run recovery after the browser process is killed mid-run, 5 rounds | Pass: the run showed as interrupted on reopen, progress consistent, resume completed |
+
+**Classification:** Chromium on Linux: Pass. **G1-2 and G1-8 overall: not yet classifiable.** They need the home-screen app on the owner's iPad and iPhone (Safari/WebKit). Chromium is not Safari, and the iPad's suspension, eviction and quota behaviour can't be reproduced here.
+
+## Finding (Proposed rule)
+
+**localStorage is not durable across a crash.** In all 10 browser kills, the localStorage copy of the acknowledgement was lost, while IndexedDB kept every confirmed batch. The first version of this page kept its acknowledgements in localStorage and so couldn't verify anything after a kill. Proposed for the database spec: **the PWA must never keep execution state, acknowledgements or anything needed for recovery in localStorage;** IndexedDB only (database spec §6.1).
+
+## Limitations
+
+1. Chromium, not WebKit or Safari. Playwright's WebKit isn't installed on this machine.
+2. Headless, so the tests don't cover tab suspension, timer throttling or back-forward-cache behaviour; the device runs cover those.
+3. A browser process kill is close to a force-quit, but not identical to how iOS ends an app.

@@ -71,9 +71,9 @@ T10 lets an item stay open only when it is explicitly deferred and shown not to 
 | — | Accept the deferrals in §4 | Gate 0 |
 | OQ-S1 | Whether any workflow node may use credentials in the first release | Gate 0 (it changes scope) |
 | OQ-S7 | Whether the PWA moves to its own web address before real data is stored | Gate 0 (moving later loses browser data) |
-| OQ-P1 | How Gate 1 tests engine conformance before Gate 2 builds the engine | Gate 1 |
+| OQ-P1 | ~~How Gate 1 tests engine conformance~~ Decided: a throwaway proof engine (D-054) | — |
 | OQ-S11 | Switch on Dependabot alerts, secret scanning and push protection | Recommended now |
-| OQ-T1, OQ-P2 | Approve the browser test tools and the Phase 1 dependency list | Gate 1 and Phase 1 |
+| OQ-P2 | The Phase 1 dependency list (browser test tools approved, D-053) | Phase 1 |
 | OQ-T2 | Where macOS and Windows tests run | Gate 1 (G1-7) |
 | OQ-P3 to OQ-P5 | Platform order; UI stack; whether the PWA stage may start before Gate 4 designs | Gate 3 |
 | OQ-T3, OQ-TM1 to OQ-TM3 | Independent security review; threat model scale, residual-risk statements, second reviewer | Gate 5; threat model approval |

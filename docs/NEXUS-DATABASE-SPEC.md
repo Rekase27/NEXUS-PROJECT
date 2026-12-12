@@ -129,7 +129,7 @@ One shared conformance suite. Every adapter must pass all of it: an in-memory ad
 - Persistent storage is requested and its result shown; denial is visible and never presented as durable storage (C-112; P-2 showed it granted in the installed app and refused in a Safari tab).
 - Quota: the installed app gets Safari's quota (C-111). A full store fails the write with "storage full" and points the user to cleanup or export.
 
-**Proposed:** request strict durability on write transactions where the browser supports it, and resolve a write only on the transaction's completion event. **Open:** whether Safari honours it after a force-quit or power loss (proof DB-P2), and whether larger data should use the Origin Private File System (C-115) (OQ-D5).
+**Proposed:** request strict durability on write transactions where the browser supports it, and resolve a write only on the transaction's completion event. **Never keep execution state, acknowledgements or anything needed for recovery in localStorage:** in the G1-2 Chromium run it lost its latest writes in all 10 process kills while IndexedDB kept every confirmed transaction ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)). **Open:** whether Safari honours it after a force-quit or power loss (proof DB-P2), and whether larger data should use the Origin Private File System (C-115) (OQ-D5).
 
 ### 6.2 macOS and Windows: SQLite owned by the Node worker (Approved direction, F3; EX-05)
 
@@ -233,7 +233,7 @@ These map to Gate 1 (the Section N proof areas, approved; and the Gate 1 checkli
 
 1. **Adapter conformance suite** for every adapter (§5.4).
 2. **DB-P1, SQLite:** the EX-05 list in §6.2, including process termination during a stream of writes: every write reported committed must be there afterwards. *Linux evidence for both candidate libraries recorded 12 December 2026 in [`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md); macOS and Windows not yet run.*
-3. **DB-P2, IndexedDB:** write, force-quit, reopen and check; reload; persistence denial; eviction; quota exhaustion; transaction abort.
+3. **DB-P2, IndexedDB:** write, force-quit, reopen and check; reload; persistence denial; eviction; quota exhaustion; transaction abort. *Test page and Chromium evidence recorded 12 December 2026 in [`proofs/g1-pwa`](../proofs/g1-pwa/README.md); iPad and iPhone runs outstanding.*
 4. **Rollback and conditional writes;** concurrent writers and duplicate submissions.
 5. **Storage-full and busy errors** (SQLite full and busy; IndexedDB quota and abort) at each execution durability point; no unrecorded side effect follows.
 6. **Artifacts:** interrupted writes, missing and orphaned artifacts, integrity failure.

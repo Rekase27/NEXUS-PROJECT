@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXUS G1">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NEXUS Gate 1 PWA Proofs</title>
+<meta name="claude:search" content="A test bench page for NEXUS Gate 1 proofs on an iPad or iPhone home-screen web app. It checks whether saved data survives reloads, force-quits and full storage, and whether a step-by-step run recovers after the app is suspended or closed. Black-and-white checklist with a mint environment strip and a copyable report.">
+<style>
+/* VOICE work: a technical test bench, plain and exact (same family as proofs/platform)
+   IDEA a printed calibration checklist: numbered proofs, each with a verdict stamp
+   PICTURE each proof panel with its live verdict and numbers
+   COLOUR white and black, one mint field for the environment; night black with mint ink
+   TYPE system sans for text, system monospace for numbers and the report
+   LAYOUT environment strip, then proof panels in one column, report last; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:light-dark(#b8f5d0,#123a26);--mink:light-dark(#0b0b0b,#b8f5d0);--line:light-dark(#d8d8d8,#2c2c2c);--soft:light-dark(#5a5a5a,#a9a9a9);--warn:light-dark(#9a3b00,#ffb37a);--bad:light-dark(#b00020,#ff8a9a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 10px;max-width:68ch}
+.lead,.small{color:var(--soft)}
+.small{font-size:14px}
+.env{background:var(--mint);color:var(--mink)}
+.envgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 24px;margin-top:14px}
+.envgrid div{border-top:1px solid color-mix(in srgb,var(--mink) 30%,transparent);padding-top:6px}
+.envgrid b{display:block;font-size:13px;font-weight:600;opacity:.8}
+.envgrid span{font-variant-numeric:tabular-nums}
+.banner{margin-top:14px;padding:10px 14px;border:2px solid var(--mink);font-weight:600}
+.banner[hidden]{display:none}
+.proof{border-top:2px solid var(--ink);padding-top:18px;margin-top:28px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.verdict{font-weight:700;font-size:15px;padding:4px 10px;border:2px solid var(--ink);white-space:nowrap}
+.verdict.ok{background:var(--mint);color:var(--mink);border-color:var(--mint)}
+.verdict.warn{color:var(--warn);border-color:var(--warn)}
+.verdict.bad{color:var(--bad);border-color:var(--bad)}
+ol{margin:6px 0 12px;padding-left:22px}
+li{margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.sec{background:transparent;color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid #3fbf7f;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.out{font:15px/1.5 ui-monospace,Menlo,monospace;border-left:3px solid var(--line);padding:4px 0 4px 12px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
+label{font-weight:600;margin-right:8px}
+select{font:16px system-ui,sans-serif;min-height:44px;padding:0 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:240px;font:13px/1.5 ui-monospace,Menlo,monospace;padding:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:10px 0}
+.steps i{display:block;height:18px;border:1px solid var(--line)}
+.steps i.started{background:var(--warn)}
+.steps i.done{background:var(--mint);border-color:var(--mint)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>NEXUS Gate 1 PWA proofs</h1>
+  <p class="lead">Proofs G1-2 (iPad storage, DB-P2) and G1-8 (iPad app lifecycle). Synthetic data only: nothing here is real or leaves this device. Results count only when this page is opened from the <b>home-screen app</b>.</p>
+</div></header>
+
+<section class="band env" aria-label="Environment"><div class="wrap">
+  <h2>This device</h2>
+  <div class="envgrid" id="env"></div>
+  <div class="banner" id="tabwarn" hidden>Opened in a browser tab. Add this page to the Home Screen and open it from there; tab runs are for comparison only.</div>
+  <div class="banner" id="recovered" hidden></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+
+<section class="proof" aria-labelledby="h1">
+  <div class="head"><h2 id="h1">1. Saved data survives a force-quit (G1-2)</h2><span class="verdict" id="v1">Not run</span></div>
+  <ol>
+    <li>Tap <b>Start writing</b>. The counter shows how many batches are confirmed saved.</li>
+    <li>After a few seconds, swipe up and close the app completely.</li>
+    <li>Open it again from the Home Screen. The check runs by itself.</li>
+  </ol>
+  <div class="btns"><button id="w1">Start writing</button><button class="sec" id="w1stop">Stop</button></div>
+  <div class="out" id="o1"></div>
+</section>
+
+<section class="proof" aria-labelledby="h2">
+  <div class="head"><h2 id="h2">2. Saved data survives a reload (G1-2)</h2><span class="verdict" id="v2">Not run</span></div>
+  <p>Starts writing, then reloads the page at a random moment. Run it a few times.</p>
+  <div class="btns"><button id="w2">Write and reload</button></div>
+  <div class="out" id="o2"></div>
+</section>
+
+<section class="proof" aria-labelledby="h3">
+  <div class="head"><h2 id="h3">3. Cancelled saves leave nothing behind (G1-2)</h2><span class="verdict" id="v3">Not run</span></div>
+  <p>A save that is cancelled part-way, and a save that fails on a duplicate, must leave none of their records.</p>
+  <div class="btns"><button id="w3">Run</button></div>
+  <div class="out" id="o3"></div>
+</section>
+
+<section class="proof" aria-labelledby="h4">
+  <div class="head"><h2 id="h4">4. Full storage is reported and earlier data survives (G1-2)</h2><span class="verdict" id="v4">Not run</span></div>
+  <p>Writes 1 MB blocks until storage is refused or the limit is reached, checks the earlier data, then deletes the blocks. A low limit is fine: it shows how much fits without filling your device.</p>
+  <div class="btns"><label for="cap">Limit</label><select id="cap"><option value="50">50 MB</option><option value="250">250 MB</option><option value="1000">1 GB</option><option value="0">Until refused</option></select><button id="w4">Run</button></div>
+  <div class="out" id="o4"></div>
+</section>
+
+<section class="proof" aria-labelledby="h5">
+  <div class="head"><h2 id="h5">5. Keeping data and eviction (G1-2)</h2><span class="verdict" id="v5">Not run</span></div>
+  <p>Requests persistent storage and keeps a dated marker. Open the app again over the next days: the marker's age shows whether the system has removed the data.</p>
+  <div class="btns"><button id="w5">Request persistent storage</button></div>
+  <div class="out" id="o5"></div>
+</section>
+
+<section class="proof" aria-labelledby="h6">
+  <div class="head"><h2 id="h6">6. A run recovers after leaving the app (G1-8)</h2><span class="verdict" id="v6">Not run</span></div>
+  <ol>
+    <li>Tap <b>Start run</b>: 20 one-second steps. Each step is saved as started, then as done.</li>
+    <li>During the run, switch to another app for a while, or lock the screen, or force-quit. Come back.</li>
+    <li>If the run stopped, tap <b>Resume</b>. The check shows which steps ran, whether any ran while the app was hidden, and how recovery went.</li>
+  </ol>
+  <div class="steps" id="steps" aria-hidden="true"></div>
+  <div class="btns"><button id="r6">Start run</button><button class="sec" id="r6resume" disabled>Resume</button></div>
+  <div class="out" id="o6"></div>
+</section>
+
+<section class="proof" aria-labelledby="h7">
+  <div class="head"><h2 id="h7">Report</h2></div>
+  <p>Copy the report and paste it back to Claude, or save it as a file.</p>
+  <textarea id="report" readonly aria-label="Report"></textarea>
+  <div class="btns"><button id="copy">Copy report</button><button class="sec" id="save">Save report</button><button class="sec" id="reset">Delete all test data</button></div>
+  <div class="small" id="copymsg" role="status"></div>
+</section>
+
+</div></main>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const FAST = new URLSearchParams(location.search).has('fast');   // automated runs use short steps
+const STEP_MS = FAST ? 100 : 1000, STEPS = 20, BATCH = 10;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ctx = standalone ? 'home-screen app' : 'browser tab';
+const ls = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: (k) => localStorage.removeItem(k) };
+const verdict = (n, text, kind) => { const v = $('v' + n); v.textContent = text; v.className = 'verdict' + (kind ? ' ' + kind : ''); };
+const out = (n, text) => { $('o' + n).textContent = text; };
+
+// ---------- IndexedDB ----------
+let dbp;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('nexus-g1', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('rows', { keyPath: ['session', 'batch', 'seq'] });
+      d.createObjectStore('steps', { keyPath: ['run', 'step'] });
+      d.createObjectStore('runs', { keyPath: 'id' });
+      d.createObjectStore('events', { autoIncrement: true });
+      d.createObjectStore('results', { autoIncrement: true });
+      d.createObjectStore('markers', { keyPath: 'id' });
+      d.createObjectStore('blocks', { autoIncrement: true });
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+let durability = 'default';
+function tx(stores, mode = 'readonly') {
+  return db().then((d) => {
+    if (mode === 'readwrite') {
+      try { const t = d.transaction(stores, mode, { durability: 'strict' }); durability = 'strict'; return t; } catch { /* option unsupported */ }
+    }
+    return d.transaction(stores, mode);
+  });
+}
+const done = (t) => new Promise((res, rej) => { t.oncomplete = () => res(); t.onabort = () => rej(t.error || new Error('aborted')); t.onerror = () => {}; });
+const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function all(store) { const t = await tx([store]); return req(t.objectStore(store).getAll()); }
+async function count(store, range) { const t = await tx([store]); return req(t.objectStore(store).count(range)); }
+
+async function getMarker(id) { const t = await tx(['markers']); return req(t.objectStore('markers').get(id)); }
+async function putMarker(m) { const t = await tx(['markers'], 'readwrite'); t.objectStore('markers').put(m); await done(t); }
+async function delMarker(id) { const t = await tx(['markers'], 'readwrite'); t.objectStore('markers').delete(id); await done(t); }
+
+async function saveResult(id, pass, detail) {
+  const t = await tx(['results'], 'readwrite');
+  t.objectStore('results').add({ id, pass, detail, at: new Date().toISOString(), ctx });
+  await done(t);
+  report();
+}
+async function logEvent(type, detail = '') {
+  try { const t = await tx(['events'], 'readwrite'); t.objectStore('events').add({ type, detail, t: Date.now(), vis: document.visibilityState }); await done(t); } catch { /* best effort */ }
+}
+
+// ---------- environment ----------
+async function env() {
+  const e = { 'Opened as': ctx };
+  const m = navigator.userAgent.match(/OS (\d+)[_.](\d+)/);
+  e.System = m ? 'iOS/iPadOS ' + m[1] + '.' + m[2] : (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'iPadOS (desktop mode)' : navigator.platform || 'unknown');
+  try { e['Data kept (persisted)'] = (await navigator.storage.persisted()) ? 'yes' : 'no'; } catch { e['Data kept (persisted)'] = 'unsupported'; }
+  try { const q = await navigator.storage.estimate(); e['Storage used / quota'] = Math.round((q.usage || 0) / 1048576) + ' / ' + Math.round((q.quota || 0) / 1048576).toLocaleString() + ' MB'; } catch { e['Storage used / quota'] = 'unsupported'; }
+  e['Strict save option'] = durability;
+  $('env').innerHTML = Object.entries(e).map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('');
+  $('tabwarn').hidden = standalone;
+  return e;
+}
+
+// ---------- 1 and 2: write stream and verification ----------
+let writing = false;
+async function writeStream(kind) {
+  const session = kind + '-' + Date.now();
+  const startedAt = Date.now();
+  // The stream record and every acknowledgement live in IndexedDB, each in its
+  // own transaction after the rows' transaction has completed. A copy goes to
+  // localStorage only to measure whether localStorage survives the same event.
+  await putMarker({ id: 'stream', session, kind, acked: -1, startedAt });
+  ls.set('g1.stream', { session, acked: -1 });
+  writing = true;
+  const n = kind === 'quit' ? 1 : 2;
+  const payload = 'x'.repeat(200);
+  for (let batch = 0; writing; batch++) {
+    const t = await tx(['rows'], 'readwrite');
+    const s = t.objectStore('rows');
+    for (let seq = 0; seq < BATCH; seq++) s.put({ session, batch, seq, payload });
+    await done(t);
+    // Acknowledge only after the transaction has completed.
+    await putMarker({ id: 'stream', session, kind, acked: batch, startedAt });
+    ls.set('g1.stream', { session, acked: batch });
+    window.g1ack?.(session, batch); // lets the automated run observe acknowledgements
+    if (batch % 20 === 0) out(n, `Writing: ${batch + 1} batches confirmed saved.`);
+  }
+}
+async function verifyStream(given) {
+  const st = await getMarker('stream');
+  if (!st) return null;
+  const lsCopy = ls.get('g1.stream');
+  await delMarker('stream'); ls.del('g1.stream');
+  if (typeof given === 'number') st.acked = Math.max(st.acked, given);
+  const t = await tx(['rows']);
+  const rows = await req(t.objectStore('rows').getAll(IDBKeyRange.bound([st.session, -Infinity, -Infinity], [st.session, Infinity, Infinity])));
+  const per = new Map();
+  for (const r of rows) per.set(r.batch, (per.get(r.batch) || 0) + 1);
+  const missing = [], partial = [];
+  for (let b = 0; b <= st.acked; b++) if (per.get(b) !== BATCH) missing.push(b);
+  for (const [b, c] of per) if (c !== BATCH) partial.push(`${b}=${c}`);
+  const extra = [...per.keys()].filter((b) => b > st.acked).length;
+  const pass = missing.length === 0 && partial.length === 0;
+  const detail = { confirmedBatches: st.acked + 1, foundBatches: per.size, committedButNotConfirmed: extra, missing: missing.slice(0, 10), partial: partial.slice(0, 10), secondsWriting: Math.round((Date.now() - st.startedAt) / 1000), localStorageCopy: lsCopy ? (lsCopy.session === st.session ? `kept, ${lsCopy.acked + 1} batches` : 'stale') : 'lost' };
+  const n = st.kind === 'quit' ? 1 : 2;
+  out(n, `${pass ? 'PASS' : 'FAIL'}: ${detail.confirmedBatches} batches were confirmed before the interruption; ${missing.length} of them are missing and ${partial.length} batches are partial. ${extra} more batch(es) were saved but not yet confirmed (allowed).`);
+  verdict(n, pass ? 'Pass' : 'Fail', pass ? 'ok' : 'bad');
+  await saveResult(st.kind === 'quit' ? 'G1-2 force-quit' : 'G1-2 reload', pass, detail);
+  return { pass, detail };
+}
+$('w1').onclick = () => { out(1, 'Writing… now force-quit the app.'); writeStream('quit').catch((e) => out(1, 'Error: ' + e.name + ' ' + e.message)); };
+$('w1stop').onclick = async () => { writing = false; await new Promise((r) => setTimeout(r, 50)); await verifyStream(); };
+$('w2').onclick = () => { out(2, 'Writing, then reloading…'); writeStream('reload').catch(() => {}); setTimeout(() => location.reload(), 300 + Math.random() * 900); };
+
+// ---------- 3: abort ----------
+async function abortTest() {
+  const session = 'abort-' + Date.now();
+  let t = await tx(['rows'], 'readwrite');
+  for (let seq = 0; seq < 5; seq++) t.objectStore('rows').put({ session, batch: 0, seq, payload: 'a' });
+  t.abort();
+  let aborted = false; try { await done(t); } catch { aborted = true; }
+  t = await tx(['rows'], 'readwrite');
+  const s = t.objectStore('rows');
+  s.add({ session, batch: 1, seq: 0, payload: 'b' }); s.add({ session, batch: 1, seq: 1, payload: 'b' });
+  const dup = s.add({ session, batch: 1, seq: 0, payload: 'dup' });
+  dup.onerror = () => {}; // leave the error to abort the transaction
+  let failed = null; try { await done(t); } catch (e) { failed = e.name; }
+  const left = await count('rows', IDBKeyRange.bound([session, -Infinity, -Infinity], [session, Infinity, Infinity]));
+  const pass = aborted && failed === 'ConstraintError' && left === 0;
+  out(3, `${pass ? 'PASS' : 'FAIL'}: cancelled save aborted: ${aborted}; duplicate save failed with ${failed}; records left behind: ${left}.`);
+  verdict(3, pass ? 'Pass' : 'Fail', pass ? 'ok' : 'bad');
+  await saveResult('G1-2 abort', pass, { aborted, failed, left });
+  return pass;
+}
+$('w3').onclick = () => abortTest().catch((e) => out(3, 'Error: ' + e.message));
+
+// ---------- 4: quota ----------
+async function quotaTest(capMb) {
+  const marker = { id: 'quota-check', t: Date.now() };
+  let t = await tx(['markers'], 'readwrite'); t.objectStore('markers').put(marker); await done(t);
+  const block = new Uint8Array(1048576); // incompressible enough: random-ish content
+  for (let i = 0; i < block.length; i += 4096) crypto.getRandomValues(block.subarray(i, i + 4096));
+  let mb = 0, error = null;
+  const started = Date.now();
+  while (!capMb || mb < capMb) {
+    try { t = await tx(['blocks'], 'readwrite'); t.objectStore('blocks').add(new Blob([block])); await done(t); mb++; }
+    catch (e) { error = (e && e.name) || String(e); break; }
+    if (mb % 25 === 0) out(4, `Written ${mb} MB…`);
+  }
+  let markerOk = false, reopenOk = false;
+  try { t = await tx(['markers']); markerOk = (await req(t.objectStore('markers').get('quota-check')))?.t === marker.t; reopenOk = true; } catch { /* reported below */ }
+  t = await tx(['blocks'], 'readwrite'); t.objectStore('blocks').clear(); await done(t);
+  const est = await navigator.storage.estimate().catch(() => ({}));
+  const reached = error !== null;
+  const pass = markerOk && reopenOk && (!reached || /Quota/i.test(error));
+  const detail = { limitMb: capMb || 'none', writtenMb: mb, refusedWith: error, earlierDataIntact: markerOk, seconds: Math.round((Date.now() - started) / 1000), quotaMbAfter: Math.round((est.quota || 0) / 1048576) };
+  out(4, `${pass ? (reached ? 'PASS' : 'PASS (limit reached first)') : 'FAIL'}: wrote ${mb} MB; ${reached ? 'storage refused with ' + error : 'storage not yet full at the limit'}; earlier data intact: ${markerOk}. Test blocks deleted.`);
+  verdict(4, pass ? (reached ? 'Pass' : 'Limit reached') : 'Fail', pass ? (reached ? 'ok' : 'warn') : 'bad');
+  await saveResult('G1-2 storage full', pass, detail);
+  return { pass, detail };
+}
+$('w4').onclick = () => { $('w4').disabled = true; quotaTest(Number($('cap').value)).catch((e) => out(4, 'Error: ' + e.message)).finally(() => { $('w4').disabled = false; }); };
+
+// ---------- 5: persistence and eviction watch ----------
+async function markers() {
+  let t = await tx(['markers']);
+  let first = await req(t.objectStore('markers').get('first-open'));
+  if (!first) { first = { id: 'first-open', t: Date.now(), ctx }; t = await tx(['markers'], 'readwrite'); t.objectStore('markers').put(first); await done(t); }
+  const days = ((Date.now() - first.t) / 86400000).toFixed(2);
+  let persisted = 'unsupported'; try { persisted = (await navigator.storage.persisted()) ? 'yes' : 'no'; } catch {}
+  out(5, `Marker from ${new Date(first.t).toLocaleString()} is still here (${days} days old). Persistent storage: ${persisted}.`);
+  verdict(5, persisted === 'yes' ? 'Persistent' : 'Not persistent', persisted === 'yes' ? 'ok' : 'warn');
+  return { firstOpened: new Date(first.t).toISOString(), ageDays: Number(days), persisted };
+}
+$('w5').onclick = async () => {
+  let r = 'unsupported'; try { r = (await navigator.storage.persist()) ? 'granted' : 'refused'; } catch (e) { r = 'error ' + e.name; }
+  const m = await markers();
+  await saveResult('G1-2 persistence', r === 'granted', { request: r, ...m });
+  env();
+};
+
+// ---------- 6: journaled run (G1-8) ----------
+let activeRun = null; // in-memory: the loop that is currently executing, if any
+function paint(steps) {
+  const by = new Map(steps.map((s) => [s.step, s.state]));
+  $('steps').innerHTML = Array.from({ length: STEPS }, (_, i) => `<i class="${by.get(i) || ''}"></i>`).join('');
+}
+async function putStep(rec) { const t = await tx(['steps'], 'readwrite'); t.objectStore('steps').put(rec); await done(t); }
+async function stepsOf(run) { const t = await tx(['steps']); return req(t.objectStore('steps').getAll(IDBKeyRange.bound([run, -Infinity], [run, Infinity]))); }
+async function setRun(r) { const t = await tx(['runs'], 'readwrite'); t.objectStore('runs').put(r); await done(t); }
+async function getRun(id) { const t = await tx(['runs']); return req(t.objectStore('runs').get(id)); }
+
+async function execute(runId, from) {
+  const token = {};
+  activeRun = { runId, token };
+  for (let i = from; i < STEPS; i++) {
+    if (activeRun?.token !== token) return;
+    await putStep({ run: runId, step: i, state: 'started', startedAt: Date.now(), startVis: document.visibilityState });
+    paint(await stepsOf(runId));
+    await new Promise((r) => setTimeout(r, STEP_MS));
+    await putStep({ run: runId, step: i, state: 'done', startedAt: (await stepsOf(runId)).find((s) => s.step === i).startedAt, doneAt: Date.now(), doneVis: document.visibilityState });
+    paint(await stepsOf(runId));
+    out(6, `Running: step ${i + 1} of ${STEPS} done.`);
+  }
+  activeRun = null;
+  const r = await getRun(runId); r.status = 'finished'; r.finishedAt = Date.now(); await setRun(r);
+  await delMarker('activeRun');
+  await finishRun(runId);
+}
+async function finishRun(runId) {
+  const r = await getRun(runId);
+  const steps = await stepsOf(runId);
+  const evs = (await all('events')).filter((e) => e.t >= r.startedAt);
+  const hiddenSpans = [];
+  let hidAt = null;
+  for (const e of evs) {
+    if (e.type === 'visibilitychange' && e.detail === 'hidden') hidAt = e.t;
+    if (e.type === 'visibilitychange' && e.detail === 'visible' && hidAt) { hiddenSpans.push([hidAt, e.t]); hidAt = null; }
+  }
+  const ranHidden = steps.filter((s) => s.doneAt && hiddenSpans.some(([a, b]) => s.doneAt > a + 50 && s.doneAt < b - 50)).length;
+  const allDone = steps.length === STEPS && steps.every((s) => s.state === 'done');
+  const pass = allDone && r.recoveries.every((x) => x.consistent);
+  const detail = { steps: STEPS, allDone, recoveries: r.recoveries, hiddenPeriods: hiddenSpans.length, longestHiddenSeconds: Math.round(Math.max(0, ...hiddenSpans.map(([a, b]) => b - a)) / 1000), stepsCompletedWhileHidden: ranHidden, events: evs.map((e) => e.type + (e.detail ? ':' + e.detail : '')).slice(0, 40) };
+  out(6, `${pass ? 'PASS' : 'FAIL'}: all ${STEPS} steps done: ${allDone}. Recoveries: ${r.recoveries.length} (${r.recoveries.map((x) => x.how).join(', ') || 'none'}). Hidden periods: ${hiddenSpans.length}; steps completed while hidden: ${ranHidden}.`);
+  verdict(6, pass ? 'Pass' : 'Fail', pass ? 'ok' : 'bad');
+  await saveResult('G1-8 run recovery', pass, detail);
+  $('r6').disabled = false;
+  return { pass, detail };
+}
+async function startRun() {
+  const id = 'run-' + Date.now();
+  await setRun({ id, startedAt: Date.now(), status: 'running', recoveries: [] });
+  await putMarker({ id: 'activeRun', run: id });
+  $('r6').disabled = true;
+  execute(id, 0).catch((e) => out(6, 'Error: ' + e.message));
+}
+// Called on load and when the app becomes visible again.
+async function checkRun(how) {
+  const id = (await getMarker('activeRun'))?.run;
+  if (!id) return null;
+  const r = await getRun(id);
+  if (!r || r.status !== 'running') return null;
+  if (activeRun?.runId === id) { await logEvent('resumed-in-memory', how); return null; } // the loop is still alive
+  const steps = await stepsOf(id);
+  const doneSteps = steps.filter((s) => s.state === 'done').map((s) => s.step).sort((a, b) => a - b);
+  const interrupted = steps.filter((s) => s.state === 'started').map((s) => s.step);
+  // Consistent means: done steps are a prefix 0..k-1, and at most one step is started-but-not-done.
+  const consistent = doneSteps.every((s, i) => s === i) && interrupted.length <= 1 && (interrupted.length === 0 || interrupted[0] === doneSteps.length);
+  r.recoveries.push({ how, at: Date.now(), doneBefore: doneSteps.length, interruptedStep: interrupted[0] ?? null, consistent });
+  r.status = 'interrupted';
+  await setRun(r);
+  paint(steps);
+  out(6, `Run stopped while away (${how}). ${doneSteps.length} steps done; step ${interrupted.length ? interrupted[0] + 1 : 'none'} was started but not finished, so it would need checking before it is repeated. Saved progress is ${consistent ? 'consistent' : 'NOT consistent'}. Tap Resume.`);
+  verdict(6, 'Interrupted', 'warn');
+  $('r6resume').disabled = false;
+  $('recovered').hidden = false;
+  $('recovered').textContent = 'A run was interrupted. See proof 6.';
+  return { doneBefore: doneSteps.length, interrupted, consistent };
+}
+async function resumeRun() {
+  const id = (await getMarker('activeRun'))?.run;
+  const r = await getRun(id);
+  r.status = 'running'; await setRun(r);
+  const steps = await stepsOf(id);
+  const from = steps.filter((s) => s.state === 'done').length;
+  $('r6resume').disabled = true; $('recovered').hidden = true;
+  execute(id, from).catch((e) => out(6, 'Error: ' + e.message));
+}
+$('r6').onclick = () => startRun();
+$('r6resume').onclick = () => resumeRun();
+
+document.addEventListener('visibilitychange', () => { logEvent('visibilitychange', document.visibilityState); if (document.visibilityState === 'visible') checkRun('returned'); });
+addEventListener('pagehide', (e) => logEvent('pagehide', e.persisted ? 'bfcache' : ''));
+addEventListener('pageshow', (e) => { logEvent('pageshow', e.persisted ? 'bfcache' : 'load'); if (e.persisted) checkRun('restored'); });
+document.addEventListener('freeze', () => logEvent('freeze'));
+document.addEventListener('resume', () => logEvent('resume'));
+
+// ---------- report ----------
+async function report() {
+  const res = await all('results');
+  const e = await env();
+  const lines = ['NEXUS Gate 1 PWA proofs report', 'Generated: ' + new Date().toISOString(), 'User agent: ' + navigator.userAgent];
+  for (const [k, v] of Object.entries(e)) lines.push(k + ': ' + v);
+  lines.push('');
+  for (const r of res) lines.push(`${r.at}  [${r.ctx}]  ${r.id}: ${r.pass ? 'PASS' : 'FAIL'}  ${JSON.stringify(r.detail)}`);
+  $('report').value = lines.join('\n');
+  return { env: e, results: res };
+}
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('report').value); $('copymsg').textContent = 'Report copied.'; } catch { $('report').select(); $('copymsg').textContent = 'Select all and copy.'; } };
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('report').value], { type: 'text/plain' })); a.download = 'nexus-g1-report.txt'; a.click(); };
+$('reset').onclick = async () => { if (!confirm('Delete all test data on this device?')) return; (await db()).close(); dbp = null; await req(indexedDB.deleteDatabase('nexus-g1')); localStorage.clear(); location.reload(); };
+
+// ---------- start ----------
+(async () => {
+  paint([]);
+  await logEvent('load', ctx);
+  await env();
+  await verifyStream();
+  await checkRun('reopened');
+  await markers();
+  await report();
+})();
+
+// Hooks for the automated run (proofs/g1-pwa/auto.mjs); they call the same code as the buttons.
+window.g1 = { writeStream: (k) => { writeStream(k).catch(() => {}); }, stopWriting: () => { writing = false; }, verifyStream, abortTest, quotaTest, startRun, resumeRun, checkRun, report, stepsOf, getRun };
+</script>
+</body>
+</html>
