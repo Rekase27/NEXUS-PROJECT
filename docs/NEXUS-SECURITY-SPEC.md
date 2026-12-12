@@ -1,6 +1,6 @@
 # NEXUS Security Specification
 
-**Status:** **Draft** v0.1 (12 December 2026). Not approved. Under D-042 this document must satisfy the security directions the product owner approved in Notion. Only the items marked **Approved** bind, and only because they were approved there. Everything marked **Proposed** or **Open** is a proposal or an unresolved question, not an instruction. This is **not** the formal threat model that Group S requires before implementation (S2); §5 is its starting outline.  
+**Status:** **Approved** v1.0 (12 December 2026, D-048). Items labelled Proposed or Open inside it keep that label until separately decided. Was Draft v0.1. Under D-042 this document must satisfy the security directions the product owner approved in Notion. Only the items marked **Approved** bind, and only because they were approved there. Everything marked **Proposed** or **Open** is a proposal or an unresolved question, not an instruction. This is **not** the formal threat model that Group S requires before implementation (S2); §5 is its starting outline.  
 **Date:** 12 December 2026  
 **Scope:** NEXUS's security and privacy architecture:
 - principles;
@@ -175,11 +175,11 @@ The formal model is now drafted in [`NEXUS-THREAT-MODEL.md`](NEXUS-THREAT-MODEL.
   - a threat model;
   - tests showing AI and workflow nodes can't read raw credentials.
 
-### 6.3 Workflow credentials (Approved boundary; scope Open)
+### 6.3 Workflow credentials (Approved, D-049)
 
 - **No general-purpose workflow credential vault** in the first release (EX-16; Section G; D-044).
-- Until this spec is approved and says otherwise, **no workflow node accepts credentials**; HTTP Request calls only services that need no secret (connector spec §12). That limit is stated to the user.
-- **Open (OQ-S1):** whether the first release lets any workflow node use credentials at all, and if so how, without a general vault. The earlier draft's host-bound credential definitions are one candidate for later review.
+- **No workflow node accepts or uses credentials in the first release** (D-049, 12 December 2026). HTTP Request calls only services that need no secret (connector spec §12). That limit is stated to the user.
+- Host-bound credential definitions on persistent runtimes stay a candidate for a later release, with their own security design and approval.
 
 ### 6.4 Secret checks in definitions (Proposed; resolves workflow spec W-3 when approved)
 
@@ -297,12 +297,12 @@ The PWA relies on the browser: it reaches only HTTPS hosts that allow CORS (C-13
 
 ## 10. PWA security
 
-### 10.1 The shared origin (Approved fact; decision Open)
+### 10.1 The shared origin (Approved, D-050)
 
 Every GitHub Pages site of the account is served from one origin, so any page there can read the PWA's storage (C-116). Changing the PWA's address later loses stored data.
 
-- **Proposed rule until decided:** the account hosts no Pages site with untrusted code; the proof page is NEXUS's own (D-036).
-- **Open, product owner (OQ-S7, PRD Q5):** whether the PWA moves to its own origin before anyone keeps real data in it. One free option is a GitHub organization created for NEXUS. Spending or new accounts need your approval (engineering rules §3).
+- **Decided (D-050, 12 December 2026):** the PWA gets its own origin through a free GitHub organization dedicated to NEXUS, before any real data is stored in it. The product owner creates the organization.
+- **Until it exists:** the account hosts no Pages site with untrusted code; the proof page is NEXUS's own (D-036). No real data is stored in a PWA served from `rekase27.github.io`.
 
 ### 10.2 Untrusted content in the UI (Proposed)
 
@@ -419,19 +419,19 @@ Critical security failures block the relevant release gate. Each proof is record
 | Code | Category | Meaning |
 |---|---|---|
 | `HOST_NOT_ALLOWED` | network | The request was refused before sending: a blocked address (§8.2) or a host not allowed for the action. |
-| `CREDENTIAL_UNAVAILABLE` | capability | The action needs authentication material that isn't available in this runtime or session. Reserved until OQ-S1 is decided. |
+| `CREDENTIAL_UNAVAILABLE` | capability | The action needs authentication material that isn't available in this runtime or session. Not used in the first release (D-049). |
 
 ## 17. Open questions
 
 | ID | Question | Owner |
 |---|---|---|
-| OQ-S1 | Whether any workflow node may use credentials in the first release, and how, without a general vault | Product owner, then this spec |
+| OQ-S1 | ~~Whether any workflow node may use credentials in the first release~~ **Decided: none (D-049).** | — |
 | OQ-S2 | Identity provider and SSO; enrollment, pairing and key-exchange protocol; proximity; bootstrap; recovery; revocation and offline handling; multi-approval | This spec; Level 3 approval |
 | OQ-S3 | Connector process/OS isolation and IPC per platform | This spec; platform research |
 | OQ-S4 | Egress controls beyond HTTP Request; proxy behaviour; exact reserved ranges | This spec |
 | OQ-S5 | Permission matrix, policy-rule language, storage and evaluation of Risk & Permissions rules | This spec, a separate AI supervision and policy spec |
 | OQ-S6 | Data classification, redaction and preview mechanics; provider assessment; prompt-injection defence design | This spec |
-| OQ-S7 | Whether the PWA moves to its own origin before real data is stored (PRD Q5) | **Product owner** |
+| OQ-S7 | ~~Whether the PWA moves to its own origin~~ **Decided: yes, a free GitHub organization (D-050).** Creating it is pending. | **Product owner** (create the organization) |
 | OQ-S8 | Encryption algorithms, key storage, rotation, recovery; backup encryption | This spec; Level 3 approval |
 | OQ-S9 | Audit access, retention and location | This spec, database spec |
 | OQ-S10 | Incident severity levels, playbooks and notification wording | This spec |

@@ -5,7 +5,7 @@
 **Owner:** Product owner  
 **Scope:** What NEXUS was specified to be on 8 December 2026. Technical design belongs to the other specifications listed in [`docs/README.md`](README.md).
 
-> **Reconciliation note, 11 December 2026.** Under D-042, product requirements and release scope are now governed by the Notion PRD (currently **v0.3, Draft**) and the decisions in the Notion Master Project Handover. This v1.0 text is kept unchanged as the approved historical baseline; it is not replaced by an unapproved draft. Read it with these changes:
+> **Reconciliation note, 11 December 2026.** Under D-042, product requirements and release scope are now governed by the Notion PRD (currently **v0.3, approved 12 December 2026, D-048**) and the decisions in the Notion Master Project Handover. This v1.0 text is kept unchanged as the approved historical baseline; it is not replaced by an unapproved draft. Read it with these changes:
 >
 > | Section | What changed | Decision |
 > |---|---|---|
@@ -167,4 +167,4 @@ The full-product targets in roadmap Phase 15 remain the direction, with the Appl
 
 Approved as written (decision log D-035). Changes now follow the change-control rule: a decision-log entry or ADR first, then an update to this document. The open questions in §9 stay open and are settled in the documents named there.
 
-**Historical baseline since 11 December 2026.** A reconciled PRD is not written here until the product owner approves the Notion PRD (now v0.3, Draft). Until then this document is not edited beyond the reconciliation note at the top.
+**Historical baseline since 11 December 2026.** The product owner approved the Notion PRD v0.3 on 12 December 2026 (D-048); it governs product requirements. This v1.0 text stays unchanged as the historical baseline, apart from the reconciliation note at the top.

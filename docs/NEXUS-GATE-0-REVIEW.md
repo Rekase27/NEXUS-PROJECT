@@ -1,6 +1,6 @@
 # NEXUS Gate 0 Review
 
-**Status:** Prepared for the product owner's review, 12 December 2026. **Gate 0 has not passed.** It passes only when the product owner approves it (T10).
+**Status:** **Gate 0 passed, 12 December 2026 (D-048).** Approved by the product owner, with OQ-S1 and OQ-S7 decided (D-049, D-050).
 **Purpose:** The formal Gate 0 review that T10 requires before implementation. It checks each T10 item against the documents, says what is done, what is deliberately deferred and why that doesn't block the proposed scope, and lists the decisions only the product owner can make.
 
 **Labels:** **Approved**, **Proposed** and **Open** as in the specs. A Draft binds only where it repeats an approved decision (D-042).
@@ -22,7 +22,7 @@ Gate 0 can pass when the product owner:
 | # | T10 requires | Where | State |
 |---|---|---|---|
 | 1 | Reconciled documents | D-042 to D-047; docs README; traceability table | Done as Drafts |
-| 2 | MVP and platform boundaries | Notion PRD v0.3 (Draft); implementation plan §1, §6, §9A; §6 below | Needs PRD v0.3 approval |
+| 2 | MVP and platform boundaries | Notion PRD v0.3 (approved 12 Dec 2026); implementation plan §1, §6, §9A; §6 below | Done |
 | 3 | Execution ownership and recovery | Execution spec §9, §11 | Behaviour Approved; ownership mechanism deferred to proof G1-5 (§4) |
 | 4 | Testable persistence and storage contracts | Database spec; testing standards §4 to §5 | Done as Draft; library choice deferred to DB-P1 |
 | 5 | Coordinator authority and registration | Architecture §15; execution spec; implementation plan §7 | Direction Approved (Group A; Section D); mechanism deferred to Gate 4 (§4) |
@@ -99,6 +99,6 @@ The gap audit asks for this matrix before Gate 0. Every cell restates an approve
 
 | Field | Value |
 |---|---|
-| Reviewed by | — |
-| Gate 0 passed on | — |
-| Changes requested | — |
+| Reviewed by | Product owner |
+| Gate 0 passed on | 12 December 2026 (D-048) |
+| Changes requested | None. OQ-S1 decided: no workflow credentials in the first release (D-049). OQ-S7 decided: own origin through a free GitHub organization (D-050). PRD v0.3 approved. |

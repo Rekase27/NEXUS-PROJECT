@@ -1,6 +1,6 @@
 # NEXUS Database Specification
 
-**Status:** **Draft** v0.1 (12 December 2026). Not approved. Under D-042 this document must satisfy the persistence directions the product owner approved in Notion. Only the items marked **Approved** bind, and only because they were approved there. Everything marked **Proposed** or **Open** is a proposal or an unresolved question, not an instruction.  
+**Status:** **Approved** v1.0 (12 December 2026, D-048). Items labelled Proposed or Open inside it keep that label until separately decided. Was Draft v0.1. Under D-042 this document must satisfy the persistence directions the product owner approved in Notion. Only the items marked **Approved** bind, and only because they were approved there. Everything marked **Proposed** or **Open** is a proposal or an unresolved question, not an instruction.  
 **Date:** 12 December 2026  
 **Scope:** The persistence contract every store must meet; the logical record classes; transactions, durability and failure behaviour; the stores on each runtime; artifacts; migrations; retention and deletion; export, import and backup. When each record is written is the execution spec's job. Credentials, encryption and key management belong to the security spec.
 

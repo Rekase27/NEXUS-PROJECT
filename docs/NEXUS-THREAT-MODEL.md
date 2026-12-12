@@ -1,6 +1,6 @@
 # NEXUS Threat Model
 
-**Status:** Draft v0.1, not yet approved by the product owner
+**Status:** **Approved** v1.0 (12 December 2026, D-048). Items labelled Proposed or Open inside it keep that label until separately decided.
 **Date:** 12 December 2026
 **Scope:** The formal threat model that S2 requires before implementation. It covers the first-release scope: the iOS/iPadOS PWA, staged macOS and Windows runtimes, optional user-owned servers, the AI Supervisor, manual and scheduled triggers, the five official nodes, and the basic runtime network. It also covers the development and release pipeline. It expands security spec §5 and replaces that outline once approved.
 
