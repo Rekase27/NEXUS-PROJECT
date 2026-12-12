@@ -80,7 +80,7 @@ Carried from roadmap Part IV, with what the platform proofs showed:
 4. Use idempotency keys and operation tracking where the destination supports them.
 5. **Never blindly retry an operation whose outcome is uncertain.** Record it as uncertain and reconcile it first.
 6. Preserve the workflow version associated with each execution.
-7. Never claim exactly-once execution for arbitrary external systems. Use at-least-once delivery with reconciliation.
+7. Never claim exactly-once execution for arbitrary external systems. Retry only when R2 evidence shows a retry is safe, and within the R3 cap of 3 total attempts. Reconcile uncertain outcomes instead of retrying them (execution spec §10; Notion Master Project Handover, "Execution Specification v0.2 review — six decisions approved (11 December 2026)", decision 2).
 8. A lease alone doesn't prove an old worker has stopped; stale owners must be rejected (roadmap Phase 4). The lease, fencing, election and quorum mechanisms are not selected (D-044 open technical decisions).
 
 ## 7. Runtime safety
