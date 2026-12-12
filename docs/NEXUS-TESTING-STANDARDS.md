@@ -17,7 +17,7 @@ A Draft binds only where it repeats an approved decision (D-042).
 - engineering rules §9;
 - ADR-0002 §1; ADR-0003 §2;
 - decisions D-039, D-044, D-045, D-046 and D-047;
-- the Handover's Groups F, L and N, Group S (S9), architecture readiness Section N, the Gate 1 and Gate 2 checklists, and the six Execution Specification v0.2 review decisions (ESR-1 to ESR-6);
+- the Handover's Groups F, L and N, Group S (S9), architecture readiness Section N, the engineering sequence T8 (Gates 0 to 5), the checklists in the Handover's 11 December gap audit (findings, not approved decisions), and the six Execution Specification v0.2 review decisions (ESR-1 to ESR-6);
 - workflow spec §15, connector spec §13, execution spec §16, database spec §12 and security spec §15.
 
 ---
@@ -65,7 +65,7 @@ Every gate proof and acceptance check is recorded with one of three results, wit
 | **Adapter conformance** | Every storage adapter against one suite (database spec §12 item 1) | Each adapter in the runtime it serves | Before Gate 1 |
 | **Integration** | The engine with real adapters: SQLite, a local HTTP test server, the file system | Node | Phase 3 |
 | **Recovery and fault injection** | Crash points, storage failures, process kills, page reloads (§5) | Each runtime | Before Gate 1 |
-| **Security** | Security spec §15 | At the real platform boundary | Before Gate 2 |
+| **Security** | Security spec §15 | At the real platform boundary | Gate 1 for the proof areas; Gate 5 for release |
 | **End-to-end** | The PWA in a browser: build, run, history, errors | A browser engine | Increment 2 |
 | **Device checks** | Lifecycle on real devices (§8) | Manual, on real hardware | Before Gate 1 |
 | **Performance** | Measures in §9 | Each runtime | Phase 3 onwards |
@@ -121,7 +121,7 @@ Every durability point in execution spec §16 item 2 is a named fault point. A t
 5. after the response, before the result checkpoint;
 6. after node completion, before the next node.
 
-Each point is tested for a crash at that point and for a persistence failure at that point. **Pass condition:** recovery reaches the state execution spec §6 and §11 require, and no side effect is dispatched without a durable record. Uncertain outcomes go to reconciliation, never to a blind retry (Gate 2; ESR-2).
+Each point is tested for a crash at that point and for a persistence failure at that point. **Pass condition:** recovery reaches the state execution spec §6 and §11 require, and no side effect is dispatched without a durable record. Uncertain outcomes go to reconciliation, never to a blind retry (T5; ESR-2).
 
 ### 5.2 Mechanisms
 
@@ -161,7 +161,7 @@ Coverage is a floor, not a goal. A test written only to raise coverage, with no 
 
 ## 8. Device and lifecycle checks
 
-Gate 1 needs macOS and Windows lifecycle tests and iOS/PWA suspension tests (Handover Gate 1 list). These are run on real devices and recorded under §2, with date, device, OS and browser version.
+Gate 1 needs evidence on the iOS/PWA background and storage limits and on the macOS and Windows runtime lifecycle (Approved, Section N proof areas). Existing iPad PWA proofs don't substitute for desktop evidence (Section N). These are run on real devices and recorded under §2, with date, device, OS and browser version.
 
 ### 8.1 iPad and iPhone PWA (Proposed checklist)
 
@@ -201,10 +201,12 @@ The specs already require these tests. This section indexes them; the specs hold
 | Connector spec §13 | Meta-schema, per-node ports and errors, capability, error shape | Phase 2 onwards |
 | Execution spec §16 | Scheduler conformance, crash points, ownership, side effects, cancellation and capability, data protection, cross-runtime equivalence, SQLite and IndexedDB proofs | Gate 1 |
 | Database spec §12 | Adapter conformance, DB-P1, DB-P2, rollback, storage-full, artifacts, migrations, checkpoints, export and import, retention | Gate 1 |
-| Security spec §15 | Secrets, SSRF, files, connectors, rendering, devices, updates, imports, AI, audit, independent review | Gate 1 and Gate 2 |
+| Security spec §15 | Secrets, SSRF, files, connectors, rendering, devices, updates, imports, AI, audit, independent review | Gate 1 and Gate 5 |
 | Handover Group L (L1 to L7) | Sync validation | Only when sync is in scope; not in the first release |
 
-### 11.1 Gate 1 proof list (Approved, Handover Gate 1 checklist)
+### 11.1 Gate 1 proof list
+
+The proof areas are **Approved** (Section N). The itemized list below comes from the Gate 1 checklist in the Handover's 11 December gap audit. That audit records findings only, so the list is **Proposed** detail. The gate numbers follow the approved engineering sequence T8: Gate 0 specifications, Gate 1 feasibility proofs, Gate 2 reliable single-runtime engine, Gate 3 platform adapters, Gate 4 basic runtime network, Gate 5 MVP hardening.
 
 | Proof | Covered by |
 |---|---|
@@ -221,9 +223,9 @@ The specs already require these tests. This section indexes them; the specs hold
 | Retention and backup | Database spec §12 items 9 and 10 |
 | Retry and reconciliation | Execution spec §16 item 4 |
 
-### 11.2 Gate 2 conditions (Approved, Handover Gate 2 checklist)
+### 11.2 Release-readiness evidence (Proposed, for Gate 5)
 
-Critical conformance passes; high-risk approval-boundary tests pass; no blind retry of uncertain operations; dependencies are visible to users; failure behaviour is truthful; the privacy and security review is complete; and the staged implementation plan is approved.
+The gap audit calls this list "Gate 2", but under the approved T8 sequence it belongs to Gate 5, MVP hardening. Its first three items repeat approved T5 release targets; the rest are Proposed. Critical conformance passes; high-risk approval-boundary tests pass; no blind retry of uncertain operations; dependencies are visible to users; failure behaviour is truthful; the privacy and security review is complete; and the staged implementation plan is approved.
 
 ## 12. Approval boundary
 
