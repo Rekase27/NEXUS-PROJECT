@@ -1,7 +1,7 @@
 {
   "proof": "G1-3, G1-4, G1-12 (proof engine, D-054)",
-  "recordedAt": "2026-12-12T16:19:57.665Z",
-  "seconds": 3.551,
+  "recordedAt": "2026-12-13T00:56:58.859Z",
+  "seconds": 3.854,
   "runtime": {
     "node": "v24.24.0",
     "platform": "linux",
@@ -10,16 +10,16 @@
   },
   "digests": {
     "memory+offered": [
-      "5a8a4a696cf715508a7a50612fce66dbf50b359e9fdc52629ad98db8a23c50ce",
-      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+      "da2a32208effe5fd4f03cb92822559cb1c20763fdb45350f4a29397246c8b6e8",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
     ],
     "sqlite+offered": [
-      "5a8a4a696cf715508a7a50612fce66dbf50b359e9fdc52629ad98db8a23c50ce",
-      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+      "da2a32208effe5fd4f03cb92822559cb1c20763fdb45350f4a29397246c8b6e8",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
     ],
     "sqlite+folder": [
-      "269f0298b42b65f1e1e00e971ab5894075ed228997c839015047d3dc97d062ce",
-      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+      "b9a363a73de3afc8f6fa95cb0470e79a85103a582a8b5505ff2b707fd24dbfaf",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
     ]
   },
   "identical": true,
@@ -27,17 +27,20 @@
     "memory": {
       "fixtures": true,
       "matrix": true,
-      "staleRefused": true
+      "staleRefused": true,
+      "startingRecovered": true
     },
     "sqliteOffered": {
       "fixtures": true,
       "matrix": true,
-      "staleRefused": true
+      "staleRefused": true,
+      "startingRecovered": true
     },
     "sqliteFolder": {
       "fixtures": true,
       "matrix": true,
-      "staleRefused": true
+      "staleRefused": true,
+      "startingRecovered": true
     },
     "sigkill": true
   },
@@ -50,16 +53,20 @@
     "report-2026-12-12.json": "20e0dddf1bde04089232a9142145c7a18e04f27a0d0e2acd2a78ada0cc9454a3"
   },
   "starting": {
-    "state": "starting",
+    "state": "succeeded",
     "startupFound": [
       {
         "runId": "run_0001",
-        "from": "starting",
-        "stuck": true
+        "from": "starting"
       }
     ],
-    "inspect": "inspect needs interrupted or on_hold, got starting",
-    "dispatched": 0
+    "log": [
+      "inspect -> awaiting_approval",
+      "approve aaedaf29324032e4 rerun=-"
+    ],
+    "approvedFirst": true,
+    "attempts": 2,
+    "posts": 1
   },
   "stale": {
     "refused": true,

@@ -124,7 +124,7 @@ No implementation, dependency, schema or mechanism is approved by this document.
 | From | Allowed next states | Guard (Proposed) |
 |---|---|---|
 | `queued` | `starting`, `cancelled` | A runtime claims the persisted run; or cancellation is accepted before any node starts. |
-| `starting` | `running`, `failed`, `cancelled` | Validation passes and the initial checkpoint is persisted; or validation fails; or cancellation is accepted before execution begins. |
+| `starting` | `running`, `failed`, `cancelled`, `interrupted` | Validation passes and the initial checkpoint is persisted; or validation fails; or cancellation is accepted before execution begins; or the runtime is lost before the initial checkpoint (**Approved, D-055**, 13 December 2026). |
 | `running` | `succeeded`, `on_hold`, `failed`, `cancelled`, `interrupted`, `needs_attention` | No required work or unresolved operation remains; or a failure needs diagnosis or a recovery decision; or an unhandled failure stops the run; or cancellation is acknowledged with every effect known; or runtime loss; or an outcome can't be established. |
 | `on_hold` | `recovering`, `awaiting_approval`, `failed`, `cancelled` | A policy-authorized low-risk recovery starts; or a plan needs the user; or the user or policy closes the run; or the user separately requests a safe cancellation. |
 | `recovering` | `running`, `on_hold`, `failed`, `needs_attention` | Postconditions verified; or recovery didn't work and the run is parked again; or it can't continue; or an uncertain effect appears. |
@@ -375,7 +375,7 @@ The product and commercial EX-02 decisions (T01–T78 and R79–R88) move out of
 | ID | Question | Owner |
 |---|---|---|
 | OQ-1 | ~~Do `on_hold`, `recovering` and `awaiting_approval` remain in the run-state model?~~ **Settled:** the EX-02 eleven-state model is adopted and `waiting` isn't in the first release (ESR-1; D-046). | Closed |
-| OQ-2 | `on_hold` now exists (ESR-1). Its exits, like the others, follow the EX-02 transition direction (§6.3) but aren't final. Remaining: exact event guards, atomic persistence of each transition, and timeouts for `on_hold` and `awaiting_approval`. | This spec, database spec |
+| OQ-2 | `on_hold` now exists (ESR-1). Its exits, like the others, follow the EX-02 transition direction (§6.3) but aren't final. `starting` → `interrupted` decided (D-055). Remaining: exact event guards, atomic persistence of each transition, and timeouts for `on_hold` and `awaiting_approval`. | This spec, database spec |
 | OQ-3 | *Product side settled (ESR-4):* retries first, then the error route; the node ends `failed`; the run may end `succeeded` with a "succeeded with handled errors" flag. Remaining: UI detail. | UI |
 | OQ-4 | Backoff values, total retry window and transient-error taxonomy per connector and platform. | This spec, connector spec |
 | OQ-5 | *Settled (ESR-2):* workflow `retry.maxAttempts` is capped at 3 total attempts. Remaining: whether larger values are rejected at validation or capped. | This spec, workflow spec |
@@ -388,7 +388,7 @@ The product and commercial EX-02 decisions (T01–T78 and R79–R88) move out of
 
 ## 16. Proofs and tests required before implementation (Proposed)
 
-These map to Gate 1 and to the testing standards. Items 1, 2 and 7, and the retry and reconciliation parts of item 4, were run against a throwaway proof engine on 12 December 2026 (D-054; [`proofs/g1-engine`](../proofs/g1-engine/README.md)). Its finding F1, that a run interrupted while `starting` has no allowed transition, belongs to OQ-2. The rest haven't been run.
+These map to Gate 1 and to the testing standards. Items 1, 2 and 7, and the retry and reconciliation parts of item 4, were run against a throwaway proof engine on 12 December 2026 (D-054; [`proofs/g1-engine`](../proofs/g1-engine/README.md)). Its finding F1, that a run interrupted while `starting` had no allowed transition, was decided in D-055. The rest haven't been run.
 
 1. **Scheduler conformance:** the approved workflow fixtures run unchanged; one node at a time; array-order ties; skipped branches; type-version pinning; output-schema validation; normalized errors.
 2. **Crash points:** after run creation; after the node-start checkpoint; after operation intent but before dispatch; right after dispatch; after the response but before the result checkpoint; after node completion but before the next node. Persistence failure at each point dispatches nothing unrecorded.

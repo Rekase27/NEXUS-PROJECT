@@ -79,7 +79,7 @@ const show = (r) => {
   const m = r.matrix.cases; console.log(`${m.every((c) => c.pass) ? 'PASS' : 'FAIL'}  fault matrix: ${m.filter((c) => c.pass).length}/${m.length} cases`);
   for (const c of m) if (!c.pass) console.log('   FAIL', c.label, c.fails.join('; '));
   console.log(`${r.checks.staleRefused ? 'PASS' : 'FAIL'}  approval bound to the exact plan`);
-  console.log(`NOTE  crash while starting: state stays "${r.starting.state}", nothing dispatched (${r.starting.dispatched}); see finding F1`);
+  console.log(`${r.checks.startingRecovered ? 'PASS' : 'FAIL'}  crash while starting: interrupted, then recovered after approval (D-055)`);
 };
 show(mem); show(sqlo); show(sql);
 console.log(`\n${kills.every((c) => c.pass) ? 'PASS' : 'FAIL'}  real SIGKILL at every crash point: ${kills.filter((c) => c.pass).length}/${kills.length}`);

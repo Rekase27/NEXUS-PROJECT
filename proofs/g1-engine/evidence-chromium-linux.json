@@ -1,6 +1,6 @@
 {
   "proof": "G1-3, G1-4, G1-12 browser part (proof engine, D-054)",
-  "recordedAt": "2026-12-12T16:20:29.358Z",
+  "recordedAt": "2026-12-13T00:57:17.120Z",
   "browser": "Chromium 158.0.8127.88 (headless)",
   "platform": "linux",
   "comparedWith": [
@@ -19,12 +19,12 @@
   ],
   "digests": {
     "memory": [
-      "5a8a4a696cf715508a7a50612fce66dbf50b359e9fdc52629ad98db8a23c50ce",
-      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+      "da2a32208effe5fd4f03cb92822559cb1c20763fdb45350f4a29397246c8b6e8",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
     ],
     "indexeddb": [
-      "5a8a4a696cf715508a7a50612fce66dbf50b359e9fdc52629ad98db8a23c50ce",
-      "0bdaf44e97f1d1fab6679b49fb76b6400d509994bf782eb59526fb6f0881326d"
+      "da2a32208effe5fd4f03cb92822559cb1c20763fdb45350f4a29397246c8b6e8",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
     ]
   },
   "results": [
@@ -49,6 +49,10 @@
       "pass": true
     },
     {
+      "id": "crash while starting recovers after approval (D-055)",
+      "pass": true
+    },
+    {
       "id": "memory and IndexedDB journals identical",
       "pass": true
     },
@@ -56,16 +60,16 @@
       "id": "identical to the Node v22.23.5 run, recovery path included",
       "pass": true,
       "detail": {
-        "browser": "5a8a4a696cf71550",
-        "node": "5a8a4a696cf71550"
+        "browser": "da2a32208effe5fd",
+        "node": "da2a32208effe5fd"
       }
     },
     {
       "id": "identical to the Node v24.24.0 run, recovery path included",
       "pass": true,
       "detail": {
-        "browser": "5a8a4a696cf71550",
-        "node": "5a8a4a696cf71550"
+        "browser": "da2a32208effe5fd",
+        "node": "da2a32208effe5fd"
       }
     },
     {
