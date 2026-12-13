@@ -67,7 +67,7 @@
 | 3 Aborted and failed saves | 5 | **Pass** | Abort and `ConstraintError` both left nothing behind. |
 | 4 Storage full | 1 + 13 | **Fail** on the error name; data safe | With no limit: refused after 1,643 MB and 41 s with **`UnknownError`, not `QuotaExceededError`**; earlier data intact. The reported quota stayed 39,322 MB, so the estimate didn't predict the refusal. The 13 runs with 50, 250 and 1,000 MB limits weren't refused, and data stayed intact. |
 | 5 Persistence and eviction | 1 | **Pass so far** | Request granted; persisted. Eviction needs another look after some days and after a restart. |
-| 6 Run recovery (G1-8) | 2 | **Pass** | Reopened with 10 and with 5 steps done and the next step interrupted. Progress was consistent both times, and resume finished all 20 steps. One hidden period of 3 s, with 0 steps completed while hidden. |
+| 6 Run recovery (G1-8) | 3 | **Pass** | Reopened with 10 and with 5 steps done and the next step interrupted. Progress was consistent both times, and resume finished all 20 steps. One hidden period of 3 s, with 0 steps completed while hidden. **Third run (05:51 UTC), leaving the app three times, longest 55 s:** the app resumed from memory each time and was never restarted; 8 of the 20 steps completed while it was hidden; all 20 finished with no recovery needed. |
 
 **localStorage on the iPhone** was kept in every force-quit and reload, at most one batch behind. That differs from Chromium, where a process kill lost it in all 10 runs. The rule below still stands: it has to hold on every platform.
 
@@ -77,7 +77,7 @@
 - **Still needed:**
   - the iPad run;
   - proof 5 after a few days and after a restart;
-  - proof 6 with longer absences and a screen lock: only 2 runs so far, with one short hidden period.
+  - proof 6 with a screen lock and absences longer than a minute. The 55 s run shows iOS can keep the app running for a short time in the background, but the product can't count on it: the iOS background limits stay as the platform constraints describe them.
 
 ## Finding (Proposed rule)
 
