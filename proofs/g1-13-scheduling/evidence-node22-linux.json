@@ -1,0 +1,359 @@
+{
+  "proof": "G1-13 (duplicate-safe scheduling; update interruption), Node worker",
+  "date": "2026-12-13T23:40:37.522Z",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "icu": "78.3",
+    "tzdata": "2026e"
+  },
+  "graceMs": 60000,
+  "results": [
+    {
+      "id": "America/New_York daily at 01:30: one occurrence on each of 365 local days, in order",
+      "pass": true,
+      "detail": [
+        "2026-11-01T01:30 repeated-local-time-first"
+      ]
+    },
+    {
+      "id": "America/New_York daily at 02:30: one occurrence on each of 365 local days, in order",
+      "pass": true,
+      "detail": [
+        "2026-03-08T02:30 skipped-local-time-shifted"
+      ]
+    },
+    {
+      "id": "Europe/London daily at 01:30: one occurrence on each of 365 local days, in order",
+      "pass": true,
+      "detail": [
+        "2026-03-29T01:30 skipped-local-time-shifted",
+        "2026-10-25T01:30 repeated-local-time-first"
+      ]
+    },
+    {
+      "id": "Europe/London daily at 02:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "Australia/Lord_Howe daily at 01:30: one occurrence on each of 365 local days, in order",
+      "pass": true,
+      "detail": [
+        "2026-04-05T01:30 repeated-local-time-first"
+      ]
+    },
+    {
+      "id": "Australia/Lord_Howe daily at 02:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "Asia/Jakarta daily at 01:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "Asia/Jakarta daily at 02:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "Pacific/Chatham daily at 01:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "Pacific/Chatham daily at 02:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "America/Santiago daily at 01:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "America/Santiago daily at 02:30: one occurrence on each of 365 local days, in order",
+      "pass": true
+    },
+    {
+      "id": "New York 02:30 on 8 March 2026 (skipped) runs at 03:30 local",
+      "pass": true,
+      "detail": "2026-03-08T07:30:00.000Z"
+    },
+    {
+      "id": "New York 01:30 on 1 November 2026 (happens twice) runs once, at the first",
+      "pass": true,
+      "detail": "2026-11-01T05:30:00.000Z"
+    },
+    {
+      "id": "same occurrences whatever the device time zone",
+      "pass": true,
+      "detail": {
+        "UTC": "e4fed18427290f5a",
+        "Asia/Jakarta": "e4fed18427290f5a",
+        "America/Los_Angeles": "e4fed18427290f5a",
+        "Pacific/Kiritimati": "e4fed18427290f5a"
+      }
+    },
+    {
+      "id": "10 days of hourly ticks: 10 runs, one per occurrence",
+      "pass": true,
+      "detail": {
+        "requests": 10,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 10,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 10
+        },
+        "occ": {
+          "requested": 10
+        }
+      }
+    },
+    {
+      "id": "clock set back by up to a day: nothing new, nothing runs twice",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "missed": 2,
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "clock set back: the schedule cursor never moves back",
+      "pass": true,
+      "detail": {
+        "cursor": "2026-12-03T14:00:10.000Z",
+        "latest": "2026-12-03T14:00:10.000Z"
+      }
+    },
+    {
+      "id": "3 days offline, default: missed occurrences are skipped and recorded",
+      "pass": true,
+      "detail": {
+        "requests": 2,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 2,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 2
+        },
+        "occ": {
+          "missed": 3,
+          "requested": 2
+        }
+      }
+    },
+    {
+      "id": "3 days offline, catch-up on (at most 1, within 2 days): one coalesced run",
+      "pass": true,
+      "detail": {
+        "requests": 3,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 3,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 3
+        },
+        "occ": {
+          "missed": 2,
+          "requested": 3
+        }
+      }
+    },
+    {
+      "id": "killed after-occurrence, restarted 10 s later: one request; runs once",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-occurrence, restarted 2 h later: one request; runs once",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-request, restarted 10 s later: one request; runs once",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-request, restarted 2 h later: one request; runs once",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-start, restarted 10 s later: one request; interrupted run waits for approval, never rerun",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 0,
+        "maxSideEffectsPerOccurrence": 0,
+        "status": {
+          "awaiting_approval": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-start, restarted 2 h later: one request; interrupted run waits for approval, never rerun",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 0,
+        "maxSideEffectsPerOccurrence": 0,
+        "status": {
+          "awaiting_approval": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-side-effect, restarted 10 s later: one request; interrupted run waits for approval, never rerun",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "awaiting_approval": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "killed after-side-effect, restarted 2 h later: one request; interrupted run waits for approval, never rerun",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "awaiting_approval": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "a new run queues behind the running one, then starts",
+      "pass": true
+    },
+    {
+      "id": "a second scheduler is refused while the first owns the store",
+      "pass": true
+    },
+    {
+      "id": "the old scheduler is stopped at its first write after the takeover; nothing runs twice",
+      "pass": true,
+      "detail": {
+        "stale": {
+          "stopped": true,
+          "error": "stale scheduler 2, current 3"
+        },
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    },
+    {
+      "id": "update to an engine that supports the pinned node versions: the run waits for approval, then finishes without repeating its side effect",
+      "pass": true,
+      "detail": {
+        "status": "awaiting_approval",
+        "note": "interrupted under engine A; this engine B can resume it after approval"
+      }
+    },
+    {
+      "id": "update to an engine that can't run the pinned node versions: the run needs attention, with the reason",
+      "pass": true,
+      "detail": {
+        "status": "needs_attention",
+        "note": "interrupted under engine A; engine C can't run its pinned node versions {\"core.http-request\":1}"
+      }
+    },
+    {
+      "id": "a run request repeated for the same occurrence is ignored; runs once",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
+      }
+    }
+  ],
+  "pass": true
+}
