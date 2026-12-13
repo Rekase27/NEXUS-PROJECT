@@ -372,6 +372,9 @@ export function createEngine({ store, http, files, clock, ids, capabilities, fau
       await persist(runId, 'op-intent', [{ type: 'op.prepared', opId, nodeId: node.id, kind: 'http', intent: { method, url: req.url } }], { nodeId: node.id });
       await hit('op-intent', { runId, nodeId: node.id, opId });
       await persist(runId, 'op-dispatched', [{ type: 'op.dispatched', opId }], { nodeId: node.id });
+      // G1-5: confirm this engine still owns the store right before the effect leaves it.
+      await hit('before-send', { runId, nodeId: node.id, opId });
+      if (store.checkOwner) await store.checkOwner();
     }
     let res;
     try {
@@ -419,6 +422,8 @@ export function createEngine({ store, http, files, clock, ids, capabilities, fau
     await persist(runId, 'op-intent', [{ type: 'op.prepared', opId, nodeId: node.id, kind: 'file', intent: { filename, hash, mimeType, bytes: new TextEncoder().encode(text).length } }], { nodeId: node.id });
     await hit('op-intent', { runId, nodeId: node.id, opId });
     await persist(runId, 'op-dispatched', [{ type: 'op.dispatched', opId }], { nodeId: node.id });
+    await hit('before-send', { runId, nodeId: node.id, opId });
+    if (store.checkOwner) await store.checkOwner();
     const r = await files.save({ filename, text, mimeType, opId, runId, onSent: () => hit('op-dispatched', { runId, nodeId: node.id, opId }) });
     const output = { filename, bytes: new TextEncoder().encode(text).length, mimeType, delivery: r.delivery };
     return finishNode(runId, node, { port: 'main', output }, opId, r.events || []);

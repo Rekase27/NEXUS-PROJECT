@@ -76,7 +76,7 @@ The proof areas are Approved (Section N). The itemized checklist is in testing s
 | G1-2 | IndexedDB persistence, eviction, reload, storage exhaustion (DB-P2) | Owner's iPad and iPhone; a browser engine | OQ-T1 for the automated part |
 | G1-3 | Engine conformance across runtimes | Node and a browser engine | **Pass** on Node 24, Node 22 and Chromium, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md)); a Safari run on the iPad is recommended |
 | G1-4 | Fault injection at every checkpoint, before and after dispatch | Node and a browser engine | **Pass**, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md)); finding F1 decided (D-055) |
-| G1-5 | One-owner enforcement and stale-coordinator rejection | Node | The ownership mechanism (Open) |
+| G1-5 | One-owner enforcement and stale-coordinator rejection | Node | Node worker part **Pass** on Linux, 13 Dec 2026, for a Proposed candidate (process lock, durable generation, fenced writes) awaiting owner approval ([`proofs/g1-5-ownership`](../proofs/g1-5-ownership/README.md)); stale-coordinator rejection waits for the Gate 4 design |
 | G1-6 | Runtime registration, authentication and revocation | — | The runtime identity and pairing design (Open; threat model) |
 | G1-7 | macOS and Windows runtime lifecycle | Real macOS and Windows machines | OQ-T2: the owner has no desktop (D-018) |
 | G1-8 | iOS/PWA background and storage limits | Owner's iPad and iPhone | — (proofs P-1 to P-3 exist but don't cover everything; Section N) |
