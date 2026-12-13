@@ -205,12 +205,12 @@ Each adapter must offer the equivalent of: create a run with an immutable workfl
 - The installed PWA and a Safari tab are separate stores, not two clients of one queue (C-114).
 - Active runs aren't transferred between runtimes in the first release. Capability loss doesn't authorize migration (D-044; capability-loss decision A).
 - A lease alone doesn't prove an old owner stopped; stale owners must be rejected (engineering rules §6.8).
-- Selected local-guard directions (8 December 2026, technical details open): **PWA**: a combined approach built around Web Locks (EX-06 C). **Node worker**: a process-level lock plus fencing (EX-07 C).
+- Selected local-guard directions (8 December 2026, technical details open): **PWA**: a combined approach built around Web Locks (EX-06 C). **Node worker**: a process-level lock plus fencing (EX-07 C). **Mechanism Approved (D-056, 13 December 2026):** an exclusive lock held for the life of the process; a durable owner generation; every journal write fenced on that generation in the same transaction; and an owner check right before any side effect is dispatched. Proved in G1-5 ([`proofs/g1-5-ownership`](../proofs/g1-5-ownership/README.md)).
 
 ### 9.2 Open
 
 - Lock scope and naming, tab and suspension behaviour, and reacquisition in the PWA.
-- How fencing is implemented for the worker: owner generation, fencing authority, stale-write rejection.
+- ~~How fencing is implemented for the worker~~ Decided (D-056); only the lock-retry window and the exact schema remain (database spec).
 - Coordinator lease, fencing, election and split-brain prevention for multi-runtime assignment (architecture §15; decision log open technical decisions).
 - How quickly runtime loss is detected and when `running` becomes `interrupted`.
 
@@ -381,7 +381,7 @@ The product and commercial EX-02 decisions (T01–T78 and R79–R88) move out of
 | OQ-5 | *Settled (ESR-2):* workflow `retry.maxAttempts` is capped at 3 total attempts. Remaining: whether larger values are rejected at validation or capped. | This spec, workflow spec |
 | OQ-6 | Mapping of the connector error `outcome` (`none`, `uncertain`, `applied`) to the R1 outcomes, and the persisted operation states. | This spec, connector spec |
 | OQ-7 | Safe-checkpoint compatibility rules; how recovery approval is persisted and bound to the plan; the recovery event model. | This spec, database spec |
-| OQ-8 | Local runner-guard mechanisms (EX-06, EX-07 details), runtime-loss detection, and coordinator lease, fencing and election. *EX-07: a candidate (process lock, durable owner generation, fenced writes, owner check before dispatch) passed proof G1-5 on Linux, 13 December 2026 ([`proofs/g1-5-ownership`](../proofs/g1-5-ownership/README.md)); Proposed, not selected.* | This spec, architecture |
+| OQ-8 | Local runner-guard mechanisms (EX-06, EX-07 details), runtime-loss detection, and coordinator lease, fencing and election. *EX-07: a candidate (process lock, durable owner generation, fenced writes, owner check before dispatch) passed proof G1-5 on Linux, 13 December 2026 ([`proofs/g1-5-ownership`](../proofs/g1-5-ownership/README.md)); Approved as D-056.* | This spec, architecture |
 | OQ-9 | Duplicate-submission identity, scope and window. | This spec |
 | OQ-10 | Numeric resource limits and storage-full behaviour. | This spec, database spec; Level 3 where cost, security or privacy is affected |
 | OQ-11 | ~~Whether PWA foreground execution must survive a reload.~~ **Answered by approved sources:** a PWA run doesn't keep running through a reload, but must be *recoverable* after one. Architecture §6 rule 2 (approved): after an interruption, reload or restart a run continues only from its last saved checkpoint (P-1). Here, recovery means §11: inspect, then resume only with the user's approval (EX-01). The Handover's Gate 1 list requires an IndexedDB reload and eviction proof. Storage eviction isn't promised away (C-112; Handover: "do not promise indefinite local retention as guaranteed durability"). | Closed; proof is Gate 1 |
