@@ -13,6 +13,7 @@ const W = path.join(here, 'worker.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-g1-5-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const start = (...args) => spawn(process.execPath, ['--no-warnings', W, ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
+const startEnv = (env, ...args) => spawn(process.execPath, ['--no-warnings', W, ...args], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, ...env } });
 const exited = (p) => new Promise((r) => (p.exitCode !== null || p.signalCode ? r() : p.once('exit', r)));
 const readJ = (dir, f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
 async function waitFile(dir, f, ms = 10000) { const t = Date.now(); while (!fs.existsSync(path.join(dir, f))) { if (Date.now() - t > ms) throw new Error(`timeout waiting for ${f}`); await sleep(10); } }
@@ -79,8 +80,13 @@ for (const c of cases) {
   const dir = tmp(); const fails = [];
   const A = start('run', dir, 'A', c.pt, c.nid); let aErr = ''; A.stderr.on('data', (d) => { aErr += d; });
   await waitFile(dir, 'paused-A.json');
-  for (const f of ['store.lock', 'store.lock-journal']) fs.rmSync(path.join(dir, f), { force: true });
-  const B = start('recover', dir, 'B'); let bErr = ''; B.stderr.on('data', (d) => { bErr += d; }); await exited(B);
+  // Lose the lock: delete the file (POSIX). Windows refuses to delete a held
+  // file, so there the new worker reaches the store through a different lock
+  // path instead, as a copied folder or a second path to it would.
+  let how = 'lock file deleted';
+  try { for (const f of ['store.lock', 'store.lock-journal']) fs.rmSync(path.join(dir, f), { force: true }); }
+  catch (e) { how = `lock file could not be deleted (${e.code}); second lock path used`; }
+  const B = how === 'lock file deleted' ? start('recover', dir, 'B') : startEnv({ G1_LOCK_NAME: 'store-other-path.lock' }, 'recover', dir, 'B'); let bErr = ''; B.stderr.on('data', (d) => { bErr += d; }); await exited(B);
   if (!fs.existsSync(path.join(dir, 'status-B.json'))) { fails.push(`B failed: ${bErr.slice(0, 300)}`); }
   const sB = fs.existsSync(path.join(dir, 'status-B.json')) ? readJ(dir, 'status-B.json') : {};
   const postsBeforeResume = world(dir).filter((w) => w.key.startsWith('POST')).length;
@@ -104,7 +110,7 @@ for (const c of cases) {
   if (posts.length > postsBeforeResume) fails.push('old owner sent after the takeover');
   if (JSON.stringify(filesAfter) !== JSON.stringify(filesBefore)) fails.push('old owner wrote a file after the takeover');
   if (filesAfter.length !== 1) fails.push(`files: ${filesAfter}`);
-  staleCases.push({ case: c.name, pass: fails.length === 0, fails, newOwner: sB.log, oldOwnerRejectedAt: rejected });
+  staleCases.push({ case: c.name, lockLost: how, pass: fails.length === 0, fails, newOwner: sB.log, oldOwnerRejectedAt: rejected });
   console.log(`${fails.length ? 'FAIL' : 'PASS'}  stale owner ${c.name}  ${fails.join('; ')}${fails.length ? '' : `  [rejected: ${rejected.join(' | ')}]`}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
