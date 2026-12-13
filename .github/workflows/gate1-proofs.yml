@@ -51,10 +51,14 @@ jobs:
         if: always()
         working-directory: proofs/g1-5-ownership
         run: $NODE --no-warnings run.mjs 50
+      - name: G1-13 scheduling and update interruption
+        if: always()
+        working-directory: proofs/g1-13-scheduling
+        run: $NODE --no-warnings run.mjs
       - name: Print evidence
         if: always()
         run: |
-          for f in proofs/g1-1-sqlite/evidence-*.json proofs/g1-engine/evidence-node*.json proofs/g1-5-ownership/evidence-node*.json; do
+          for f in proofs/g1-1-sqlite/evidence-*.json proofs/g1-engine/evidence-node*.json proofs/g1-5-ownership/evidence-node*.json proofs/g1-13-scheduling/evidence-node*.json; do
             [ -f "$f" ] || continue
             echo "=== EVIDENCE $f ==="; cat "$f"; echo; echo "=== END ==="
           done
