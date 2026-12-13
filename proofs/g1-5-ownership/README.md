@@ -1,8 +1,8 @@
 # Gate 1 proof G1-5: one owner per store (Node worker)
 
-**Proof code only.** It isn't product code and selects nothing. It tests one candidate for the approved direction EX-07 C, "a process-level lock plus fencing" (execution spec §9.1), so the product owner can decide on evidence. It reuses the G1-3 proof engine in [`../g1-engine`](../g1-engine/README.md). Synthetic data only, and no network.
+**Proof code only.** It isn't product code. **The mechanism it tests was approved for the Node worker on 13 December 2026 (D-056).** It tested one candidate for the approved direction EX-07 C, "a process-level lock plus fencing" (execution spec §9.1), so the product owner can decide on evidence. It reuses the G1-3 proof engine in [`../g1-engine`](../g1-engine/README.md). Synthetic data only, and no network.
 
-## The candidate mechanism (Proposed)
+## The mechanism (Approved, D-056)
 
 1. **A process lock.** The worker opens a small SQLite file, `store.lock`, and holds an exclusive transaction on it for as long as it runs.
    - The operating system releases the lock when the process ends, however it ends.
@@ -49,4 +49,4 @@ The lock stops two workers running at once. The generation and fencing catch the
 - **Stale-coordinator rejection: not covered.** The first release has one runtime and no coordinator (Group A). The coordinator's authority, lease and election are a Gate 4 design, open in architecture §15. The generation-plus-fencing pattern shown here is the candidate for it, but this proof doesn't test it across devices.
 - **PWA (EX-06 C, Web Locks): not covered here.** The installed app and a Safari tab are separate stores (C-114). The PWA guard needs its own small device check.
 
-**For the product owner to decide:** adopt this candidate (process lock, durable generation, fenced writes and a check before dispatch) as the Node worker's ownership mechanism for Phase 4. It stays Proposed until approved.
+**Decided (D-056, 13 December 2026):** the product owner adopted this mechanism (process lock, durable generation, fenced writes and a check before dispatch) as the Node worker's ownership mechanism for Phase 4.
