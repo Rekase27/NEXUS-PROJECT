@@ -15,6 +15,10 @@ import { MATRIX } from './fixtures.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tmpRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-g1-engine-'));
+// Windows refuses to delete open database files: close every store before removing a folder.
+const opened = [];
+const openSqlite = (file) => { const s = sqliteStore(file); opened.push(s); return s; };
+const removeDir = (dir) => { for (const s of opened.splice(0)) { try { s.close(); } catch {} } try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} };
 
 // ---- child process: run until killed at a fault point, or recover after a kill
 const [mode, dir, point, nodeId] = process.argv.slice(2);
@@ -59,7 +63,7 @@ async function killTests(clean) {
     for (const id of ['notify', 'save']) { const o = r.outputs[id]; const c = clean.nodes[id].output; if (JSON.stringify({ ...o, delivery: 0 }) !== JSON.stringify({ ...c, delivery: 0 })) fails.push(`output ${id} differs`); }
     if (new Set(r.attempts).size !== r.attempts.length) fails.push('attempt id reused');
     cases.push({ label, pass: !fails.length, fails, log: r.log });
-    fs.rmSync(dir, { recursive: true, force: true });
+    removeDir(dir);
   }
   return cases;
 }
@@ -67,11 +71,11 @@ async function killTests(clean) {
 const t0 = Date.now();
 const mem = await runAll({ name: `node ${process.version}`, storeKind: 'memory', filesKind: 'offered', makeStore: async () => memoryStore(), makeFiles: async () => offeredFiles() });
 const root = tmpRoot();
-const sqlo = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'offered', makeStore: async (k) => sqliteStore(path.join(root, `${k}-o.db`)), makeFiles: async () => offeredFiles() });
-const sql = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'folder', makeStore: async (k) => sqliteStore(path.join(root, `${k}.db`)), makeFiles: async (k) => folderFiles(path.join(root, k)) });
-const cleanFolder = await cleanMatrixRun({ makeStore: async (k) => sqliteStore(path.join(root, `${k}-2.db`)), makeFiles: async (k) => folderFiles(path.join(root, `${k}-2`)) });
+const sqlo = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'offered', makeStore: async (k) => openSqlite(path.join(root, `${k}-o.db`)), makeFiles: async () => offeredFiles() });
+const sql = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'folder', makeStore: async (k) => openSqlite(path.join(root, `${k}.db`)), makeFiles: async (k) => folderFiles(path.join(root, k)) });
+const cleanFolder = await cleanMatrixRun({ makeStore: async (k) => openSqlite(path.join(root, `${k}-2.db`)), makeFiles: async (k) => folderFiles(path.join(root, `${k}-2`)) });
 const kills = await killTests(cleanFolder);
-fs.rmSync(root, { recursive: true, force: true });
+removeDir(root);
 
 const show = (r) => {
   console.log(`\n== ${r.runtime} / ${r.store} journal / ${r.files} files: digest ${r.digest.slice(0, 16)}, outcome ${r.outcomeDigest.slice(0, 16)}`);

@@ -38,7 +38,7 @@ jobs:
       - name: G1-1 SQLite (node:sqlite and better-sqlite3)
         working-directory: proofs/g1-1-sqlite
         run: |
-          npm ci --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund   # use the shipped prebuilt binary; never compile
           G1_DRIVER=node-sqlite $NODE --no-warnings run.mjs
           G1_DRIVER=better-sqlite3 $NODE --no-warnings run.mjs
       - name: G1-3, G1-4, G1-12 proof engine
