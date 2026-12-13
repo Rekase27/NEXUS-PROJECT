@@ -100,7 +100,12 @@ The browser-secret rule stays as it is in every option (engineering rules §8.5)
   - in the iPad and iPhone home-screen apps;
   - closing and reopening the app on the iPad and the iPhone.
 
-  **Condition:** the real-provider test required by D-059, covering browser support and key revocation (F2, F6).
+  **Real-provider test, 13 December 2026, iPad** ([`../g1-9-openrouter`](../g1-9-openrouter/README.md)):
+  - sign-in, browser calls (CORS), the US$1 limit and the 1-hour expiry, and no key in storage all passed;
+  - a key revoked on openrouter.ai was refused, and the app signed out;
+  - close and reopen left the app signed out.
+
+  **Remaining condition:** the app can't revoke its own key, so the product owner must decide how sign-out works. D-059 says the app revokes the key.
 - **G1-9, macOS, Windows and servers: not started.** It needs the OS secure-storage design (security spec §6.2).
 - **Not covered:**
   - the full design review: storage per platform, rotation, runtime access, backup and export exclusion, and the threat-model update;
