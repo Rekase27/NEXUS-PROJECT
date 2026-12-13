@@ -67,9 +67,10 @@ These are **Proposed** for the design review and **not selected**:
 |---|---|---|---|
 | iPad (Safari 27.2; iPadOS reports a Mac browser name by default) | Home-screen app | **The sign-in window opened and handed the code back by window message twice; both sign-ins succeeded** (12 s and 2 s including the user's tap). Sign-out revoked the key.<br>**All signed-in checks passed:**<br>• the AI worked through the credential worker;<br>• the key repeated in an error came back as `[redacted]`;<br>• a workflow node got nothing;<br>• no key was found in any storage, the page, its address or history.<br>With the app signed out, no key was found anywhere. | **Pass** for every page check |
 | iPad, close and reopen | Home-screen app | The app was closed while signed in (last signed-in check at 15:35:57 UTC) and opened again (15:42:24). **It came back signed out, with no key anywhere.** | **Pass** |
+| iPhone, close and reopen | Home-screen app | The app was closed while signed in (last signed-in check at 15:40:39 UTC) and opened again (15:42:59). **It came back signed out, with no key anywhere.** | **Pass** |
 | iPhone (the browser reports iPhone OS 18_7, Safari 27.2) | Home-screen app | **The sign-in window handed the code back by window message; sign-in succeeded** (3 s including the user's tap).<br>**All signed-in checks passed:**<br>• the AI worked through the credential worker;<br>• the key came back `[redacted]` in errors;<br>• a workflow node got nothing;<br>• no key was found anywhere. | **Pass** for every signed-in page check. The close-and-reopen check isn't in the report |
 
-Result: **the iPad and iPhone home-screen apps passed every page check, the close-and-reopen check passed on the iPad, and F5 is answered:** the window hand-off works in both.
+Result: **the iPad and iPhone home-screen apps passed every page check, the close-and-reopen check passed on both, and F5 is answered:** the window hand-off works in both.
 
 ## Findings
 
@@ -97,7 +98,7 @@ The browser-secret rule stays as it is in every option (engineering rules §8.5)
 - **G1-9, PWA: Conditional Pass** (13 December 2026). The mechanism decided in D-059 passed every check with a fake provider:
   - in Chromium;
   - in the iPad and iPhone home-screen apps;
-  - closing and reopening the app on the iPad.
+  - closing and reopening the app on the iPad and the iPhone.
 
   **Condition:** the real-provider test required by D-059, covering browser support and key revocation (F2, F6).
 - **G1-9, macOS, Windows and servers: not started.** It needs the OS secure-storage design (security spec §6.2).
