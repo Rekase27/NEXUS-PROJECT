@@ -1,0 +1,109 @@
+{
+  "proof": "G1-9 (EX-16), fake provider, automated part",
+  "date": "2026-12-13T12:22:06.267Z",
+  "runtime": {
+    "browser": "Chromium 158.0.8127.88",
+    "node": "v22.23.5",
+    "platform": "linux"
+  },
+  "results": [
+    {
+      "id": "no key anywhere before sign-in",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "sign-in through a separate window",
+      "pass": true
+    },
+    {
+      "id": "code handed back by window message",
+      "pass": true,
+      "detail": "window message"
+    },
+    {
+      "id": "signed in: the page can use the AI through the credential worker",
+      "pass": true,
+      "detail": "{\"reply\":\"fake model reply to 25 characters\"}"
+    },
+    {
+      "id": "signed in: a provider error that repeats the key comes back redacted",
+      "pass": true,
+      "detail": "{\"error\":\"bad request for key [redacted]\"}"
+    },
+    {
+      "id": "signed in: a workflow node rendering {{credentials.ai}} gets nothing",
+      "pass": true,
+      "detail": "{\"ai\":{\"status\":\"connected\"}}"
+    },
+    {
+      "id": "signed in: no key in any storage, the page, its address or history",
+      "pass": true,
+      "detail": "{\"localStorage\":0,\"sessionStorage\":0,\"caches\":0,\"indexedDB\":0}"
+    },
+    {
+      "id": "a code message from another window is ignored",
+      "pass": true
+    },
+    {
+      "id": "a code returned with the wrong state is refused",
+      "pass": true,
+      "detail": "state does not match"
+    },
+    {
+      "id": "after reload: signed out",
+      "pass": true
+    },
+    {
+      "id": "after reload: no key anywhere",
+      "pass": true,
+      "detail": "{\"localStorage\":0,\"sessionStorage\":0,\"caches\":0,\"indexedDB\":0}"
+    },
+    {
+      "id": "sign-out revokes the key at the provider",
+      "pass": true
+    },
+    {
+      "id": "fallback: code arrives by broadcast and sign-in completes",
+      "pass": true
+    },
+    {
+      "id": "fallback: another same-origin site hears the code",
+      "pass": true,
+      "detail": {
+        "heard": 1,
+        "exchanged": 0,
+        "refused": [
+          "403 code_verifier does not match"
+        ]
+      }
+    },
+    {
+      "id": "fallback: it cannot turn the code into a key (no verifier)",
+      "pass": true,
+      "detail": {
+        "heard": 1,
+        "exchanged": 0,
+        "refused": [
+          "403 code_verifier does not match"
+        ]
+      }
+    },
+    {
+      "id": "an expired code is refused",
+      "pass": true,
+      "detail": "Sign-in failed: code expired"
+    },
+    {
+      "id": "an expired key is dropped and sign-in is asked for again",
+      "pass": true,
+      "detail": "provider refused the key; sign in again"
+    },
+    {
+      "id": "no page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "pass": true
+}

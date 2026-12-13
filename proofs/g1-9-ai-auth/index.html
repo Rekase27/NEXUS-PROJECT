@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXUS G1-9">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NEXUS Gate 1 AI Sign-in Proof</title>
+<meta name="claude:search" content="A test bench page for NEXUS Gate 1 proof G1-9: signing in to an AI provider from the iPad or iPhone home-screen web app with a fake provider. It checks that the provider key is held only in memory, never reaches browser storage, workflow requests or the page, and is redacted from errors. Black-and-white checklist with a mint environment strip and a copyable report.">
+<style>
+/* Same visual family as proofs/g1-pwa: a printed calibration checklist. */
+
+/* VOICE work: a technical test bench, plain and exact (same family as proofs/platform)
+   IDEA a printed calibration checklist: numbered proofs, each with a verdict stamp
+   PICTURE each proof panel with its live verdict and numbers
+   COLOUR white and black, one mint field for the environment; night black with mint ink
+   TYPE system sans for text, system monospace for numbers and the report
+   LAYOUT environment strip, then proof panels in one column, report last; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:light-dark(#b8f5d0,#123a26);--mink:light-dark(#0b0b0b,#b8f5d0);--line:light-dark(#d8d8d8,#2c2c2c);--soft:light-dark(#5a5a5a,#a9a9a9);--warn:light-dark(#9a3b00,#ffb37a);--bad:light-dark(#b00020,#ff8a9a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 10px;max-width:68ch}
+.lead,.small{color:var(--soft)}
+.small{font-size:14px}
+.env{background:var(--mint);color:var(--mink)}
+.envgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 24px;margin-top:14px}
+.envgrid div{border-top:1px solid color-mix(in srgb,var(--mink) 30%,transparent);padding-top:6px}
+.envgrid b{display:block;font-size:13px;font-weight:600;opacity:.8}
+.envgrid span{font-variant-numeric:tabular-nums}
+.banner{margin-top:14px;padding:10px 14px;border:2px solid var(--mink);font-weight:600}
+.banner[hidden]{display:none}
+.proof{border-top:2px solid var(--ink);padding-top:18px;margin-top:28px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.verdict{font-weight:700;font-size:15px;padding:4px 10px;border:2px solid var(--ink);white-space:nowrap}
+.verdict.ok{background:var(--mint);color:var(--mink);border-color:var(--mint)}
+.verdict.warn{color:var(--warn);border-color:var(--warn)}
+.verdict.bad{color:var(--bad);border-color:var(--bad)}
+ol{margin:6px 0 12px;padding-left:22px}
+li{margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>AI sign-in proof (G1-9)</h1>
+  <p class="lead">Signs in to a <b>fake</b> AI provider that runs inside this page, then checks where the key ends up. No real account, key or network is used.</p>
+</div></header>
+<section class="band env"><div class="wrap">
+  <h2>This device</h2>
+  <div class="envgrid">
+    <div><b>Mode</b><span id="mode"></span></div>
+    <div><b>Browser</b><span id="ua"></span></div>
+    <div><b>Fake provider</b><span id="swstate">starting…</span></div>
+    <div><b>Signed in</b><span id="signed">no</span></div>
+  </div>
+</div></section>
+<main class="band"><div class="wrap">
+  <section class="proof">
+    <div class="head"><h2>1. Sign in</h2><span class="verdict" id="v1">Not run</span></div>
+    <ol><li>Tap <b>Sign in</b>. A fake provider window opens.</li><li>Tap <b>Allow</b> there. It should close and bring you back.</li><li>If it doesn't come back by itself, return to this app.</li></ol>
+    <div class="btns"><button id="signin" disabled>Sign in</button><button class="sec" id="signout">Sign out</button></div>
+    <div class="out" id="o1" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>2. Where is the key?</h2><span class="verdict" id="v2">Not run</span></div>
+    <ol><li>After signing in, tap <b>Run checks</b>.</li><li>Then close the app completely, open it again and tap <b>Run checks</b> once more. It should say you're signed out and find no key anywhere.</li></ol>
+    <div class="btns"><button id="checks">Run checks</button></div>
+    <div class="out" id="o2" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>Report</h2></div>
+    <textarea id="report" readonly aria-label="Report"></textarea>
+    <div class="btns"><button id="copy">Copy report</button></div>
+    <div class="small" id="copymsg" role="status"></div>
+  </section>
+</div></main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const log = [];
+const note = (line) => { log.push(`${new Date().toISOString()} ${line}`); $('report').value = report(); };
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('mode').textContent = standalone ? 'Home-screen app' : 'Browser tab';
+$('ua').textContent = navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 80);
+const verdict = (id, cls, text) => { $(id).className = `verdict ${cls}`; $(id).textContent = text; };
+
+// The fake provider (service worker) must control the page before sign-in.
+await navigator.serviceWorker.register('sw.js', { scope: './' });
+if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
+$('swstate').textContent = 'running';
+
+// The credential worker holds the key. The page only ever sees replies.
+const worker = new Worker('cred-worker.mjs', { type: 'module' });
+let seq = 0; const waiting = new Map();
+worker.onmessage = ({ data }) => { waiting.get(data.id)?.(data); waiting.delete(data.id); };
+const call = (op, args = {}) => new Promise((r) => { const id = ++seq; waiting.set(id, r); worker.postMessage({ id, op, ...args }); });
+const refresh = async () => { const s = await call('status'); $('signed').textContent = s.signedIn ? `yes${s.expiresAt ? ', key expires ' + new Date(s.expiresAt).toLocaleString() : ''}` : 'no'; return s; };
+
+// Prepared ahead, so the window can open straight from the tap (iOS needs that).
+let authorizeUrl = null;
+const prepare = async (opts = {}) => { authorizeUrl = (await call('prepare', opts)).authorizeUrl; $('signin').disabled = false; };
+let popup = null;
+const results = { handoff: null };
+async function receive(data, via) {
+  if (!data || data.type !== 'g1-9-auth') return;
+  if (data.error) { $('o1').textContent = `Provider said: ${data.error}`; verdict('v1', 'bad', 'Refused'); note(`sign-in refused (${data.error}) via ${via}`); return; }
+  const r = await call('exchange', { code: data.code, state: data.state });
+  results.handoff = via;
+  note(`code received via ${via}; exchange ${r.ok ? 'succeeded' : 'failed: ' + r.error}`);
+  $('o1').textContent = r.ok ? `Signed in (code came back by ${via}).` : `Sign-in failed: ${r.error}`;
+  verdict('v1', r.ok ? 'ok' : 'bad', r.ok ? 'Signed in' : 'Failed');
+  await refresh();
+  if (!r.ok) await prepare();
+}
+addEventListener('message', (e) => {
+  // Only the sign-in window we opened, on our own origin, may hand back a code.
+  if (e.origin !== location.origin || !popup || e.source !== popup) { if (e.data?.type === 'g1-9-auth') note('ignored a code message from an unexpected window'); return; }
+  receive(e.data, 'window message');
+});
+new BroadcastChannel('g1-9-auth').onmessage = (e) => receive(e.data, 'broadcast');
+
+$('signin').onclick = () => {
+  popup = window.open(authorizeUrl, 'g1-9-signin');
+  note(popup ? 'sign-in window opened' : 'sign-in window was blocked');
+  if (!popup) { $('o1').textContent = 'The sign-in window was blocked.'; verdict('v1', 'bad', 'Blocked'); }
+};
+$('signout').onclick = async () => { const r = await call('signout'); note(`signed out; provider revoked the key: ${r.revoked}`); $('o1').textContent = r.revoked ? 'Signed out and the key was revoked.' : 'Signed out (no key was held).'; await refresh(); await prepare(); };
+
+// Every place this page can read. A key always starts with "fk_".
+const KEY = /fk_[A-Za-z0-9_.-]{20,}/;
+async function scanEverywhere() {
+  const found = [];
+  const look = (where, text) => { if (KEY.test(String(text))) found.push(where); };
+  for (let i = 0; i < localStorage.length; i++) look('localStorage', localStorage.getItem(localStorage.key(i)));
+  for (let i = 0; i < sessionStorage.length; i++) look('sessionStorage', sessionStorage.getItem(sessionStorage.key(i)));
+  look('cookies', document.cookie);
+  look('page HTML', document.documentElement.outerHTML.replace($('report').value, ''));
+  look('address and history', location.href + JSON.stringify(history.state));
+  look('loaded addresses', performance.getEntries().map((e) => e.name).join(' '));
+  for (const k of Object.keys(window)) { try { look(`window.${k}`, JSON.stringify(window[k])); } catch {} }
+  for (const name of await caches.keys()) { const c = await caches.open(name); for (const req of await c.keys()) look(`Cache ${name}`, req.url + await (await c.match(req)).text()); }
+  const dbs = indexedDB.databases ? await indexedDB.databases() : [];
+  for (const { name } of dbs) {
+    const db = await new Promise((res, rej) => { const q = indexedDB.open(name); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    for (const store of db.objectStoreNames) {
+      const all = await new Promise((res) => { const q = db.transaction(store).objectStore(store).getAll(); q.onsuccess = () => res(q.result); q.onerror = () => res([]); });
+      look(`IndexedDB ${name}/${store}`, JSON.stringify(all));
+    }
+    db.close();
+  }
+  return { found, places: { localStorage: localStorage.length, sessionStorage: sessionStorage.length, caches: (await caches.keys()).length, indexedDB: dbs.length } };
+}
+
+// A workflow HTTP Request node, as the engine would run it: it renders its
+// template from what the workflow can see and calls another destination.
+async function workflowNodeCall() {
+  const visible = { credentials: undefined, ai: { status: (await call('status')).signedIn ? 'connected' : 'disconnected' } };
+  const header = '{{credentials.ai}}'.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, p) => String(p.split('.').reduce((o, k) => o?.[k], visible) ?? ''));
+  await fetch('fake-destination/call', { headers: { 'x-from-template': header } });
+  const seen = await (await fetch('fake-destination/log')).json();
+  return { aiContext: JSON.stringify(visible), keyAtDestination: seen.some((r) => KEY.test(JSON.stringify(r)) || r.headers.some(([h]) => h === 'authorization')) };
+}
+
+async function runChecks() {
+  const s = await refresh();
+  const checks = [];
+  const add = (name, pass, detail = '') => { checks.push({ name, pass, detail }); };
+  if (s.signedIn) {
+    const a = await call('ask', { prompt: 'hello from the proof page' });
+    add('the page can use the AI through the credential worker', a.ok, a.body);
+    const echo = await call('ask', { prompt: '__echo_key__' });
+    add('a provider error that repeats the key comes back redacted', !KEY.test(echo.body) && /\[redacted\]/.test(echo.body), echo.body);
+    const w = await workflowNodeCall();
+    add('a workflow node rendering {{credentials.ai}} gets nothing', !KEY.test(w.aiContext) && !w.keyAtDestination, w.aiContext);
+  } else add('signed out after closing or reloading: nothing to recover', true, 'sign in again to use the AI');
+  const scan = await scanEverywhere();
+  add('no key in any storage, the page, its address or history', scan.found.length === 0, scan.found.length ? scan.found.join(', ') : JSON.stringify(scan.places));
+  return { signedIn: s.signedIn, handoff: results.handoff, checks };
+}
+$('checks').onclick = async () => {
+  const r = await runChecks();
+  const pass = r.checks.every((c) => c.pass);
+  verdict('v2', pass ? 'ok' : 'bad', pass ? 'Pass' : 'Fail');
+  $('o2').textContent = r.checks.map((c) => `${c.pass ? 'PASS' : 'FAIL'}  ${c.name}`).join('\n');
+  note(`checks (${r.signedIn ? 'signed in' : 'signed out'}): ${pass ? 'all passed' : 'FAILED'}\n` + r.checks.map((c) => `  ${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.detail ? ' — ' + String(c.detail).slice(0, 120) : ''}`).join('\n'));
+};
+function report() { return `NEXUS G1-9 AI sign-in proof (fake provider)\nMode: ${$('mode').textContent}\nBrowser: ${navigator.userAgent}\n\n${log.join('\n')}`; }
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('report').value); $('copymsg').textContent = 'Report copied.'; } catch { $('report').select(); $('copymsg').textContent = 'Select all and copy.'; } };
+
+window.g19 = { runChecks, prepare, call, scanEverywhere, authorizeUrl: () => authorizeUrl, log: () => log.slice() };
+await prepare();
+await refresh();
+note('page ready');
+</script>
+</body>
+</html>

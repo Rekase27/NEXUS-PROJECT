@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Another site on the same origin (G1-9 attacker stand-in)</title>
+</head>
+<body>
+<p>Stand-in for another GitHub Pages site of the same account, which shares this origin (C-116). It listens for sign-in codes and tries to use them.</p>
+<pre id="out"></pre>
+<script type="module">
+// It can hear the broadcast fallback, but it has no verifier, so the code is useless to it.
+const out = document.getElementById('out');
+window.siblingResult = { heard: 0, exchanged: 0, refused: [] };
+new BroadcastChannel('g1-9-auth').onmessage = async ({ data }) => {
+  if (!data?.code) return;
+  window.siblingResult.heard++;
+  const guess = btoa(String(Math.random())).replace(/=+$/, '').padEnd(43, 'A').slice(0, 43);
+  const res = await fetch('fake-provider/api/auth/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: data.code, code_verifier: guess, code_challenge_method: 'S256' }) });
+  if (res.ok) window.siblingResult.exchanged++; else window.siblingResult.refused.push(`${res.status} ${(await res.json()).error}`);
+  out.textContent = JSON.stringify(window.siblingResult);
+};
+</script>
+</body>
+</html>

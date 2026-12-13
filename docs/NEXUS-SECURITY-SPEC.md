@@ -165,6 +165,10 @@ The formal model is now drafted in [`NEXUS-THREAT-MODEL.md`](NEXUS-THREAT-MODEL.
   - a trusted user-owned runtime that holds the credential;
   - platform-native secure authentication.
 - **The iOS/iPadOS PWA is an open feasibility blocker.** If a safe PWA-only path can't be demonstrated, the boundary isn't weakened to force activation (Section H; engineering rules §8.5).
+  - *Evidence, 13 December 2026* ([`proofs/g1-9-ai-auth`](../proofs/g1-9-ai-auth/README.md); D-058):
+    - Of the providers checked, only OpenRouter documents a browser sign-in (OAuth with PKCE) that gives a PWA a key without the user typing one.
+    - A candidate design passed every check with a fake provider in Chromium: the key is kept only in a worker's memory and never reaches storage, the page or workflow nodes.
+    - Not yet shown on iOS or with a real provider. The mechanism is still Open.
 - **The required design review** (EX-16) must cover:
   - secure storage per platform, key protection and lifecycle;
   - least-privilege access and provider separation;
