@@ -1,6 +1,6 @@
 {
   "proof": "G1-13 (duplicate-safe scheduling; update interruption), Node worker",
-  "date": "2026-12-13T23:33:26.121Z",
+  "date": "2026-12-13T23:40:37.522Z",
   "runtime": {
     "node": "v22.23.5",
     "platform": "linux",

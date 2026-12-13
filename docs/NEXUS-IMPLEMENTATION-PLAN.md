@@ -84,11 +84,11 @@ The proof areas are Approved (Section N). The itemized checklist is in testing s
 | G1-10 | Data placement: no unintended sync of credentials, device-bound files or ownership | Per runtime | Depends on G1-5 and G1-6 |
 | G1-11 | Retention, export, deletion, backup and restore | Node; browser engine | Backup design (Open) |
 | G1-12 | Retry and reconciliation of HTTP and file side effects | Node | **Conditional Pass**, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md)); conditions: OQ-4, OQ-6 and findings F2 and F4 |
-| G1-13 | Update interruption and recovery; duplicate-safe scheduling; priority fallback | Per runtime | Runtime designs (Open) |
+| G1-13 | Update interruption and recovery; duplicate-safe scheduling; priority fallback | Per runtime | Started 13 Dec 2026 (D-062). Node worker: a candidate scheduler passed 34 of 34 checks on Linux, and on GitHub-hosted macOS and Windows, Node 24 and 22 ([`proofs/g1-13-scheduling`](../proofs/g1-13-scheduling/README.md)): time zones and daylight saving, the device's time zone, the clock going back, downtime, kills at 4 points, overlap, a stale scheduler, and an update mid-run. Every safeguard was mutation-checked. **Pass for the candidate tested**; the scheduler design and every number stay Open (workflow spec §13.1), with findings F1 to F7. Priority fallback: not started (needs G1-6 and Gate 4). PWA: scheduling doesn't apply |
 
 ### 4.3 What can start first (Proposed)
 
-G1-1, G1-2 and G1-8 need no open mechanism. They can start as soon as Gate 0 passes and each is approved. G1-7 needs hardware (OQ-T2). G1-5, G1-6, G1-9 and G1-13 wait for their designs.
+G1-1, G1-2 and G1-8 need no open mechanism. They can start as soon as Gate 0 passes and each is approved. G1-7 needs hardware (OQ-T2). G1-5, G1-6, G1-9 and G1-13 wait for their designs. (G1-5, G1-9 and G1-13 have since started: D-056, D-058, D-062.)
 
 ## 5. Gate 2: reliable single-runtime engine
 
@@ -199,7 +199,7 @@ Each item needs its own approval, and some need money or hardware. Order follows
 A box is ticked only when the product owner approves that gate's completion report.
 
 - [x] Gate 0: specifications reconciled and approved (12 December 2026, D-048)
-- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence 12 Dec 2026; macOS and Windows evidence from GitHub-hosted machines 13 Dec 2026: **Conditional Pass for `better-sqlite3`** ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); `better-sqlite3` adopted 13 Dec 2026 (D-057). G1-2 and G1-8: Chromium evidence recorded, iPhone and iPad runs 13 Dec 2026: **Conditional Pass** (storage full reported as `UnknownError`; eviction after days and screen-lock runs outstanding) ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)). G1-3 and G1-4 passed and G1-12 conditionally passed, 12 Dec 2026, with identical results on macOS and Windows, 13 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md))
+- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence 12 Dec 2026; macOS and Windows evidence from GitHub-hosted machines 13 Dec 2026: **Conditional Pass for `better-sqlite3`** ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); `better-sqlite3` adopted 13 Dec 2026 (D-057). G1-2 and G1-8: Chromium evidence recorded, iPhone and iPad runs 13 Dec 2026: **Conditional Pass** (storage full reported as `UnknownError`; eviction after days and screen-lock runs outstanding) ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)). G1-3 and G1-4 passed and G1-12 conditionally passed, 12 Dec 2026, with identical results on macOS and Windows, 13 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md)). G1-13: the Node worker's candidate scheduler passed on Linux, macOS and Windows for duplicate-safe scheduling and update interruption, 13 Dec 2026 ([`proofs/g1-13-scheduling`](../proofs/g1-13-scheduling/README.md)); priority fallback not started
 - [ ] Gate 2: reliable single-runtime engine (Phases 1 to 5)
 - [ ] Gate 3a: iOS/iPadOS PWA
 - [ ] Gate 3b: user-owned server runtime

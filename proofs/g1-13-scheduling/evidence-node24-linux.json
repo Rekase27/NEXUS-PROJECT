@@ -1,6 +1,6 @@
 {
   "proof": "G1-13 (duplicate-safe scheduling; update interruption), Node worker",
-  "date": "2026-12-13T23:30:21.514Z",
+  "date": "2026-12-13T23:40:35.216Z",
   "runtime": {
     "node": "v24.24.0",
     "platform": "linux",
@@ -122,6 +122,14 @@
           "missed": 2,
           "requested": 1
         }
+      }
+    },
+    {
+      "id": "clock set back: the schedule cursor never moves back",
+      "pass": true,
+      "detail": {
+        "cursor": "2026-12-03T14:00:10.000Z",
+        "latest": "2026-12-03T14:00:10.000Z"
       }
     },
     {
@@ -328,6 +336,22 @@
       "detail": {
         "status": "needs_attention",
         "note": "interrupted under engine A; engine C can't run its pinned node versions {\"core.http-request\":1}"
+      }
+    },
+    {
+      "id": "a run request repeated for the same occurrence is ignored; runs once",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "maxRequestsPerOccurrence": 1,
+        "sideEffects": 1,
+        "maxSideEffectsPerOccurrence": 1,
+        "status": {
+          "done": 1
+        },
+        "occ": {
+          "requested": 1
+        }
       }
     }
   ],
