@@ -95,7 +95,7 @@ The browser-secret rule stays as it is in every option (engineering rules §8.5)
 
 ## Classification
 
-- **G1-9, PWA: Conditional Pass** (13 December 2026). The mechanism decided in D-059 passed every check with a fake provider:
+- **G1-9, PWA: Pass** (13 December 2026; Conditional Pass until the sign-out decision, D-061). The mechanism decided in D-059 passed every check with a fake provider:
   - in Chromium;
   - in the iPad and iPhone home-screen apps;
   - closing and reopening the app on the iPad and the iPhone.
@@ -105,7 +105,9 @@ The browser-secret rule stays as it is in every option (engineering rules §8.5)
   - a key revoked on openrouter.ai was refused, and the app signed out;
   - close and reopen left the app signed out.
 
-  **Remaining condition:** the app can't revoke its own key, so the product owner must decide how sign-out works. D-059 says the app revokes the key.
+  **Sign-out (D-061):** the app can't revoke its own key, so sign-out forgets it and links the user to delete it on openrouter.ai.
+
+  The real-provider run was on the iPad. The iPhone ran the fake-provider checks only.
 - **G1-9, macOS, Windows and servers: not started.** It needs the OS secure-storage design (security spec §6.2).
 - **Not covered:**
   - the full design review: storage per platform, rotation, runtime access, backup and export exclusion, and the threat-model update;
