@@ -44,6 +44,7 @@ record('fixtures, IndexedDB journal', rep.indexeddb.checks.fixtures);
 record('fault matrix, memory journal', rep.memory.checks.matrix);
 record('fault matrix, IndexedDB journal', rep.indexeddb.checks.matrix);
 record('approval bound to the exact plan', rep.memory.checks.staleRefused && rep.indexeddb.checks.staleRefused);
+record('crash while starting recovers after approval (D-055)', rep.memory.checks.startingRecovered && rep.indexeddb.checks.startingRecovered);
 record('memory and IndexedDB journals identical', rep.memory.digest === rep.indexeddb.digest);
 for (const ne of nodeRuns) record(`identical to the Node ${ne.runtime.node} run, recovery path included`, rep.indexeddb.digest === ne.digests['memory+offered'][0] && rep.memory.digest === ne.digests['memory+offered'][0], { browser: rep.indexeddb.digest.slice(0, 16), node: ne.digests['memory+offered'][0].slice(0, 16) });
 record('same outcomes as the Node worker with folder Save File', rep.indexeddb.outcome === nodeEvidence.digests['sqlite+folder'][1]);

@@ -11,7 +11,7 @@
 // ---------------------------------------------------------------- states
 export const TRANSITIONS = {
   queued: ['starting', 'cancelled'],
-  starting: ['running', 'failed', 'cancelled'],
+  starting: ['running', 'failed', 'cancelled', 'interrupted'], // interrupted: D-055
   running: ['succeeded', 'on_hold', 'failed', 'cancelled', 'interrupted', 'needs_attention'],
   on_hold: ['recovering', 'awaiting_approval', 'failed', 'cancelled'],
   recovering: ['running', 'on_hold', 'failed', 'needs_attention'],
@@ -255,6 +255,9 @@ export function createEngine({ store, http, files, clock, ids, capabilities, fau
       await setState(runId, 'running', { attemptId }, 'initial-checkpoint');
     } else if (p.state === 'recovering') {
       await persist(runId, 'claim', [{ type: 'attempt.started', attemptId, reason }]);
+      // Validate again: the run may have been interrupted before validation finished (D-055).
+      const errs = validate(p.run.workflow, capabilities);
+      if (errs.length) { await setState(runId, 'failed', { errors: errs }); return load(runId); }
       await setState(runId, 'running', { attemptId });
     } else throw new Error(`execute() needs queued or recovering, got ${p.state}`);
     return schedule(runId, attemptId);
@@ -435,8 +438,7 @@ export function createEngine({ store, http, files, clock, ids, capabilities, fau
     const found = [];
     for (const runId of await store.listRuns()) {
       const p = await load(runId);
-      if (p.state === 'running' || p.state === 'recovering') { await setState(runId, 'interrupted', { reason: 'runtime stopped before a known outcome' }); found.push({ runId, from: p.state }); }
-      else if (p.state === 'starting') found.push({ runId, from: 'starting', stuck: true }); // see README finding F1
+      if (p.state === 'running' || p.state === 'recovering' || p.state === 'starting') { await setState(runId, 'interrupted', { reason: 'runtime stopped before a known outcome' }); found.push({ runId, from: p.state }); }
       else if (p.state === 'queued') found.push({ runId, from: 'queued' });
     }
     return found;

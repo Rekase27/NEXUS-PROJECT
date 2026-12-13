@@ -68,11 +68,11 @@
 | Field | Value |
 |---|---|
 | Proofs | G1-3, G1-4, G1-12 |
-| Date | 12 December 2026 |
+| Date | 12 December 2026; rerun 13 December 2026 after D-055 |
 | Approved by | Product owner, 12 December 2026 (D-054) |
 | Environments | Linux x64 container: Node v24.24.0 and v22.23.5; Chromium 158.0.8127.88 headless (Playwright 1.63.0) |
-| Results | Every check passed on all three runtimes: 13 of 13 fixtures, 29 of 29 fault cases, the stale-plan check, 16 of 16 Node `SIGKILL` cases, 16 of 16 browser `SIGKILL` cases. Repeated runs gave the same results. |
-| Equivalence | The result digest `5a8a4a696cf71550…` is identical in Node 24, Node 22 and Chromium, with an in-memory journal, SQLite and IndexedDB. Recovery path included. |
+| Results | Every check passed on all three runtimes: 13 of 13 fixtures, 29 of 29 fault cases, the stale-plan check, recovery after a crash while `starting` (D-055), 16 of 16 Node `SIGKILL` cases, 16 of 16 browser `SIGKILL` cases. Repeated runs gave the same results. |
+| Equivalence | The result digest `da2a32208effe5fd…` is identical in Node 24, Node 22 and Chromium, with an in-memory journal, SQLite and IndexedDB. Recovery path included. |
 | Files | [`evidence-node24-linux.json`](evidence-node24-linux.json), [`evidence-node22-linux.json`](evidence-node22-linux.json), [`evidence-chromium-linux.json`](evidence-chromium-linux.json) |
 
 **Classification:**
@@ -87,9 +87,9 @@ These results show the approved execution rules can be built and behave identica
 
 | # | Finding | What it needs |
 |---|---|---|
-| **F1** | **A runtime lost while a run is `starting` has no way out.** The transition table allows `starting` only to `running`, `failed` or `cancelled` (execution spec §6.3), and recovery starts from `interrupted`. So a crash between the claim and the first checkpoint leaves the run stuck. Nothing is dispatched, so it is safe, but the run never finishes. The proof engine leaves it as it is and reports it. | **A product owner decision.** For example, allow `starting` → `interrupted`, or allow a new claim of a run that never reached `running`. It belongs to OQ-2 (exact guards). |
+| F1 | **A runtime lost while a run is `starting` had no way out.** The transition table allowed `starting` only to `running`, `failed` or `cancelled`, so a crash between the claim and the first checkpoint left the run stuck, with nothing dispatched. | **Decided (D-055, 13 December 2026):** `starting` → `interrupted`, then the normal ask-before-resuming recovery. The proof engine now does this, validates again in the new attempt, and the check passes in every runtime. |
 | F2 | **Every uncertain HTTP outcome needs the user.** HTTP Request v1 has no destination lookup, so R4 reconciliation can't settle an uncertain POST automatically: the run always goes to `needs_attention`, and the user decides (EX-10). This matches the spec. It affects the user experience. | Design the "did this request take effect?" screen in Phase 4. Idempotency keys (post-MVP, connector spec §8.2) would remove most cases. |
-| F3 | **Save File recovers by a different path in the worker and the PWA, with the same outcome.** In the worker, write-then-rename makes a finished write verifiable, so a crash after it is reconciled as done. In the PWA, offering the file is part of the result write, so a crash before it means "not offered" and the step runs again. | Nothing. It's a capability difference, and the outcomes are identical (outcome digest `0bdaf44e97f1d1fa…` in every runtime). |
+| F3 | **Save File recovers by a different path in the worker and the PWA, with the same outcome.** In the worker, write-then-rename makes a finished write verifiable, so a crash after it is reconciled as done. In the PWA, offering the file is part of the result write, so a crash before it means "not offered" and the step runs again. | Nothing. It's a capability difference, and the outcomes are identical (outcome digest `b2f826f7dd19193a…` in every runtime). |
 | F4 | **Two retry and outcome rules had to be assumed** (below): what counts as R2 evidence that a GET may be retried, and whether a POST answered with an error status is a known failure (OQ-6). | Decide them with OQ-4 and OQ-6 before Phase 4. |
 | F5 | **A failure to save a POST's result makes a successful POST uncertain.** The response is lost with the failed write, so the run goes to `needs_attention`. This is correct under R1 (fault case "P5 node-result @notify persist"). | Nothing; recorded so it isn't mistaken for a bug. |
 

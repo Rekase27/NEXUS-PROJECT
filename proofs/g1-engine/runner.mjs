@@ -147,7 +147,7 @@ export async function runMatrix(env) {
   return { clean, cases };
 }
 
-// A crash while the run is "starting": the transition table has no way out (finding F1).
+// A crash while the run is "starting": it becomes interrupted and recovers after approval (D-055).
 export async function startingCrash(env) {
   const store = await env.makeStore('starting'); const files = await env.makeFiles('starting');
   const http = httpDouble(MATRIX.http, store); const ids = seededIds(); const clock = fakeClock();
@@ -156,9 +156,9 @@ export async function startingCrash(env) {
   try { await e1.execute(runId); } catch (err) { if (!(err instanceof Crash)) throw err; }
   const e2 = createEngine({ store, http, files, clock, ids, capabilities: ['network.fetch', files.capability] });
   const found = await e2.startup();
-  let illegal = null; try { await e2.inspect(runId); } catch (err) { illegal = err.message; }
-  const p = await e2.load(runId);
-  return { state: p.state, startupFound: found, inspect: illegal, dispatched: http.world.length };
+  const log = []; const p = await driveRecovery(e2, runId, http, log);
+  const approvedFirst = log.some((l) => l.startsWith('approve'));
+  return { state: p.state, startupFound: found, log, approvedFirst, attempts: p.attempts.length, posts: http.world.filter((w) => w.key.startsWith('POST')).length };
 }
 
 // Approval binds to the exact plan: an approval for a different plan is refused (T5).
@@ -183,6 +183,7 @@ export async function runAll(env) {
     fixtures: fixtures.every((r) => r.pass),
     matrix: matrix.cases.every((c) => c.pass),
     staleRefused: stale.refused && stale.state === 'on_hold' && stale.dispatchedAfterRefusal === 0,
+    startingRecovered: starting.state === 'succeeded' && starting.approvedFirst && starting.attempts === 2 && starting.posts === 1,
   };
   // The comparable part: what must be identical in every runtime.
   const comparable = sortKeys({ fixtures: fixtures.map((r) => ({ name: r.name, summary: r.summary })), matrix: matrix.cases.map((c) => ({ label: c.label, pass: c.pass, log: c.log, ops: c.ops })), starting, stale });
