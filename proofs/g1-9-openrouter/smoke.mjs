@@ -62,6 +62,14 @@ record('a revoked key is refused and the app signs out', (await app.textContent(
 await app.reload(); await app.waitForFunction(() => !document.getElementById('signin').disabled);
 await app.click('#reopen'); await app.waitForFunction(() => /Pass|Fail/.test(document.getElementById('v4').textContent));
 record('after reload: signed out, no key', (await app.textContent('#v4')) === 'Pass', await app.textContent('#o4'));
+// Fallback: the sign-in window loses its link to the app; the code is pasted.
+const [p2] = await Promise.all([app.waitForEvent('popup'), app.click('#signin')]);
+await p2.addInitScript(() => { Object.defineProperty(window, 'opener', { value: null }); window.BroadcastChannel = class { postMessage() {} }; });
+await p2.click('#ok'); await p2.waitForSelector('button');
+const shown = await p2.textContent('p.out');
+await app.fill('#code', shown); await app.click('#usecode');
+await app.waitForFunction(() => /pasted code/.test(document.getElementById('o1').textContent));
+record('fallback: the code shown in the sign-in window can be pasted into the app', (await app.textContent('#v1')) === 'Signed in', await app.textContent('#o1'));
 const rep = await app.inputValue('#report');
 record('the report never contains the key', !rep.includes('sk-or-v1-ff'));
 record('no page errors or CSP violations', errors.length === 0, errors.slice(0, 3));

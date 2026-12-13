@@ -16,7 +16,8 @@ const call = (op, args = {}) => new Promise((r) => { const id = ++seq; waiting.s
 const refresh = async () => { const s = await call('status'); $('signed').textContent = s.signedIn ? 'yes' : 'no'; return s; };
 
 let authorizeUrl = null;
-const prepare = async () => { authorizeUrl = (await call('prepare', { limit: 1, expiration: '1-hour' })).authorizeUrl; $('signin').disabled = false; };
+let prepared = 0;
+const prepare = async () => { prepared++; authorizeUrl = (await call('prepare', { limit: 1, expiration: '1-hour' })).authorizeUrl; $('signin').disabled = false; };
 let popup = null;
 async function receive(data, via) {
   if (!data || data.type !== 'g1-9-or') return;
@@ -33,6 +34,13 @@ addEventListener('message', (e) => {
   receive(e.data, 'window message');
 });
 new BroadcastChannel('g1-9-or').onmessage = (e) => receive(e.data, 'broadcast');
+$('usecode').onclick = async () => {
+  const code = $('code').value.trim();
+  if (!code) return;
+  $('code').value = '';
+  await receive({ type: 'g1-9-or', code, state: null }, 'pasted code');
+};
+document.addEventListener('visibilitychange', () => note(`app ${document.visibilityState}`));
 $('signin').onclick = () => {
   popup = window.open(authorizeUrl, 'g1-9-or-signin');
   note(popup ? 'OpenRouter sign-in window opened' : 'sign-in window was blocked');
@@ -108,4 +116,4 @@ $('reopen').onclick = async () => {
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('report').value); $('copymsg').textContent = 'Report copied.'; } catch { $('report').select(); $('copymsg').textContent = 'Select all and copy.'; } };
 await prepare();
 await refresh();
-note('page ready');
+note('page ready (a new sign-in can only finish in the same opening of the app that started it)');
