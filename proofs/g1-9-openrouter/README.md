@@ -46,6 +46,8 @@ Second attempt, the same day: still signed out, and no code was shown. A likely 
 - it sends the code both by window message and by broadcast;
 - the app accepts a same-origin message from any window. The state check and PKCE in the worker are the guards; the window match was only an extra check.
 
+Third attempt: the return page showed the code but, in the home-screen app, it covered the app with no way to close it. The Home Screen icon and the app switcher both returned to it. The owner had to close the app, which erases the verifier, so the pasted code was then invalid. Finding: **on iOS the sign-in window must close itself to return to the app.** The return page now sends the code, then closes itself after 0.8 s. The code stays on screen if closing isn't allowed.
+
 ## Smoke test
 
 `node smoke.mjs` runs the page in Chromium, with OpenRouter's responses imitated by Playwright. It checks the page's own logic and its content security policy before the owner's run. It proves nothing about OpenRouter itself. Result, 13 December 2026: **8 of 8 checks passed:**

@@ -18,3 +18,7 @@ if (data.code) {
   btn.onclick = async () => { try { await navigator.clipboard.writeText(data.code); btn.textContent = 'Copied'; } catch { btn.textContent = 'Select the code and copy it'; } };
   msg.after(box, btn);
 } else msg.textContent = `OpenRouter did not return a code (${data.error || 'no code in the address'}). Return to the app and try again.`;
+// On iOS the sign-in window covers the home-screen app with nothing to close it,
+// so close it ourselves once the code is sent. If closing isn't allowed, the
+// code stays on screen to paste.
+if (ways.includes('window message')) setTimeout(() => window.close(), 800);
