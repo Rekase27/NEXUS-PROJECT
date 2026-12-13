@@ -1,0 +1,149 @@
+{
+  "env": {
+    "node": "v22.24.0",
+    "driver": "better-sqlite3",
+    "driverVersion": "13.2.0",
+    "sqlite": "3.54.1",
+    "platform": "win32",
+    "osRelease": "10.0.26100",
+    "arch": "x64",
+    "cpus": 4,
+    "fs": "UNKNOWN (0x3e72eff)",
+    "iterations": 40,
+    "batchSize": 10,
+    "date": "2026-12-13T08:51:13.605Z"
+  },
+  "results": [
+    {
+      "id": "A",
+      "name": "commit and rollback",
+      "pass": true,
+      "detail": {
+        "afterRollback": 0,
+        "constraintThrew": true,
+        "afterConstraint": 0,
+        "afterCommit": 2
+      }
+    },
+    {
+      "id": "B-FULL",
+      "name": "kill -9 during writes, synchronous=FULL, 40 runs",
+      "pass": true,
+      "detail": {
+        "totalAckedBatches": 1918,
+        "failures": []
+      }
+    },
+    {
+      "id": "B-NORMAL",
+      "name": "kill -9 during writes, synchronous=NORMAL, 40 runs",
+      "pass": true,
+      "detail": {
+        "totalAckedBatches": 24637,
+        "failures": []
+      }
+    },
+    {
+      "id": "C1",
+      "name": "two writer processes killed together, 0 ms pause between commits, 20 runs",
+      "pass": true,
+      "detail": {
+        "totalAckedBatches": 10936,
+        "runsWhereOneWriterStarved": 6,
+        "failures": []
+      }
+    },
+    {
+      "id": "C2",
+      "name": "two writer processes killed together, 1 ms pause between commits, 20 runs",
+      "pass": true,
+      "detail": {
+        "totalAckedBatches": 449,
+        "runsWhereOneWriterStarved": 0,
+        "failures": []
+      }
+    },
+    {
+      "id": "D",
+      "name": "conditional claim by 4 processes over 500 records, shared start, random order",
+      "pass": true,
+      "detail": {
+        "wins": [
+          113,
+          141,
+          112,
+          134
+        ],
+        "total": 500,
+        "unowned": 0,
+        "contended": true
+      }
+    },
+    {
+      "id": "E",
+      "name": "busy error while another connection holds the write lock",
+      "pass": true,
+      "detail": {
+        "busyError": {
+          "code": "BUSY",
+          "message": "database is locked"
+        },
+        "rowsAfter": 2
+      }
+    },
+    {
+      "id": "F",
+      "name": "storage full (simulated): rollback, earlier data intact, resume after freeing space",
+      "pass": true,
+      "detail": {
+        "committedBatches": 39,
+        "fullError": {
+          "code": "FULL",
+          "message": "database or disk is full"
+        },
+        "integrity": "ok",
+        "batchesFound": 39,
+        "partial": 0,
+        "resumed": true
+      }
+    },
+    {
+      "id": "F2",
+      "name": "real disk full on a 1 MB tmpfs",
+      "pass": null,
+      "detail": {
+        "notRun": "mounting a tmpfs is not permitted in this environment"
+      }
+    },
+    {
+      "id": "G",
+      "name": "online backup during writes; restore; VACUUM INTO",
+      "pass": true,
+      "detail": {
+        "backupPages": 19,
+        "backupBatches": 28,
+        "restoredBatches": 28,
+        "vacuumBatches": 131,
+        "partial": 0
+      }
+    },
+    {
+      "id": "H",
+      "name": "measurements: commit cost, bulk insert, WAL checkpoint (no targets set)",
+      "pass": true,
+      "detail": {
+        "commitMs_FULL": 3.713,
+        "commitMs_NORMAL": 0.164,
+        "bulk10kRowsMs": 69.6,
+        "walBytesBefore": 2472032,
+        "checkpointMs": 38,
+        "walBytesAfter": 0,
+        "checkpoint": {
+          "busy": 0,
+          "log": 0,
+          "checkpointed": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "proof": "G1-3, G1-4, G1-12 (proof engine, D-054)",
-  "recordedAt": "2026-12-13T07:55:29.764Z",
-  "seconds": 2.643,
+  "recordedAt": "2026-12-13T08:46:54.062Z",
+  "seconds": 2.506,
   "runtime": {
     "node": "v22.23.5",
     "platform": "linux",

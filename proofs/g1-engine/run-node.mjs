@@ -15,6 +15,10 @@ import { MATRIX } from './fixtures.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tmpRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-g1-engine-'));
+// Windows refuses to delete open database files: close every store before removing a folder.
+const opened = [];
+const openSqlite = (file) => { const s = sqliteStore(file); opened.push(s); return s; };
+const removeDir = (dir) => { for (const s of opened.splice(0)) { try { s.close(); } catch {} } try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} };
 
 // ---- child process: run until killed at a fault point, or recover after a kill
 const [mode, dir, point, nodeId] = process.argv.slice(2);
@@ -27,7 +31,7 @@ if (mode === '--child' || mode === '--recover') {
   const ids = seededIds(); const base = mode === '--recover' ? 100 : 0; for (let i = 0; i < base; i++) { ids.next('att'); ids.next('op'); }
   const caps = ['network.fetch', files.capability];
   if (mode === '--child') {
-    const faults = async (p, ctx) => { if (p === point && (nodeId === '-' || ctx.nodeId === nodeId)) process.kill(process.pid, 'SIGKILL'); };
+    const faults = async (p, ctx) => { if (p === point && (nodeId === '-' || ctx.nodeId === nodeId)) { fs.writeFileSync(path.join(dir, 'killing'), p); process.kill(process.pid, 'SIGKILL'); } };
     const engine = createEngine({ store, http, files, clock: fakeClock(), ids, capabilities: caps, faults });
     const runId = await engine.submit(MATRIX.workflow, null, 'kill'); await engine.execute(runId);
     process.exit(3); // the kill never came
@@ -48,7 +52,9 @@ async function killTests(clean) {
     const dir = tmpRoot(); const label = `P${n} ${pt}${nid ? ` @${nid}` : ''} SIGKILL`;
     const a = spawnSync(process.execPath, ['--no-warnings', path.join(here, 'run-node.mjs'), '--child', dir, pt, nid || '-'], { encoding: 'utf8' });
     const fails = [];
-    if (a.signal !== 'SIGKILL') fails.push(`child was not killed (exit ${a.status}) ${a.stderr.slice(0, 300)}`);
+    // Windows reports a killed process as exit code 1 with no signal; the marker shows the kill was at the fault point.
+    const killed = a.signal === 'SIGKILL' || (process.platform === 'win32' && fs.existsSync(path.join(dir, 'killing')) && a.status === 1);
+    if (!killed) fails.push(`child was not killed (exit ${a.status}, signal ${a.signal}) ${a.stderr.slice(0, 300)}`);
     const b = spawnSync(process.execPath, ['--no-warnings', path.join(here, 'run-node.mjs'), '--recover', dir], { encoding: 'utf8' });
     if (b.status !== 0) { fails.push(`recovery process failed: ${b.stderr.slice(0, 400)}`); cases.push({ label, pass: false, fails }); continue; }
     const r = JSON.parse(fs.readFileSync(path.join(dir, 'result.json'), 'utf8'));
@@ -59,7 +65,7 @@ async function killTests(clean) {
     for (const id of ['notify', 'save']) { const o = r.outputs[id]; const c = clean.nodes[id].output; if (JSON.stringify({ ...o, delivery: 0 }) !== JSON.stringify({ ...c, delivery: 0 })) fails.push(`output ${id} differs`); }
     if (new Set(r.attempts).size !== r.attempts.length) fails.push('attempt id reused');
     cases.push({ label, pass: !fails.length, fails, log: r.log });
-    fs.rmSync(dir, { recursive: true, force: true });
+    removeDir(dir);
   }
   return cases;
 }
@@ -67,11 +73,11 @@ async function killTests(clean) {
 const t0 = Date.now();
 const mem = await runAll({ name: `node ${process.version}`, storeKind: 'memory', filesKind: 'offered', makeStore: async () => memoryStore(), makeFiles: async () => offeredFiles() });
 const root = tmpRoot();
-const sqlo = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'offered', makeStore: async (k) => sqliteStore(path.join(root, `${k}-o.db`)), makeFiles: async () => offeredFiles() });
-const sql = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'folder', makeStore: async (k) => sqliteStore(path.join(root, `${k}.db`)), makeFiles: async (k) => folderFiles(path.join(root, k)) });
-const cleanFolder = await cleanMatrixRun({ makeStore: async (k) => sqliteStore(path.join(root, `${k}-2.db`)), makeFiles: async (k) => folderFiles(path.join(root, `${k}-2`)) });
+const sqlo = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'offered', makeStore: async (k) => openSqlite(path.join(root, `${k}-o.db`)), makeFiles: async () => offeredFiles() });
+const sql = await runAll({ name: `node ${process.version}`, storeKind: 'sqlite', filesKind: 'folder', makeStore: async (k) => openSqlite(path.join(root, `${k}.db`)), makeFiles: async (k) => folderFiles(path.join(root, k)) });
+const cleanFolder = await cleanMatrixRun({ makeStore: async (k) => openSqlite(path.join(root, `${k}-2.db`)), makeFiles: async (k) => folderFiles(path.join(root, `${k}-2`)) });
 const kills = await killTests(cleanFolder);
-fs.rmSync(root, { recursive: true, force: true });
+removeDir(root);
 
 const show = (r) => {
   console.log(`\n== ${r.runtime} / ${r.store} journal / ${r.files} files: digest ${r.digest.slice(0, 16)}, outcome ${r.outcomeDigest.slice(0, 16)}`);

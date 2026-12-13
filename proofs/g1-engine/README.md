@@ -70,10 +70,11 @@
 | Proofs | G1-3, G1-4, G1-12 |
 | Date | 12 December 2026; rerun 13 December 2026 after D-055 |
 | Approved by | Product owner, 12 December 2026 (D-054) |
-| Environments | Linux x64 container: Node v24.24.0 and v22.23.5; Chromium 158.0.8127.88 headless (Playwright 1.63.0) |
+| Environments | Linux x64 container: Node v24.24.0 and v22.23.5; Chromium 158.0.8127.88 headless (Playwright 1.63.0). Also, on 13 December 2026, GitHub-hosted virtual machines (not the owner's hardware): macOS 26 on arm64 and Windows Server build 26100 on x64, with Node v24.24.0 and v22.24.0 (workflow `.github/workflows/gate1-proofs.yml`) |
 | Results | Every check passed on all three runtimes: 13 of 13 fixtures, 29 of 29 fault cases, the stale-plan check, recovery after a crash while `starting` (D-055), 16 of 16 Node `SIGKILL` cases, 16 of 16 browser `SIGKILL` cases. Repeated runs gave the same results. |
-| Equivalence | The result digest `da2a32208effe5fd…` is identical in Node 24, Node 22 and Chromium, with an in-memory journal, SQLite and IndexedDB. Recovery path included. |
-| Files | [`evidence-node24-linux.json`](evidence-node24-linux.json), [`evidence-node22-linux.json`](evidence-node22-linux.json), [`evidence-chromium-linux.json`](evidence-chromium-linux.json) |
+| macOS and Windows | Every Node check passed on both, on Node 24 and 22, including 16 of 16 forced kills. On Windows a killed process reports exit code 1 rather than a signal, so the runner confirms the kill by a marker the child process writes just before it kills itself. |
+| Equivalence | The result digest `da2a32208effe5fd…` is identical in Node 24, Node 22 and Chromium, with an in-memory journal, SQLite and IndexedDB, and on Linux, macOS and Windows. Recovery path included. |
+| Files | [`evidence-node24-linux.json`](evidence-node24-linux.json), [`evidence-node22-linux.json`](evidence-node22-linux.json), [`evidence-chromium-linux.json`](evidence-chromium-linux.json); `evidence-node24-darwin.json`, `evidence-node22-darwin.json`, `evidence-node24-win32.json`, `evidence-node22-win32.json` |
 
 **Classification:**
 

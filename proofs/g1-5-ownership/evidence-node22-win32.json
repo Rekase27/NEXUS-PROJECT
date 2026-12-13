@@ -1,0 +1,140 @@
+{
+  "proof": "G1-5 (Node worker: process lock plus fencing, EX-07 C)",
+  "recordedAt": "2026-12-13T08:52:42.872Z",
+  "runtime": {
+    "node": "v22.24.0",
+    "platform": "win32",
+    "arch": "x64",
+    "os": "Windows_NT 10.0.26100"
+  },
+  "rounds": 50,
+  "results": [
+    {
+      "id": "2 workers start together x50: exactly one owns the store",
+      "pass": true,
+      "detail": {
+        "ownersPerRound": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "4 workers start together x50: exactly one owns the store",
+      "pass": true,
+      "detail": {
+        "ownersPerRound": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a paused owner keeps the store; a second worker is refused",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "id": "owner killed at 4 points: lock released, next worker (generation 2) recovers, POST arrives once",
+      "pass": true,
+      "detail": {
+        "fails": []
+      }
+    },
+    {
+      "id": "stale owner: every write and every dispatch after the takeover rejected (6 cases)",
+      "pass": true,
+      "detail": {
+        "passed": "6/6"
+      }
+    }
+  ],
+  "staleCases": [
+    {
+      "case": "paused after starting the GET, before saving its result",
+      "lockLost": "lock file could not be deleted (EBUSY); second lock path used",
+      "pass": true,
+      "fails": [],
+      "newOwner": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 44d2d3251c90709a rerun=fetch"
+      ],
+      "oldOwnerRejectedAt": [
+        "node.finished"
+      ]
+    },
+    {
+      "case": "paused before recording the POST intent",
+      "lockLost": "lock file could not be deleted (EBUSY); second lock path used",
+      "pass": true,
+      "fails": [],
+      "newOwner": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 4f4ee6ad46b2a7bf rerun=notify"
+      ],
+      "oldOwnerRejectedAt": [
+        "op.prepared"
+      ]
+    },
+    {
+      "case": "paused after recording \"dispatched\", before sending the POST",
+      "lockLost": "lock file could not be deleted (EBUSY); second lock path used",
+      "pass": true,
+      "fails": [],
+      "newOwner": [
+        "startup: running",
+        "inspect -> needs_attention",
+        "user: op_0001 not applied",
+        "inspect -> awaiting_approval",
+        "approve 018b6cb3f36d6a81 rerun=notify"
+      ],
+      "oldOwnerRejectedAt": [
+        "check before dispatch"
+      ]
+    },
+    {
+      "case": "paused with the POST in flight (it reached the server)",
+      "lockLost": "lock file could not be deleted (EBUSY); second lock path used",
+      "pass": true,
+      "fails": [],
+      "newOwner": [
+        "startup: running",
+        "inspect -> needs_attention",
+        "user: op_0001 applied (destination has it)",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ],
+      "oldOwnerRejectedAt": [
+        "op.outcome,node.finished"
+      ]
+    },
+    {
+      "case": "paused before writing the file",
+      "lockLost": "lock file could not be deleted (EBUSY); second lock path used",
+      "pass": true,
+      "fails": [],
+      "newOwner": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ],
+      "oldOwnerRejectedAt": [
+        "check before dispatch"
+      ]
+    },
+    {
+      "case": "paused after the file was written, before saving the result",
+      "lockLost": "lock file could not be deleted (EBUSY); second lock path used",
+      "pass": true,
+      "fails": [],
+      "newOwner": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve cc30ba1e52f7fc4b rerun=-"
+      ],
+      "oldOwnerRejectedAt": [
+        "op.outcome,node.finished"
+      ]
+    }
+  ]
+}

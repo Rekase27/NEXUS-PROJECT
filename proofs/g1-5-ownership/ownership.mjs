@@ -25,10 +25,10 @@ export class LockHeld extends Error { constructor() { super('another worker hold
 // Two workers starting at the same instant can both lose the escalation to an
 // exclusive lock, so a refusal is retried with random waits for a short window
 // before the worker reports the store as taken. ASSUMPTION: 300 ms window.
-export function acquireLock(dir, windowMs = 300) {
+export function acquireLock(dir, windowMs = 300, name = process.env.G1_LOCK_NAME || 'store.lock') {
   const until = Date.now() + windowMs;
   for (;;) {
-    const db = new DatabaseSync(path.join(dir, 'store.lock'));
+    const db = new DatabaseSync(path.join(dir, name));
     db.exec('PRAGMA busy_timeout = 0; PRAGMA locking_mode = EXCLUSIVE;');
     try { db.exec('BEGIN EXCLUSIVE'); db.exec('CREATE TABLE IF NOT EXISTS held (x)'); const h = { db, release() { HELD.delete(h); try { db.exec('ROLLBACK'); } catch {} db.close(); } }; HELD.add(h); return h; }
     catch (e) {
