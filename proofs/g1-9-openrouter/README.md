@@ -31,7 +31,7 @@ To be safe, revoke the key on openrouter.ai in step 3 even if something fails. I
 | Can the app revoke its own key on sign-out? | **No.** The routes that delete or disable a key "reject regular API keys and must be called with a Management API key", and a sign-in key is a regular key. The user revokes it on openrouter.ai, or it expires. | [Management API keys](https://openrouter.ai/docs/guides/overview/auth/management-api-keys) |
 | Does the model list need a key? | No: it answered `200` without one. | Same check |
 
-The second answer conflicts with D-059, which says the app revokes the key on sign-out. That is for the product owner to decide. Until then, the page tests the part that can work: a key revoked on openrouter.ai is refused, and the app signs out.
+The second answer conflicted with D-059, which said the app revokes the key on sign-out. **Decided (D-061):** sign-out forgets the key and links the user to delete it on openrouter.ai. Until then, the page tests the part that can work: a key revoked on openrouter.ai is refused, and the app signs out.
 
 ## First device attempt (13 December 2026)
 
@@ -68,7 +68,7 @@ Third attempt: the return page showed the code but, in the home-screen app, it c
 | Proof | G1-9, PWA, real provider (the D-059 condition) |
 | Approved by | Product owner, 13 December 2026 ("build the real OpenRouter test page"; D-060) |
 | Device results | iPad home-screen app (Safari 27.2), 13 December 2026: see below |
-| Classification | **Pass for every check the provider allows.** The app can't revoke its own key (a management key is needed). The user's revocation on openrouter.ai works, and the app handles it. How sign-out behaves is the product owner's decision (the D-059 sign-out wording) |
+| Classification | **Pass for every check the provider allows.** The app can't revoke its own key (a management key is needed). The user's revocation on openrouter.ai works, and the app handles it. Sign-out decided: the app forgets the key and links to openrouter.ai (D-061). G1-9 for the PWA: **Pass** |
 
 ### iPad, 13 December 2026 (fourth attempt)
 

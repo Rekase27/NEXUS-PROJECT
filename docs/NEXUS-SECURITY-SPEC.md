@@ -169,7 +169,7 @@ The formal model is now drafted in [`NEXUS-THREAT-MODEL.md`](NEXUS-THREAT-MODEL.
     - Of the providers checked, only OpenRouter documents a browser sign-in (OAuth with PKCE) that gives a PWA a key without the user typing one.
     - A candidate design passed every check with a fake provider in Chromium: the key is kept only in a worker's memory and never reaches storage, the page or workflow nodes.
     - The iPad home-screen app passed every page check on 13 December 2026. A real provider hasn't been tested yet.
-  - **Decided (D-059, 13 December 2026):** the PWA uses OpenRouter's browser sign-in (OAuth with PKCE), with the key held only in a credential worker's memory. Before implementation, a real-provider test must confirm browser support and key revocation. Desktop and server storage stay Open.
+  - **Decided (D-059, 13 December 2026):** the PWA uses OpenRouter's browser sign-in (OAuth with PKCE), with the key held only in a credential worker's memory. The real-provider test passed on the iPad on 13 December 2026. **Sign-out (D-061):** the app forgets the key and links the user to delete it on openrouter.ai, because the key can't revoke itself; the key's expiry and spending limit bound it. Desktop and server storage stay Open.
 - **The required design review** (EX-16) must cover:
   - secure storage per platform, key protection and lifecycle;
   - least-privilege access and provider separation;
@@ -441,7 +441,7 @@ Critical security failures block the relevant release gate. Each proof is record
 | OQ-S9 | Audit access, retention and location | This spec, database spec |
 | OQ-S10 | Incident severity levels, playbooks and notification wording | This spec |
 | OQ-S11 | Switching on Dependabot alerts, secret scanning and push protection (branch protection done 12 Dec 2026) | **Product owner** (repository settings) |
-| OQ-S12 | ~~Safe AI-provider sign-in from the iOS/iPadOS PWA alone (EX-16 blocker)~~ **Decided (D-059):** OpenRouter's browser sign-in, key held in memory only; conditional on a real-provider test | — |
+| OQ-S12 | ~~Safe AI-provider sign-in from the iOS/iPadOS PWA alone (EX-16 blocker)~~ **Decided (D-059):** OpenRouter's browser sign-in, key held in memory only; real-provider test passed; sign-out forgets the key (D-061) | — |
 
 ## 18. Approval boundary
 
