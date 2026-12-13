@@ -47,7 +47,37 @@
 | Run recovery after a reload mid-run, 5 rounds | Pass: progress consistent, resume completed |
 | Run recovery after the browser process is killed mid-run, 5 rounds | Pass: the run showed as interrupted on reopen, progress consistent, resume completed |
 
-**Classification:** Chromium on Linux: Pass. **G1-2 and G1-8 overall: not yet classifiable.** They need the home-screen app on the owner's iPad and iPhone (Safari/WebKit). Chromium is not Safari, and the iPad's suspension, eviction and quota behaviour can't be reproduced here.
+**Classification:** Chromium on Linux: Pass. **G1-2 and G1-8 overall: not yet classifiable.** They need the home-screen app on the owner's iPad and iPhone (Safari/WebKit); the iPhone record is below. Chromium is not Safari, and the iPad's suspension, eviction and quota behaviour can't be reproduced here.
+
+## Evidence record (testing standards §2): iPhone
+
+| Field | Value |
+|---|---|
+| Proofs | G1-2 (DB-P2) and G1-8 |
+| Date | 13 December 2026, 04:50 to 05:45 UTC |
+| Run by | Product owner, home-screen app |
+| Device | iPhone, iOS 18.7, Safari 27.2 |
+| Storage | Persistent storage granted. Strict durability supported. 18 MB used of a reported 39,322 MB. |
+| Evidence | The owner's Copy report, condensed by the owner's assistant. The full report wasn't kept in the repository because of its length. |
+
+| Proof | Runs | Result | Detail |
+|---|---|---|---|
+| 1 Force-quit during writes | 5 | **Pass** | Confirmed and found: 725/725, 690/690, 379/379, 226/227, 169/169. One batch was committed but its confirmation was lost in the quit; that is allowed. No batch missing or partial. |
+| 2 Reload during writes | 8 | **Pass** | Confirmed and found: 198/199, 83/84, 166/166, 118/119, 116/117, 115/115, 79/80, 82/83. No batch missing or partial. |
+| 3 Aborted and failed saves | 5 | **Pass** | Abort and `ConstraintError` both left nothing behind. |
+| 4 Storage full | 1 + 13 | **Fail** on the error name; data safe | With no limit: refused after 1,643 MB and 41 s with **`UnknownError`, not `QuotaExceededError`**; earlier data intact. The reported quota stayed 39,322 MB, so the estimate didn't predict the refusal. The 13 runs with 50, 250 and 1,000 MB limits weren't refused, and data stayed intact. |
+| 5 Persistence and eviction | 1 | **Pass so far** | Request granted; persisted. Eviction needs another look after some days and after a restart. |
+| 6 Run recovery (G1-8) | 2 | **Pass** | Reopened with 10 and with 5 steps done and the next step interrupted. Progress was consistent both times, and resume finished all 20 steps. One hidden period of 3 s, with 0 steps completed while hidden. |
+
+**localStorage on the iPhone** was kept in every force-quit and reload, at most one batch behind. That differs from Chromium, where a process kill lost it in all 10 runs. The rule below still stands: it has to hold on every platform.
+
+**Classification, iPhone: Conditional Pass.**
+- IndexedDB kept every confirmed write through force-quits and reloads, and run recovery was consistent.
+- **Condition:** Safari reported storage full as `UnknownError`, not `QuotaExceededError`, and its quota estimate didn't predict the refusal. The PWA must treat a failed write with `UnknownError` as possibly storage-full: stop consequential work, keep the records needed to reconcile, and tell the user (EX-15). It can't rely on the error name or on the reported quota.
+- **Still needed:**
+  - the iPad run;
+  - proof 5 after a few days and after a restart;
+  - proof 6 with longer absences and a screen lock: only 2 runs so far, with one short hidden period.
 
 ## Finding (Proposed rule)
 

@@ -199,7 +199,7 @@ Each item needs its own approval, and some need money or hardware. Order follows
 A box is ticked only when the product owner approves that gate's completion report.
 
 - [x] Gate 0: specifications reconciled and approved (12 December 2026, D-048)
-- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence recorded 12 Dec 2026 ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); macOS and Windows outstanding. G1-2 and G1-8: Chromium evidence recorded ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)); iPad and iPhone runs outstanding. G1-3 and G1-4 passed and G1-12 conditionally passed, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md))
+- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence recorded 12 Dec 2026 ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); macOS and Windows outstanding. G1-2 and G1-8: Chromium evidence recorded, iPhone Conditional Pass 13 Dec 2026 (storage full reported as `UnknownError`) ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)); iPad run outstanding. G1-3 and G1-4 passed and G1-12 conditionally passed, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md))
 - [ ] Gate 2: reliable single-runtime engine (Phases 1 to 5)
 - [ ] Gate 3a: iOS/iPadOS PWA
 - [ ] Gate 3b: user-owned server runtime
