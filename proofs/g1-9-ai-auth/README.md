@@ -81,7 +81,7 @@ Result: **the iPad and iPhone home-screen apps passed every page check, the clos
 | F3 | **Memory only means signing in again after every close.** iOS ends a home-screen app that is closed or left long in the background (G1-8), and the key goes with it. That is one sign-in tap plus Allow each time. | A product decision on whether that is acceptable. The alternative is the user's own runtime (option B). |
 | F4 | **Script injected into NEXUS's own page could spend through the worker,** though it can't read the key. Another GitHub Pages site of the account can't reach the worker, because it's a separate page, but it can hear the broadcast fallback; PKCE made the code useless to it. | A strict content security policy, the spending limit and a short expiry. Prefer the window hand-off over the broadcast fallback. |
 | F5 | **The window hand-off on iOS.** Whether a home-screen app can open the sign-in window and get the message back was the open device question. **It worked in the iPad home-screen app (13 December 2026).** **It worked in the iPhone home-screen app too.** | Nothing. |
-| F6 | **Whether OpenRouter accepts calls from a browser (CORS) isn't documented.** Its response headers allow any origin for the model list, chat completions and key exchange (checked 13 December 2026). | Confirm in Safari in the real-provider run. |
+| F6 | **Whether OpenRouter accepts calls from a browser (CORS) isn't documented.** Its response headers allow any origin for the model list, chat completions and key exchange (checked 13 December 2026). | **Settled (13 December 2026):** confirmed in Safari, in the iPad home-screen app, for all four calls ([`../g1-9-openrouter`](../g1-9-openrouter/README.md)). |
 
 ## Options for the PWA
 

@@ -88,7 +88,7 @@ $('checks').onclick = async () => {
   out.push(line(m.ok, `model list read from the browser (${m.count ?? 0} models${m.authNeeded ? ', needed the key' : ''}); chose ${m.model ?? '—'}${m.free ? ' (free)' : m.ok ? ` (about US$${m.estimatedCostUsd.toFixed(6)})` : ''}${m.ok ? '' : ' — ' + m.error}`));
   if (m.ok) {
     const a = await call('ask', { model: m.model, prompt: 'Reply with the single word: ok' });
-    out.push(line(a.ok, `one prompt sent from the browser: ${a.ok ? `reply "${a.reply}"` : a.error}${a.usage ? `; tokens ${a.usage.prompt_tokens ?? '?'} in, ${a.usage.completion_tokens ?? '?'} out${a.usage.cost !== undefined ? `, cost US$${a.usage.cost}` : ''}` : ''}`));
+    out.push(line(a.ok, `one prompt sent from the browser (HTTP ${a.status ?? '—'}): ${a.ok ? `reply "${a.reply}"` : a.error}${a.usage ? `; tokens ${a.usage.prompt_tokens ?? '?'} in, ${a.usage.completion_tokens ?? '?'} out${a.usage.cost !== undefined ? `, cost US$${a.usage.cost}` : ''}` : ''}`));
   }
   const found = await scan();
   out.push(line(found.length === 0, `no key in any storage, the page, its address or history${found.length ? ': ' + found.join(', ') : ''}`));

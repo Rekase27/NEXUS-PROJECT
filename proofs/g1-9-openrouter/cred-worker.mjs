@@ -71,8 +71,12 @@ async function ask({ model, prompt }) {
   const r = await call('/api/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', ...auth() }, body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 16 }) });
   if (!r.reached) return { ok: false, cors: false, error: r.error };
   if (r.status === 401 || r.status === 403) { key = null; return { ok: false, refused: true, status: r.status, error: 'OpenRouter no longer accepts this key; signed out' }; }
-  const reply = r.body?.choices?.[0]?.message?.content ?? null;
-  return { ok: r.ok && reply !== null, cors: true, status: r.status, reply: reply === null ? null : redact(reply).slice(0, 120), usage: r.body?.usage ?? null, error: r.ok ? undefined : redact(JSON.stringify(r.body)).slice(0, 200) };
+  // A 200 with a choice is a working call. Some models spend a small token cap
+  // on reasoning and return no text; that's still a successful call.
+  const msg = r.body?.choices?.[0]?.message;
+  const content = typeof msg?.content === 'string' && msg.content.trim() ? redact(msg.content).slice(0, 120) : null;
+  const reply = content ?? (msg ? `(no text: the ${r.body?.usage?.completion_tokens ?? 16} tokens went to ${msg.reasoning ? 'reasoning' : 'nothing visible'})` : null);
+  return { ok: r.ok && !!msg, cors: true, status: r.status, reply, usage: r.body?.usage ?? null, error: r.ok && msg ? undefined : redact(JSON.stringify(r.body)).slice(0, 200) };
 }
 
 self.onmessage = async ({ data: m }) => {
