@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake AI provider: sign in</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,sans-serif;background:light-dark(#f4f1ea,#161513);color:light-dark(#111,#eee)}
+main{max-width:420px;margin:12vh auto;padding:24px}
+h1{font-size:24px;margin:0 0 8px}
+p{margin:0 0 16px}
+label{display:block;margin:0 0 12px}
+select,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid light-dark(#888,#555);min-height:44px}
+button{background:light-dark(#111,#eee);color:light-dark(#fff,#111);border-color:transparent;margin-right:8px}
+.note{font-size:14px;opacity:.75}
+</style>
+</head>
+<body>
+<main>
+<h1>Fake AI provider</h1>
+<p>NEXUS Gate 1 proof wants to use your <b>fake</b> account. This page is part of the proof and connects to nothing.</p>
+<label>Spending limit <select id="limit"><option value="">No limit</option><option value="5" selected>US$5</option></select></label>
+<label>Key expires <select id="expiry"><option value="1-hour">in 1 hour</option><option value="1-day" selected>in 1 day</option><option value="never">never</option></select></label>
+<button id="allow">Allow</button><button id="deny" type="button">Deny</button>
+<p class="note">Like the real flow it imitates, you can change the limit and expiry the app asked for.</p>
+</main>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const cb = new URL(q.get('callback_url'));
+if (cb.origin !== location.origin) throw new Error('callback must be this origin in the fake provider');
+if (q.get('limit') !== null) document.getElementById('limit').value = q.get('limit');
+if (q.get('expiry')) document.getElementById('expiry').value = q.get('expiry');
+document.getElementById('deny').onclick = () => { cb.search = new URLSearchParams({ error: 'access_denied', state: q.get('state') || '' }); location.replace(cb); };
+document.getElementById('allow').onclick = async () => {
+  const limit = document.getElementById('limit').value;
+  const res = await fetch('api/code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+    code_challenge: q.get('code_challenge'), code_challenge_method: q.get('code_challenge_method'),
+    limit: limit ? Number(limit) : null, expiry: q.get('expiry') === 'expired' ? 'expired' : document.getElementById('expiry').value,
+    testAgeMs: Number(q.get('testAgeMs') || 0) }) });
+  const j = await res.json();
+  cb.search = new URLSearchParams(res.ok ? { code: j.code, state: q.get('state') || '' } : { error: j.error });
+  location.replace(cb);
+};
+</script>
+</body>
+</html>

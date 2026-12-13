@@ -1,0 +1,9 @@
+{
+  "name": "NEXUS Gate 1 AI sign-in proof",
+  "short_name": "NEXUS G1-9",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b8f5d0"
+}

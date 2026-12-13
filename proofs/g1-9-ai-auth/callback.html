@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returning to NEXUS proof</title>
+<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui,-apple-system,sans-serif;max-width:420px;margin:12vh auto;padding:24px}</style>
+</head>
+<body>
+<p id="msg">Returning to the proof page…</p>
+<script type="module">
+// Hands the one-time code back to the app, then removes it from the address bar.
+// The code is useless without the verifier, which never leaves the credential worker.
+const q = new URLSearchParams(location.search);
+const data = { type: 'g1-9-auth', code: q.get('code'), state: q.get('state'), error: q.get('error') };
+history.replaceState(null, '', location.pathname);
+if (window.opener && !window.opener.closed) {
+  window.opener.postMessage(data, location.origin);
+  window.close();
+  document.getElementById('msg').textContent = 'Signed in. You can close this window.';
+} else {
+  // No opener (for example an installed app that opened the sign-in elsewhere):
+  // fall back to a same-origin broadcast. Any page on this origin can hear it.
+  new BroadcastChannel('g1-9-auth').postMessage(data);
+  document.getElementById('msg').textContent = 'Sent to the proof page through a broadcast. Return to the app.';
+}
+</script>
+</body>
+</html>
