@@ -47,7 +47,7 @@
 | Run recovery after a reload mid-run, 5 rounds | Pass: progress consistent, resume completed |
 | Run recovery after the browser process is killed mid-run, 5 rounds | Pass: the run showed as interrupted on reopen, progress consistent, resume completed |
 
-**Classification:** Chromium on Linux: Pass. **G1-2 and G1-8 overall: not yet classifiable.** They need the home-screen app on the owner's iPad and iPhone (Safari/WebKit); the iPhone record is below. Chromium is not Safari, and the iPad's suspension, eviction and quota behaviour can't be reproduced here.
+**Classification:** Chromium on Linux: Pass. **G1-2 and G1-8 overall: not yet classifiable.** They need the home-screen app on the owner's iPad and iPhone (Safari/WebKit); the iPhone and iPad records are below. Chromium is not Safari, and the iPad's suspension, eviction and quota behaviour can't be reproduced here.
 
 ## Evidence record (testing standards §2): iPhone
 
@@ -78,6 +78,37 @@
   - the iPad run;
   - proof 5 after a few days and after a restart;
   - proof 6 with a screen lock and absences longer than a minute. The 55 s run shows iOS can keep the app running for a short time in the background, but the product can't count on it: the iOS background limits stay as the platform constraints describe them.
+
+## Evidence record (testing standards §2): iPad
+
+| Field | Value |
+|---|---|
+| Proofs | G1-2 (DB-P2) and G1-8 |
+| Date | 13 December 2026, 07:32 to 07:35 UTC |
+| Run by | Product owner, home-screen app |
+| Device | iPad, iPadOS. It reports itself as desktop Safari: Safari 27.2, WebKit 605.1.15. |
+| Storage | Persistent storage granted. Strict durability supported. 19 MB used of a reported 39,322 MB. |
+| Evidence | The owner's Copy report, pasted in full into the session. |
+
+| Proof | Runs | Result | Detail |
+|---|---|---|---|
+| 1 Force-quit during writes | 4 | **Pass** | Confirmed and found: 2,311/2,311, 277/277, 137/137, 52/52. No batch missing or partial. |
+| 2 Reload during writes | 3 | **Pass** | Confirmed and found: 462/462, 93/94, 37/37. One batch was committed but its confirmation was lost in the reload; that is allowed. |
+| 3 Aborted and failed saves | 4 | **Pass** | Abort and `ConstraintError` both left nothing behind. |
+| 4 Storage full | 4 | **Pass with limits only** | Limits of 1,000 MB and 50 MB (three times): not refused, earlier data intact. The no-limit run that showed `UnknownError` on the iPhone wasn't run on the iPad. |
+| 5 Persistence and eviction | 2 | **Pass so far** | Request granted; persisted. Needs another look after some days and after a restart. |
+| 6 Run recovery (G1-8) | 2 | **Pass** | First run: the app was left for 10 s and resumed from memory; 3 steps completed while hidden. Second run: the app was reopened twice, first with 14 steps done and step 14 interrupted, then with 18 done and step 18 interrupted. Progress was consistent both times, and all 20 steps finished. |
+
+localStorage was kept in every force-quit and reload, at most four batches behind IndexedDB. That matches the iPhone and differs from Chromium.
+
+**Classification, iPad: Pass** for proofs 1, 2, 3, 5 so far, and 6. Storage full was tested only with limits.
+
+**G1-2 and G1-8 overall: Conditional Pass** (testing standards §2). IndexedDB with strict durability kept every confirmed write through 9 force-quits and 11 reloads on the two devices. Run recovery after reopening was consistent every time.
+- **Condition:** on the iPhone, Safari reports storage full as `UnknownError`, and its quota estimate doesn't predict the refusal (database spec §6.1, Proposed rule).
+- **Still outstanding:**
+  - proof 5 after some days and after a restart;
+  - proof 6 with the screen locked and with absences of several minutes;
+  - power loss, which can't be tested by hand. The force-quit is the nearest available test.
 
 ## Finding (Proposed rule)
 
