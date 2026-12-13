@@ -39,7 +39,7 @@ No library, schema, setting, number or mechanism is approved by this document.
 - **If persistence fails, stop** (**Approved**, E6). No new work and no new side effect; reconcile on the next start.
 - **Versioned schemas and safe migrations** (**Approved**, E5, M).
 - **Local-first, category-based retention, user-controlled** (**Approved**, EX-13). Records needed to reconcile an active or uncertain run are never deleted.
-- **SQLite library: `better-sqlite3`, conditionally** (**Approved direction**, EX-05). It's adopted only if its proofs pass (§6.2). It isn't installed or approved for implementation.
+- **SQLite library: `better-sqlite3`** (**Approved**, D-057, 13 December 2026, after its EX-05 proofs passed; §6.2). It's installed without install scripts, and adding it to product code follows the normal implementation approval.
 
 ## 3. Boundaries
 
@@ -135,7 +135,7 @@ One shared conformance suite. Every adapter must pass all of it: an in-memory ad
 
 - The Node worker owns the database; the Tauri interface talks to the worker, never to the file. The worker is packaged and supervised as a desktop process or sidecar.
 - Only one worker may own a store at a time (execution spec §9; F3 risk 3).
-- **Library direction: `better-sqlite3`, conditional.** It's adopted only after these pass on every intended target (EX-05):
+- **Library: `better-sqlite3`, adopted (D-057, 13 December 2026).** It was adopted after these passed on Linux, macOS and Windows (EX-05; [`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)). Conditions: it is installed without install scripts, or bundled, and is never compiled on the user's machine; one worker writes to a store. Power loss and the owner's own hardware are still to be tested before macOS and Windows ship (OQ-T2). The checks were:
   - install and build compatibility with the selected Node.js version on macOS, Windows and Linux;
   - commit and rollback, including failed multi-write transactions;
   - crash and restart durability under the chosen settings and file systems;
@@ -232,7 +232,7 @@ One authoritative primary workspace. Users choose which data categories sync. Re
 These map to Gate 1 (the Section N proof areas, approved; and the Gate 1 checklist in the Handover's 11 December gap audit, which is findings only). None has been run. Each proof is recorded as Pass, Conditional Pass or Fail, with reproducible evidence (Section N).
 
 1. **Adapter conformance suite** for every adapter (§5.4).
-2. **DB-P1, SQLite:** the EX-05 list in §6.2, including process termination during a stream of writes: every write reported committed must be there afterwards. *Linux evidence for both candidate libraries recorded 12 December 2026 in [`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md). macOS and Windows evidence from GitHub-hosted virtual machines recorded 13 December 2026: `better-sqlite3` passed every check everywhere when installed without install scripts. `node:sqlite` failed a writer-fairness check on Windows and macOS, without losing any data. Power loss and the owner's own hardware are untested. Adoption stays conditional until the product owner decides (EX-05).*
+2. **DB-P1, SQLite:** the EX-05 list in §6.2, including process termination during a stream of writes: every write reported committed must be there afterwards. *Linux evidence for both candidate libraries recorded 12 December 2026 in [`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md). macOS and Windows evidence from GitHub-hosted virtual machines recorded 13 December 2026: `better-sqlite3` passed every check everywhere when installed without install scripts. `node:sqlite` failed a writer-fairness check on Windows and macOS, without losing any data. Power loss and the owner's own hardware are untested. The product owner adopted `better-sqlite3` on 13 December 2026 (D-057).*
 3. **DB-P2, IndexedDB:** write, force-quit, reopen and check; reload; persistence denial; eviction; quota exhaustion; transaction abort. *Test page and Chromium evidence recorded 12 December 2026 in [`proofs/g1-pwa`](../proofs/g1-pwa/README.md); iPad and iPhone runs outstanding.*
 4. **Rollback and conditional writes;** concurrent writers and duplicate submissions.
 5. **Storage-full and busy errors** (SQLite full and busy; IndexedDB quota and abort) at each execution durability point; no unrecorded side effect follows.
@@ -244,7 +244,7 @@ These map to Gate 1 (the Section N proof areas, approved; and the Gate 1 checkli
 
 ## 13. Approval boundary
 
-This draft authorizes nothing to be built. It doesn't approve any schema, library, dependency, setting, number, encryption or key-management design, backup or sync activation, or code. `better-sqlite3` stays conditional on DB-P1. Approving this specification later would approve the documented design, not its implementation, which needs separate approval (engineering rules §3; D-032).
+This draft authorizes nothing to be built. It doesn't approve any schema, library, dependency, setting, number, encryption or key-management design, backup or sync activation, or code. `better-sqlite3` is adopted as the library (D-057), but installing it in product code still needs implementation approval. Approving this specification later would approve the documented design, not its implementation, which needs separate approval (engineering rules §3; D-032).
 
 ## 14. Open questions
 

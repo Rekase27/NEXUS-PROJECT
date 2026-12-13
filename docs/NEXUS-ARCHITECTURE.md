@@ -12,7 +12,7 @@
 > - Run ownership: one owner and one journal per run; active runs never move. Basic registration and assignment of *new* runs are staged after the single-runtime foundation (D-044, amending D-017). §2 runtime rule 1 stays true for active runs.
 > - AI: the core NEXUS AI Supervisor is a product service, not a node (D-044). §11's "NexusAI after the MVP" is superseded for the Supervisor only.
 > - Cost: BYOI replaces "free to build, host and use" (D-043). §1 and §9 cost statements are historical.
-> - Persistence: SQLite on persistent runtimes with the `better-sqlite3` direction kept conditional on its proofs; §7's `node:sqlite` candidate note is superseded as a direction. No library is selected.
+> - Persistence: SQLite on persistent runtimes with the `better-sqlite3` direction adopted after its proofs passed (D-057, 13 December 2026); §7's `node:sqlite` candidate note is superseded.
 > - Mechanisms (cryptography, pairing, coordinator lease and fencing, schema, scheduler, sandbox, limits) remain open (decision log, open technical decisions).
 
 ---
@@ -254,7 +254,7 @@ iOS/iPadOS through the PWA first, until a native App Store path is feasible; mac
 
 ### 15.4 Persistence
 
-- Local-first and relational: **IndexedDB** in the PWA; **SQLite** on persistent runtimes. `better-sqlite3` stays conditional on compatibility, reliability and crash-recovery tests. No database library, schema or final SQLite configuration is selected or proven.
+- Local-first and relational: **IndexedDB** in the PWA; **SQLite** on persistent runtimes. `better-sqlite3` is the adopted SQLite library (D-057, proof G1-1). The schema and the final SQLite configuration are not selected.
 - Logical record classes stay distinct: workspace and settings, versioned workflows, runtime registrations, runs, Execution Attempts, node attempts, operation records, checkpoints and events, artifact metadata, trigger occurrences, AI memories, audit and security events.
 - **Append-only** execution history; current state is a projection of it. Intent is persisted before a side effect is dispatched. Critical records are durable before the step that depends on them; if required persistence fails, dispatch stops.
 - **Artifacts** are stored separately from execution records, referenced by metadata.

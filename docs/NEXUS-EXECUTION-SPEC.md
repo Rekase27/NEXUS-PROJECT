@@ -183,7 +183,7 @@ In the PWA every step is a durability point, because the app can be suspended be
 ### 8.2 Persistence direction (Approved, Group B; EX-04 B; architecture §15.4)
 
 - One shared logical persistence contract with separate runtime adapters: IndexedDB in the PWA, SQLite in persistent runtimes.
-- The Node SQLite adapter's library direction is `better-sqlite3`, **conditionally**: it's adopted only if compatibility, transaction, crash-recovery, concurrency, storage-full and backup tests pass on every target (EX-05, §18 of the Notion draft). It isn't installed or approved for implementation.
+- The Node SQLite adapter's library is `better-sqlite3`, **adopted (D-057, 13 December 2026)** after its EX-05 tests passed on Linux, macOS and Windows (proof G1-1). It's installed without install scripts. Adding it to product code follows the normal implementation approval.
 - Runs, attempts, node attempts, operation records and checkpoints/events are logically distinct. Execution event history is append-only evidence; current run state is a projection of it.
 - Critical state transitions are atomic. Operation intent is persisted before dispatch, and evidence and results before advancing.
 - Artifacts are stored separately from the execution records.
