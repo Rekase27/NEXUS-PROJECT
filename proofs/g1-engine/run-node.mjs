@@ -31,7 +31,7 @@ if (mode === '--child' || mode === '--recover') {
   const ids = seededIds(); const base = mode === '--recover' ? 100 : 0; for (let i = 0; i < base; i++) { ids.next('att'); ids.next('op'); }
   const caps = ['network.fetch', files.capability];
   if (mode === '--child') {
-    const faults = async (p, ctx) => { if (p === point && (nodeId === '-' || ctx.nodeId === nodeId)) process.kill(process.pid, 'SIGKILL'); };
+    const faults = async (p, ctx) => { if (p === point && (nodeId === '-' || ctx.nodeId === nodeId)) { fs.writeFileSync(path.join(dir, 'killing'), p); process.kill(process.pid, 'SIGKILL'); } };
     const engine = createEngine({ store, http, files, clock: fakeClock(), ids, capabilities: caps, faults });
     const runId = await engine.submit(MATRIX.workflow, null, 'kill'); await engine.execute(runId);
     process.exit(3); // the kill never came
@@ -52,7 +52,9 @@ async function killTests(clean) {
     const dir = tmpRoot(); const label = `P${n} ${pt}${nid ? ` @${nid}` : ''} SIGKILL`;
     const a = spawnSync(process.execPath, ['--no-warnings', path.join(here, 'run-node.mjs'), '--child', dir, pt, nid || '-'], { encoding: 'utf8' });
     const fails = [];
-    if (a.signal !== 'SIGKILL') fails.push(`child was not killed (exit ${a.status}) ${a.stderr.slice(0, 300)}`);
+    // Windows reports a killed process as exit code 1 with no signal; the marker shows the kill was at the fault point.
+    const killed = a.signal === 'SIGKILL' || (process.platform === 'win32' && fs.existsSync(path.join(dir, 'killing')) && a.status === 1);
+    if (!killed) fails.push(`child was not killed (exit ${a.status}, signal ${a.signal}) ${a.stderr.slice(0, 300)}`);
     const b = spawnSync(process.execPath, ['--no-warnings', path.join(here, 'run-node.mjs'), '--recover', dir], { encoding: 'utf8' });
     if (b.status !== 0) { fails.push(`recovery process failed: ${b.stderr.slice(0, 400)}`); cases.push({ label, pass: false, fails }); continue; }
     const r = JSON.parse(fs.readFileSync(path.join(dir, 'result.json'), 'utf8'));
