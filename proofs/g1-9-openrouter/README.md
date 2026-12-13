@@ -33,9 +33,17 @@ To be safe, revoke the key on openrouter.ai in step 3 even if something fails. I
 
 The second answer conflicts with D-059, which says the app revokes the key on sign-out. That is for the product owner to decide. Until then, the page tests the part that can work: a key revoked on openrouter.ai is refused, and the app signs out.
 
+## First device attempt (13 December 2026)
+
+The owner approved the sign-in on OpenRouter, but the app stayed signed out: the code never reached it. The likely cause is that the window passed through openrouter.ai, so iOS cut its link back to the app. The same-origin fake provider didn't hit this. The page now has a fallback:
+- the return page shows the code, with a button to copy it;
+- the user pastes it into the app.
+
+The code can't be used on its own. It is single-use, expires in minutes, and needs the verifier held only by the app's worker.
+
 ## Smoke test
 
-`node smoke.mjs` runs the page in Chromium, with OpenRouter's responses imitated by Playwright. It checks the page's own logic and its content security policy before the owner's run. It proves nothing about OpenRouter itself. Result, 13 December 2026: **7 of 7 checks passed:**
+`node smoke.mjs` runs the page in Chromium, with OpenRouter's responses imitated by Playwright. It checks the page's own logic and its content security policy before the owner's run. It proves nothing about OpenRouter itself. Result, 13 December 2026: **8 of 8 checks passed:**
 
 - sign-in;
 - the limit and expiry requested;
@@ -43,7 +51,8 @@ The second answer conflicts with D-059, which says the app revokes the key on si
 - a revoked key refused;
 - signed out after reload;
 - no key in the report;
-- no page errors or policy violations.
+- no page errors or policy violations;
+- the pasted-code fallback.
 
 ## Evidence record
 
