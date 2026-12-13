@@ -66,9 +66,9 @@ These are **Proposed** for the design review and **not selected**:
 | Device | Mode | What the report shows | Status |
 |---|---|---|---|
 | iPad (Safari 27.2; iPadOS reports a Mac browser name by default) | Home-screen app | **The sign-in window opened and handed the code back by window message twice; both sign-ins succeeded** (12 s and 2 s including the user's tap). Sign-out revoked the key.<br>**All signed-in checks passed:**<br>• the AI worked through the credential worker;<br>• the key repeated in an error came back as `[redacted]`;<br>• a workflow node got nothing;<br>• no key was found in any storage, the page, its address or history.<br>With the app signed out, no key was found anywhere. | **Pass** for every page check. The close-and-reopen check isn't in the report, which covers one opening of the app |
-| iPhone | Home-screen app | The owner reported "iphone is good". No report was pasted. | Owner-reported only; a report is needed to count as evidence (testing standards §2) |
+| iPhone (the browser reports iPhone OS 18_7, Safari 27.2) | Home-screen app | **The sign-in window handed the code back by window message; sign-in succeeded** (3 s including the user's tap).<br>**All signed-in checks passed:**<br>• the AI worked through the credential worker;<br>• the key came back `[redacted]` in errors;<br>• a workflow node got nothing;<br>• no key was found anywhere. | **Pass** for every signed-in page check. The close-and-reopen check isn't in the report |
 
-Result so far: **the iPad home-screen app passed every page check, and F5 is answered for it:** the window hand-off works in an iPadOS home-screen app.
+Result so far: **the iPad and iPhone home-screen apps passed every page check, and F5 is answered:** the window hand-off works in both.
 
 ## Findings
 
@@ -78,7 +78,7 @@ Result so far: **the iPad home-screen app passed every page check, and F5 is ans
 | F2 | **An OpenRouter key outlives the app's memory.** It has no limit or expiry unless the user keeps the ones the app asks for, and the user can change them. Forgetting the key in the app doesn't revoke it. The docs don't say whether the key can revoke itself. | Ask for a short expiry and a limit, and revoke on sign-out. Confirm self-revocation in a real-provider run. |
 | F3 | **Memory only means signing in again after every close.** iOS ends a home-screen app that is closed or left long in the background (G1-8), and the key goes with it. That is one sign-in tap plus Allow each time. | A product decision on whether that is acceptable. The alternative is the user's own runtime (option B). |
 | F4 | **Script injected into NEXUS's own page could spend through the worker,** though it can't read the key. Another GitHub Pages site of the account can't reach the worker, because it's a separate page, but it can hear the broadcast fallback; PKCE made the code useless to it. | A strict content security policy, the spending limit and a short expiry. Prefer the window hand-off over the broadcast fallback. |
-| F5 | **The window hand-off on iOS.** Whether a home-screen app can open the sign-in window and get the message back was the open device question. **It worked in the iPad home-screen app (13 December 2026).** The iPhone was reported good by the owner, without a report. | An iPhone report. |
+| F5 | **The window hand-off on iOS.** Whether a home-screen app can open the sign-in window and get the message back was the open device question. **It worked in the iPad home-screen app (13 December 2026).** **It worked in the iPhone home-screen app too.** | Nothing. |
 | F6 | **Whether OpenRouter accepts calls from a browser (CORS) isn't documented.** | A real-provider run. |
 
 ## Options for the PWA
@@ -93,7 +93,7 @@ The browser-secret rule stays as it is in every option (engineering rules §8.5)
 
 ## Classification
 
-- **G1-9, PWA: not yet classifiable.** The candidate mechanism passed every check with a fake provider in Chromium, and the sign-in hand-off works in the iPad home-screen app. On the iPad home-screen app it passed every page check. It still needs an iPhone report, the close-and-reopen check on a device, and a real-provider run (F2, F6).
+- **G1-9, PWA: not yet classifiable.** The candidate mechanism passed every check with a fake provider in Chromium, and the sign-in hand-off works in the iPad home-screen app. On the iPad and iPhone home-screen apps it passed every page check. It still needs the close-and-reopen check on a device and a real-provider run (F2, F6).
 - **G1-9, macOS, Windows and servers: not started.** It needs the OS secure-storage design (security spec §6.2).
 - **Not covered:**
   - the full design review: storage per platform, rotation, runtime access, backup and export exclusion, and the threat-model update;
