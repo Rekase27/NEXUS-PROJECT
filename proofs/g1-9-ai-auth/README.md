@@ -81,7 +81,9 @@ Result so far: **the iPad home-screen app passed every page check, and F5 is ans
 | F5 | **The window hand-off on iOS.** Whether a home-screen app can open the sign-in window and get the message back was the open device question. **It worked in the iPad home-screen app (13 December 2026).** The iPhone was reported good by the owner, without a report. | An iPhone report. |
 | F6 | **Whether OpenRouter accepts calls from a browser (CORS) isn't documented.** | A real-provider run. |
 
-## Options for the PWA (a product decision for the owner)
+## Options for the PWA
+
+**Decided (D-059, 13 December 2026): option A, with OpenRouter.** Before implementation, a real-provider test must confirm browser support and key revocation (F2, F6).
 
 The browser-secret rule stays as it is in every option (engineering rules §8.5).
 

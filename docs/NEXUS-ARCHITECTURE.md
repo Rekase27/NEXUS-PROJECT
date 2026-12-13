@@ -265,7 +265,7 @@ iOS/iPadOS through the PWA first, until a native App Store path is feasible; mac
 - The core **NEXUS AI Supervisor** is a product-level service, not a workflow node. It diagnoses and proposes; **deterministic policy authorizes; the engine executes.** It can't grant permissions or approve its own proposals.
 - A supported AI provider is required for full activation (BYOI, D-043). The provider, model and usage are disclosed; no silent switching or fallback to an unapproved provider.
 - **Raw secrets never enter** AI context, workflow definitions, logs, exports or AI memories.
-- The browser-secret rule (§8.2) is unchanged. How the PWA alone could authenticate to an AI provider is an **open feasibility blocker** (Execution Spec EX-16). Investigation paths (for example OAuth with PKCE, short-lived in-memory tokens, a trusted user-owned runtime, native secure storage) are listed for study only; none is selected.
+- The browser-secret rule (§8.2) is unchanged. How the PWA alone could authenticate to an AI provider is an **open feasibility blocker** (Execution Spec EX-16). Investigation paths (for example OAuth with PKCE, short-lived in-memory tokens, a trusted user-owned runtime, native secure storage) were studied. **Decided (D-059):** the PWA uses OpenRouter's browser sign-in (OAuth with PKCE), with the key held only in memory, subject to a real-provider test.
 
 ### 15.6 Triggers and connectors
 
