@@ -72,7 +72,7 @@ The proof areas are Approved (Section N). The itemized checklist is in testing s
 
 | # | Proof | Can run on | Blocked by |
 |---|---|---|---|
-| G1-1 | SQLite durability, transactions, crash recovery, concurrency (DB-P1) | Linux container and CI | **Conditional Pass for `better-sqlite3`**, 13 Dec 2026: every check passed on Linux, and on GitHub-hosted macOS and Windows machines ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)). Conditions: install without install scripts; one writer per store. Not tested: power loss, or the owner's own hardware. Adopting the library is the owner's decision (EX-05) |
+| G1-1 | SQLite durability, transactions, crash recovery, concurrency (DB-P1) | Linux container and CI | **Conditional Pass for `better-sqlite3`**, 13 Dec 2026: every check passed on Linux, and on GitHub-hosted macOS and Windows machines ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)). Conditions: install without install scripts; one writer per store. Not tested: power loss, or the owner's own hardware. **Library adopted (D-057)** |
 | G1-2 | IndexedDB persistence, eviction, reload, storage exhaustion (DB-P2) | Owner's iPad and iPhone; a browser engine | OQ-T1 for the automated part |
 | G1-3 | Engine conformance across runtimes | Node and a browser engine | **Pass** on Node 24, Node 22 and Chromium, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md)); a Safari run on the iPad is recommended |
 | G1-4 | Fault injection at every checkpoint, before and after dispatch | Node and a browser engine | **Pass**, 12 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md)); finding F1 decided (D-055) |
@@ -199,7 +199,7 @@ Each item needs its own approval, and some need money or hardware. Order follows
 A box is ticked only when the product owner approves that gate's completion report.
 
 - [x] Gate 0: specifications reconciled and approved (12 December 2026, D-048)
-- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence 12 Dec 2026; macOS and Windows evidence from GitHub-hosted machines 13 Dec 2026: **Conditional Pass for `better-sqlite3`** ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); adopting the library awaits the owner (EX-05). G1-2 and G1-8: Chromium evidence recorded, iPhone and iPad runs 13 Dec 2026: **Conditional Pass** (storage full reported as `UnknownError`; eviction after days and screen-lock runs outstanding) ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)). G1-3 and G1-4 passed and G1-12 conditionally passed, 12 Dec 2026, with identical results on macOS and Windows, 13 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md))
+- [ ] Gate 1: feasibility proofs recorded — G1-1: Linux evidence 12 Dec 2026; macOS and Windows evidence from GitHub-hosted machines 13 Dec 2026: **Conditional Pass for `better-sqlite3`** ([`proofs/g1-1-sqlite`](../proofs/g1-1-sqlite/README.md)); `better-sqlite3` adopted 13 Dec 2026 (D-057). G1-2 and G1-8: Chromium evidence recorded, iPhone and iPad runs 13 Dec 2026: **Conditional Pass** (storage full reported as `UnknownError`; eviction after days and screen-lock runs outstanding) ([`proofs/g1-pwa`](../proofs/g1-pwa/README.md)). G1-3 and G1-4 passed and G1-12 conditionally passed, 12 Dec 2026, with identical results on macOS and Windows, 13 Dec 2026 ([`proofs/g1-engine`](../proofs/g1-engine/README.md))
 - [ ] Gate 2: reliable single-runtime engine (Phases 1 to 5)
 - [ ] Gate 3a: iOS/iPadOS PWA
 - [ ] Gate 3b: user-owned server runtime

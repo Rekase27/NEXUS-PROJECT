@@ -64,7 +64,7 @@ Evidence: `evidence-<library>-node<major>-darwin.json` and `-win32.json` in this
   - a real disk filling up on macOS and Windows;
   - the owner's own hardware rather than virtual machines.
 
-  The product owner decides whether this meets the EX-05 condition for adopting the library (database spec §6.2).
+  **Decided (D-057, 13 December 2026):** the product owner adopted `better-sqlite3` on this evidence, with those conditions.
 
 ## Limitations (must be stated with the result)
 
@@ -83,4 +83,4 @@ Evidence: `evidence-<library>-node<major>-darwin.json` and `-win32.json` in this
 ## Next
 
 - Done 13 December 2026 on GitHub-hosted macOS and Windows machines (above). The owner's own hardware is still recommended before release (OQ-T2).
-- The product owner decides the library (`better-sqlite3`, installed without scripts) and the settings.
+- Library decided (D-057). The settings are still Open; `synchronous=FULL` is the Proposed one.

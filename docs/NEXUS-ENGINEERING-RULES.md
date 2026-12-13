@@ -98,7 +98,7 @@ Carried from roadmap Part IV, with ADR-0002 and the proofs:
 
 Carried from roadmap Part IV, with the storage technology updated by ADR-0001 and D-008:
 
-1. Each runtime's local store is authoritative for its own execution records: SQLite on persistent runtimes, IndexedDB in the PWA. The SQLite library and configuration are not selected (`better-sqlite3` stays conditional on its proofs; D-044).
+1. Each runtime's local store is authoritative for its own execution records: SQLite on persistent runtimes, IndexedDB in the PWA. The SQLite library is `better-sqlite3`, adopted after its proofs (D-057); the configuration is not selected (D-044).
 2. Sync is never an execution queue. Never sync active job ownership, leases or raw credentials (ARCH §5.5).
 3. Never silently overwrite conflicting workflow versions.
 4. **Never store raw credentials** in workflow definitions, logs or exported files.
