@@ -41,6 +41,11 @@ The owner approved the sign-in on OpenRouter, but the app stayed signed out: the
 
 The code can't be used on its own. It is single-use, expires in minutes, and needs the verifier held only by the app's worker.
 
+Second attempt, the same day: still signed out, and no code was shown. A likely cause is that the return page did send the code by window message and then closed itself. The app then ignored the message because, after the trip through openrouter.ai, it no longer came from the window handle the app had opened. Now:
+- the return page always shows the code and never closes itself;
+- it sends the code both by window message and by broadcast;
+- the app accepts a same-origin message from any window. The state check and PKCE in the worker are the guards; the window match was only an extra check.
+
 ## Smoke test
 
 `node smoke.mjs` runs the page in Chromium, with OpenRouter's responses imitated by Playwright. It checks the page's own logic and its content security policy before the owner's run. It proves nothing about OpenRouter itself. Result, 13 December 2026: **8 of 8 checks passed:**

@@ -19,8 +19,11 @@ let authorizeUrl = null;
 let prepared = 0;
 const prepare = async () => { prepared++; authorizeUrl = (await call('prepare', { limit: 1, expiration: '1-hour' })).authorizeUrl; $('signin').disabled = false; };
 let popup = null;
+let used = new Set();
 async function receive(data, via) {
   if (!data || data.type !== 'g1-9-or') return;
+  if (data.code && used.has(data.code)) return; // the same code can arrive by two ways
+  if (data.code) used.add(data.code);
   if (data.error || !data.code) { note(`sign-in did not return a code (${data.error || 'no code'}) via ${via}`); $('o1').textContent = 'OpenRouter did not return a sign-in code.'; verdict('v1', 'bad', 'Failed'); await prepare(); return; }
   const r = await call('exchange', { code: data.code, state: data.state });
   note(`code received via ${via}; state returned: ${!!data.state}; exchange ${r.ok ? 'succeeded' : 'failed'}${r.ok ? `; response fields: ${r.responseFields.join(', ')}` : `: ${r.error}`}; browser call to OpenRouter ${r.cors === false ? 'BLOCKED' : 'allowed'}`);
@@ -30,8 +33,11 @@ async function receive(data, via) {
   if (!r.ok) await prepare();
 }
 addEventListener('message', (e) => {
-  if (e.origin !== location.origin || !popup || e.source !== popup) { if (e.data?.type === 'g1-9-or') note('ignored a code message from an unexpected window'); return; }
-  receive(e.data, 'window message');
+  if (e.origin !== location.origin || e.data?.type !== 'g1-9-or') return;
+  // iOS can replace the sign-in window's handle after it passes through
+  // openrouter.ai, so the sender may not match the window we opened. The
+  // worker's state check, and PKCE, are what protect the exchange.
+  receive(e.data, e.source === popup ? 'window message' : 'window message (sender changed)');
 });
 new BroadcastChannel('g1-9-or').onmessage = (e) => receive(e.data, 'broadcast');
 $('usecode').onclick = async () => {
@@ -42,7 +48,7 @@ $('usecode').onclick = async () => {
 };
 document.addEventListener('visibilitychange', () => note(`app ${document.visibilityState}`));
 $('signin').onclick = () => {
-  popup = window.open(authorizeUrl, 'g1-9-or-signin');
+  popup = window.open(authorizeUrl, '_blank');
   note(popup ? 'OpenRouter sign-in window opened' : 'sign-in window was blocked');
   if (!popup) { $('o1').textContent = 'The sign-in window was blocked.'; verdict('v1', 'bad', 'Blocked'); }
 };
