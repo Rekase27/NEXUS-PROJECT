@@ -67,4 +67,18 @@ Third attempt: the return page showed the code but, in the home-screen app, it c
 |---|---|
 | Proof | G1-9, PWA, real provider (the D-059 condition) |
 | Approved by | Product owner, 13 December 2026 ("build the real OpenRouter test page"; D-060) |
-| Device results | Not run yet |
+| Device results | iPad home-screen app (Safari 27.2), 13 December 2026, 23:07 UTC: see below |
+
+### iPad, 13 December 2026 (fourth attempt)
+
+| Check | Result |
+|---|---|
+| Sign-in in the home-screen app | **Pass.** The OpenRouter window covered the app. It came back, and the code arrived **by broadcast** (with `state` returned). Since the app's window handle isn't reliable there, the broadcast hand-off is the path that worked on iOS. |
+| Calls to OpenRouter from Safari (CORS): key exchange, key settings, model list, chat | **Pass,** all four. That settles F6. |
+| Exchange response | `key` and `user_id` only: no expiry or limit in it |
+| The US$1 limit and the 1-hour expiry the app asked for | **Applied** (`limit` 1; `expires_at` one hour after sign-in) |
+| Model list | 466 models, read without the key; a free model was chosen |
+| One prompt | **The call worked** (HTTP 200; 15 tokens in, 16 out; cost US$0), but it was marked FAIL. The free model spent its 16-token cap on reasoning and returned no text, and the page counted "no text" as a failure. Corrected: a 200 with a choice now counts as a working call. |
+| No key in any storage, the page, its address or history | **Pass** |
+| A key revoked on openrouter.ai is refused | Not done yet: the button was tapped before the key was revoked |
+| Close and reopen | Not done yet: the button was tapped without closing the app |
