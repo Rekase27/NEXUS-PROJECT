@@ -67,7 +67,8 @@ Third attempt: the return page showed the code but, in the home-screen app, it c
 |---|---|
 | Proof | G1-9, PWA, real provider (the D-059 condition) |
 | Approved by | Product owner, 13 December 2026 ("build the real OpenRouter test page"; D-060) |
-| Device results | iPad home-screen app (Safari 27.2), 13 December 2026, 23:07 UTC: see below |
+| Device results | iPad home-screen app (Safari 27.2), 13 December 2026: see below |
+| Classification | **Pass for every check the provider allows.** The app can't revoke its own key (a management key is needed). The user's revocation on openrouter.ai works, and the app handles it. How sign-out behaves is the product owner's decision (the D-059 sign-out wording) |
 
 ### iPad, 13 December 2026 (fourth attempt)
 
@@ -80,5 +81,17 @@ Third attempt: the return page showed the code but, in the home-screen app, it c
 | Model list | 466 models, read without the key; a free model was chosen |
 | One prompt | **The call worked** (HTTP 200; 15 tokens in, 16 out; cost US$0), but it was marked FAIL. The free model spent its 16-token cap on reasoning and returned no text, and the page counted "no text" as a failure. Corrected: a 200 with a choice now counts as a working call. |
 | No key in any storage, the page, its address or history | **Pass** |
-| A key revoked on openrouter.ai is refused | Not done yet: the button was tapped before the key was revoked |
-| Close and reopen | Not done yet: the button was tapped without closing the app |
+| A key revoked on openrouter.ai is refused | Done in the fifth attempt (below) |
+| Close and reopen | Done in the fifth attempt (below) |
+
+### iPad, 13 December 2026 (fifth attempt, 23:15 UTC)
+
+The page was still the cached earlier version, so its prompt line still reads FAIL: no text, but 15 tokens in, 16 out, cost US$0, which is a working call.
+
+| Check | Result |
+|---|---|
+| **Close and reopen** after the fourth attempt's sign-in | **Pass:** signed out, no key anywhere |
+| Sign-in again | **Pass,** by broadcast with `state`. Limit US$1 and a 1-hour expiry were applied. CORS worked for every call |
+| Leaving the app for Safari and back, about 30 to 40 s each, four times | **The app stayed signed in:** iOS kept it in memory |
+| **Key revoked on openrouter.ai,** then checked from the app | **Pass:** OpenRouter refused it with HTTP 401, and the app dropped the key and signed out |
+| No key in any storage, the page, its address or history | **Pass** |
