@@ -1,0 +1,599 @@
+{
+  "proof": "G1-3, G1-4, G1-12 (proof engine, D-054)",
+  "recordedAt": "2026-12-13T08:51:44.574Z",
+  "seconds": 15.885,
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "win32",
+    "arch": "x64",
+    "os": "Windows_NT 10.0.26100"
+  },
+  "digests": {
+    "memory+offered": [
+      "da2a32208effe5fd4f03cb92822559cb1c20763fdb45350f4a29397246c8b6e8",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
+    ],
+    "sqlite+offered": [
+      "da2a32208effe5fd4f03cb92822559cb1c20763fdb45350f4a29397246c8b6e8",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
+    ],
+    "sqlite+folder": [
+      "b9a363a73de3afc8f6fa95cb0470e79a85103a582a8b5505ff2b707fd24dbfaf",
+      "b2f826f7dd19193a47b0a0b2c1568ce154876d8fc5f8274a14e5011132172e95"
+    ]
+  },
+  "identical": true,
+  "checks": {
+    "memory": {
+      "fixtures": true,
+      "matrix": true,
+      "staleRefused": true,
+      "startingRecovered": true
+    },
+    "sqliteOffered": {
+      "fixtures": true,
+      "matrix": true,
+      "staleRefused": true,
+      "startingRecovered": true
+    },
+    "sqliteFolder": {
+      "fixtures": true,
+      "matrix": true,
+      "staleRefused": true,
+      "startingRecovered": true
+    },
+    "sigkill": true
+  },
+  "counts": {
+    "fixtures": 13,
+    "matrixCases": 29,
+    "sigkillCases": 16
+  },
+  "cleanFiles": {
+    "report-2026-12-12.json": "20e0dddf1bde04089232a9142145c7a18e04f27a0d0e2acd2a78ada0cc9454a3"
+  },
+  "starting": {
+    "state": "succeeded",
+    "startupFound": [
+      {
+        "runId": "run_0001",
+        "from": "starting"
+      }
+    ],
+    "log": [
+      "inspect -> awaiting_approval",
+      "approve aaedaf29324032e4 rerun=-"
+    ],
+    "approvedFirst": true,
+    "attempts": 2,
+    "posts": 1
+  },
+  "stale": {
+    "refused": true,
+    "state": "on_hold",
+    "dispatchedAfterRefusal": 0
+  },
+  "fixtures": [
+    {
+      "name": "F01 spec example, orders found",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F02 spec example, no orders: untaken branch skipped",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F03 spec example, 404 handled by the error port",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F04 GET 503, 503, 200 with 3 attempts: retried, succeeds",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F05 GET always 503 with maxAttempts 5: capped at 3 attempts",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F06 GET 503 without retry setting: one attempt",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F07 POST timeout after sending: uncertain, never retried",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F08 POST refused before sending: proven not dispatched, retried",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F09 POST answered 503: dispatched and non-idempotent, no retry",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F10 condition type mismatch with no error edge: run fails",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F11 missing value: exists is false, no error",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F12 templates: typed and mixed references, escape, execution id",
+      "pass": true,
+      "sqlitePass": true
+    },
+    {
+      "name": "F13 unknown node type: fails validation before any node runs",
+      "pass": true,
+      "sqlitePass": true
+    }
+  ],
+  "matrix": [
+    {
+      "label": "P1 run-created crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: queued",
+        "execute queued run"
+      ]
+    },
+    {
+      "label": "P1 run-created persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "submit refused; nothing ran"
+      ]
+    },
+    {
+      "label": "P2 node-started @start crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve bdb31656c2cf0eb9 rerun=start"
+      ]
+    },
+    {
+      "label": "P2 node-started @start persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve aaedaf29324032e4 rerun=-"
+      ]
+    },
+    {
+      "label": "P2 node-started @fetch crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 44d2d3251c90709a rerun=fetch"
+      ]
+    },
+    {
+      "label": "P2 node-started @fetch persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P2 node-started @notify crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 4f4ee6ad46b2a7bf rerun=notify"
+      ]
+    },
+    {
+      "label": "P2 node-started @notify persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P2 node-started @save crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve dce05c56f4c1e385 rerun=save"
+      ]
+    },
+    {
+      "label": "P2 node-started @save persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P3 op-intent @notify crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve f40d53756daec632 rerun=notify"
+      ]
+    },
+    {
+      "label": "P3 op-intent @notify persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 4f4ee6ad46b2a7bf rerun=notify"
+      ]
+    },
+    {
+      "label": "P3 op-intent @save crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P3 op-intent @save persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve dce05c56f4c1e385 rerun=save"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @notify crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> needs_attention",
+        "user: op_0001 applied (destination has it)",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @notify persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve f40d53756daec632 rerun=notify"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @save crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @save persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P5 node-result @start crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @start persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve bdb31656c2cf0eb9 rerun=start"
+      ]
+    },
+    {
+      "label": "P5 node-result @fetch crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @fetch persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 44d2d3251c90709a rerun=fetch"
+      ]
+    },
+    {
+      "label": "P5 node-result @notify crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @notify persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> needs_attention",
+        "user: op_0001 applied (destination has it)",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @save crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve cc30ba1e52f7fc4b rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @save persist",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P6 next-node @start crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @fetch crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @notify crash",
+      "pass": true,
+      "sqlitePass": true,
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    }
+  ],
+  "sigkill": [
+    {
+      "label": "P1 run-created SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: queued",
+        "execute queued run"
+      ]
+    },
+    {
+      "label": "P2 node-started @start SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve bdb31656c2cf0eb9 rerun=start"
+      ]
+    },
+    {
+      "label": "P2 node-started @fetch SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 44d2d3251c90709a rerun=fetch"
+      ]
+    },
+    {
+      "label": "P2 node-started @notify SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 4f4ee6ad46b2a7bf rerun=notify"
+      ]
+    },
+    {
+      "label": "P2 node-started @save SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve dce05c56f4c1e385 rerun=save"
+      ]
+    },
+    {
+      "label": "P3 op-intent @notify SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve f40d53756daec632 rerun=notify"
+      ]
+    },
+    {
+      "label": "P3 op-intent @save SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 5469bb9a93006562 rerun=save"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @notify SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> needs_attention",
+        "user: op_0001 applied (destination has it)",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P4 op-dispatched @save SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve cc30ba1e52f7fc4b rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @start SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @fetch SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @notify SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    },
+    {
+      "label": "P5 node-result @save SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve cc30ba1e52f7fc4b rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @start SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 6510a5830b492570 rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @fetch SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 02527d935592e5df rerun=-"
+      ]
+    },
+    {
+      "label": "P6 next-node @notify SIGKILL",
+      "pass": true,
+      "fails": [],
+      "log": [
+        "startup: running",
+        "inspect -> awaiting_approval",
+        "approve 81dd4487668c1ce9 rerun=-"
+      ]
+    }
+  ]
+}

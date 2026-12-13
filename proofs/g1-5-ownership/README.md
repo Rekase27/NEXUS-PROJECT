@@ -20,8 +20,8 @@ The lock stops two workers running at once. The generation and fencing catch the
 | Proof | G1-5, Node worker part |
 | Date | 13 December 2026 |
 | Approved by | Product owner, 13 December 2026 ("yes start G1-5") |
-| Environment | Linux x64 container; Node v24.24.0 and v22.23.5 |
-| Run | `node run.mjs [rounds]`; evidence in `evidence-node<major>-linux.json` |
+| Environment | Linux x64 container; Node v24.24.0 and v22.23.5. Also, on 13 December 2026, GitHub-hosted virtual machines (not the owner's hardware): macOS 26 on arm64 and Windows Server build 26100 on x64, with Node v24.24.0 and v22.24.0, 50 rounds each |
+| Run | `node run.mjs [rounds]`; evidence in `evidence-node<major>-<platform>.json` (`linux`, `darwin`, `win32`) |
 
 | Check | Result |
 |---|---|
@@ -41,11 +41,11 @@ The lock stops two workers running at once. The generation and fencing catch the
 | F1 | **Simultaneous start can leave no owner.** Two workers starting at the same instant both lost SQLite's lock escalation and both reported the store as taken. Never two owners, but the run didn't start. A short retry with random waits fixed it in every round. | Keep the retry in the product's lock. The window (300 ms here) is Open. |
 | F2 | **An unreferenced lock handle can be released by garbage collection.** On Node 24, a test worker that took the lock and dropped its handle lost the lock, and a second worker became owner too. The mechanism now holds every lock for the life of the process. | A product rule: the lock handle is owned by the process, never by a short-lived object. A unit test should cover it. |
 | F3 | **One window remains between the final check and the send.** If a worker is paused after its last ownership check but before its request leaves, it can still send after losing ownership. Fencing can't close this without the destination's help. The R4 reconciliation rules cover it: the new owner sees the operation as dispatched, marks it uncertain and asks the user (case "POST in flight"). | Nothing for the first release. Idempotency keys (post-MVP) would close it at the destination. |
-| F4 | **On Windows, a held file can't be deleted.** The "lock file deleted" scenario can't happen there, but a different path to the same folder or a copied folder still can. Fencing covers both. | Run this proof on Windows and macOS with the G1-1 hardware (OQ-T2). |
+| F4 | **On Windows, a held file can't be deleted.** The "lock file deleted" scenario can't happen there, but a different path to the same folder or a copied folder still can. Fencing covers both. Done on GitHub-hosted machines: on Windows the stale-owner cases reach the same folder through a second lock path, since the held lock file can't be deleted. All passed. |
 
 ## Classification
 
-- **Node worker one-owner enforcement (EX-07 C): Pass on Linux,** with findings F1 and F2 built into the candidate. Needs the macOS and Windows runs.
+- **Node worker one-owner enforcement (EX-07 C): Pass on Linux, macOS and Windows,** with findings F1 and F2 built into the candidate. macOS and Windows ran on GitHub-hosted virtual machines; the owner's own hardware is still recommended before release (OQ-T2).
 - **Stale-coordinator rejection: not covered.** The first release has one runtime and no coordinator (Group A). The coordinator's authority, lease and election are a Gate 4 design, open in architecture §15. The generation-plus-fencing pattern shown here is the candidate for it, but this proof doesn't test it across devices.
 - **PWA (EX-06 C, Web Locks): not covered here.** The installed app and a Safari tab are separate stores (C-114). The PWA guard needs its own small device check.
 
