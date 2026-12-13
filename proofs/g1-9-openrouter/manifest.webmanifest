@@ -1,0 +1,9 @@
+{
+  "name": "NEXUS G1-9 real OpenRouter test",
+  "short_name": "NEXUS OpenRouter",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b8f5d0"
+}

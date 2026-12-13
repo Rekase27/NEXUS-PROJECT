@@ -1,0 +1,37 @@
+
+/* G1-9 real-provider test. Same visual family as proofs/g1-pwa: a printed calibration checklist. */
+
+/* VOICE work: a technical test bench, plain and exact (same family as proofs/platform)
+   IDEA a printed calibration checklist: numbered proofs, each with a verdict stamp
+   PICTURE each proof panel with its live verdict and numbers
+   COLOUR white and black, one mint field for the environment; night black with mint ink
+   TYPE system sans for text, system monospace for numbers and the report
+   LAYOUT environment strip, then proof panels in one column, report last; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mint:light-dark(#b8f5d0,#123a26);--mink:light-dark(#0b0b0b,#b8f5d0);--line:light-dark(#d8d8d8,#2c2c2c);--soft:light-dark(#5a5a5a,#a9a9a9);--warn:light-dark(#9a3b00,#ffb37a);--bad:light-dark(#b00020,#ff8a9a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 10px;max-width:68ch}
+.lead,.small{color:var(--soft)}
+.small{font-size:14px}
+.env{background:var(--mint);color:var(--mink)}
+.envgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px 24px;margin-top:14px}
+.envgrid div{border-top:1px solid color-mix(in srgb,var(--mink) 30%,transparent);padding-top:6px}
+.envgrid b{display:block;font-size:13px;font-weight:600;opacity:.8}
+.envgrid span{font-variant-numeric:tabular-nums}
+.banner{margin-top:14px;padding:10px 14px;border:2px solid var(--mink);font-weight:600}
+.banner[hidden]{display:none}
+.proof{border-top:2px solid var(--ink);padding-top:18px;margin-top:28px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.verdict{font-weight:700;font-size:15px;padding:4px 10px;border:2px solid var(--ink);white-space:nowrap}
+.verdict.ok{background:var(--mint);color:var(--mink);border-color:var(--mint)}
+.verdict.warn{color:var(--warn);border-color:var(--warn)}
+.verdict.bad{color:var(--bad);border-color:var(--bad)}
+ol{margin:6px 0 12px;padding-left:22px}
+li{margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}

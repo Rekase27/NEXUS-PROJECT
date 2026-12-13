@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self' https://openrouter.ai; manifest-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXUS OpenRouter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>NEXUS G1-9 Real OpenRouter Test</title>
+<meta name="claude:search" content="A test bench page for NEXUS Gate 1 proof G1-9 with a real OpenRouter account: sign in with PKCE from the iPad or iPhone home-screen app, keep the key in memory only, check the limit and expiry OpenRouter applied, send one tiny prompt, and confirm a key revoked on the website is refused. Black-and-white checklist with a mint environment strip and a copyable report.">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Real OpenRouter test (G1-9)</h1>
+  <p class="lead">Uses <b>your own OpenRouter account</b>. The key stays in this app's memory, goes only to openrouter.ai, and is never shown or saved. The report never contains it.</p>
+</div></header>
+<section class="band env"><div class="wrap">
+  <h2>This device</h2>
+  <div class="envgrid">
+    <div><b>Mode</b><span id="mode"></span></div>
+    <div><b>Browser</b><span id="ua"></span></div>
+    <div><b>Signed in</b><span id="signed">no</span></div>
+    <div><b>Asking for</b><span>US$1 limit, 1-hour expiry</span></div>
+  </div>
+</div></section>
+<main class="band"><div class="wrap">
+  <section class="proof">
+    <div class="head"><h2>1. Sign in with OpenRouter</h2><span class="verdict" id="v1">Not run</span></div>
+    <ol>
+      <li>Tap <b>Sign in</b>. OpenRouter opens; sign in to your account there if asked.</li>
+      <li>Keep the <b>US$1 limit and 1-hour expiry</b> it suggests, then approve.</li>
+      <li>If you aren't brought back by yourself, return to this app.</li>
+    </ol>
+    <div class="btns"><button id="signin" disabled>Sign in</button></div>
+    <div class="out" id="o1" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>2. Run the checks</h2><span class="verdict" id="v2">Not run</span></div>
+    <ol>
+      <li>Tap <b>Run checks</b>. It reads the key's limit and expiry, finds the cheapest model (a free one if there is one) and sends one very short prompt, up to 16 words back. The cost is a fraction of a cent, or nothing on a free model.</li>
+    </ol>
+    <div class="btns"><button id="checks">Run checks</button></div>
+    <div class="out" id="o2" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>3. Revoke the key on OpenRouter</h2><span class="verdict" id="v3">Not run</span></div>
+    <ol>
+      <li>In Safari, open <b>openrouter.ai</b>, then <b>Settings → API Keys</b>, and delete or disable the key named <b>NEXUS G1-9 test</b>.</li>
+      <li>Come back here and tap <b>Is the key refused?</b> It should say OpenRouter refused it and sign you out.</li>
+    </ol>
+    <div class="btns"><button id="revoked">Is the key refused?</button></div>
+    <div class="out" id="o3" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>4. Close and reopen</h2><span class="verdict" id="v4">Not run</span></div>
+    <ol><li>Close the app completely, open it again and tap <b>Check after reopening</b>. It should be signed out, with no key anywhere.</li></ol>
+    <div class="btns"><button id="reopen">Check after reopening</button></div>
+    <div class="out" id="o4" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>Report</h2></div>
+    <textarea id="report" readonly aria-label="Report"></textarea>
+    <div class="btns"><button id="copy">Copy report</button></div>
+    <div class="small" id="copymsg" role="status"></div>
+  </section>
+</div></main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

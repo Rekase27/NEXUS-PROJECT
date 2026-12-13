@@ -1,0 +1,54 @@
+# G1-9: real OpenRouter test (D-059 condition)
+
+**Proof code only.** It isn't product code. The product owner chose OpenRouter's browser sign-in for the PWA, with the key held in memory only (D-059, 13 December 2026), on condition that a real-provider test confirms it. The owner asked for this test page on 13 December 2026 (D-060). The fake-provider proof it follows is in [`../g1-9-ai-auth`](../g1-9-ai-auth/README.md).
+
+It uses **the owner's own OpenRouter account and credits**, and it runs only when the owner signs in on their device. Claude never sees the password or the key.
+
+- **Key limits:** the page asks OpenRouter for a **US$1 limit** and a **1-hour expiry**. On the consent screen the owner can keep or change them.
+- **Spending:** one test prompt goes to the cheapest model, a free one if OpenRouter lists one, with at most 16 tokens back.
+- **Where the key goes:** a dedicated credential worker holds it in memory and sends it only to `openrouter.ai`.
+- **What reaches the page:** only selected fields: the limit, the expiry, usage, and the model reply. It never gets the key or its label, which shows part of the key.
+- **The report:** it never contains the key.
+- **The page's content security policy** allows only its own scripts and styles, and connections to `openrouter.ai`. That also tries the mitigation for G1-9 finding F4 on the device.
+
+## Run it
+
+1. In Safari, open `https://rekase27.github.io/NEXUS-PROJECT/proofs/g1-9-openrouter/`, then **Add to Home Screen**.
+2. Open it from the home screen and follow sections 1 to 4 on the page:
+   - **Sign in:** keep the US$1 limit and 1-hour expiry.
+   - **Run checks.**
+   - **Revoke the key:** on openrouter.ai, then tap **Is the key refused?**
+   - **Close and reopen:** close the app, open it again, then tap **Check after reopening**.
+3. Copy the report after each step that needs it. Paste it in the chat.
+
+To be safe, revoke the key on openrouter.ai in step 3 even if something fails. It expires in one hour anyway, if you kept that setting.
+
+## What is already known (13 December 2026)
+
+| Question | Answer | Source |
+|---|---|---|
+| Does OpenRouter accept calls from a web page (CORS)? | **Yes, at the header level.** From this container, with a GitHub Pages `Origin`: `GET /api/v1/models` answered with `access-control-allow-origin: *`. Preflights for `POST /api/v1/chat/completions` and `POST /api/v1/auth/keys` allowed any origin, the `Authorization` and `Content-Type` headers, and `POST`. The device run confirms it in Safari. | Response headers, checked 13 December 2026 |
+| Can the app revoke its own key on sign-out? | **No.** The routes that delete or disable a key "reject regular API keys and must be called with a Management API key", and a sign-in key is a regular key. The user revokes it on openrouter.ai, or it expires. | [Management API keys](https://openrouter.ai/docs/guides/overview/auth/management-api-keys) |
+| Does the model list need a key? | No: it answered `200` without one. | Same check |
+
+The second answer conflicts with D-059, which says the app revokes the key on sign-out. That is for the product owner to decide. Until then, the page tests the part that can work: a key revoked on openrouter.ai is refused, and the app signs out.
+
+## Smoke test
+
+`node smoke.mjs` runs the page in Chromium, with OpenRouter's responses imitated by Playwright. It checks the page's own logic and its content security policy before the owner's run. It proves nothing about OpenRouter itself. Result, 13 December 2026: **7 of 7 checks passed:**
+
+- sign-in;
+- the limit and expiry requested;
+- the signed-in checks;
+- a revoked key refused;
+- signed out after reload;
+- no key in the report;
+- no page errors or policy violations.
+
+## Evidence record
+
+| Field | Value |
+|---|---|
+| Proof | G1-9, PWA, real provider (the D-059 condition) |
+| Approved by | Product owner, 13 December 2026 ("build the real OpenRouter test page"; D-060) |
+| Device results | Not run yet |
