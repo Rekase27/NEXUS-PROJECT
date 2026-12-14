@@ -1,0 +1,245 @@
+{
+  "proof": "G1-11 (Node worker: export and import, retention, deletion, backup and restore preview)",
+  "recordedAt": "2026-12-14T05:11:54.361Z",
+  "runtime": {
+    "node": "v22.24.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "os": "Darwin 25.6.0"
+  },
+  "results": [
+    {
+      "id": "export leaves out credentials, credential references and device permissions",
+      "pass": true,
+      "detail": {
+        "removed": [
+          "workflow wf-digest.nodes[0].auth.credentialRef",
+          "run run-1.note"
+        ]
+      }
+    },
+    {
+      "id": "export changes nothing in the source store",
+      "pass": true
+    },
+    {
+      "id": "an unfinished run is exported as history only",
+      "pass": true
+    },
+    {
+      "id": "import shows a preview first, listing what is not included",
+      "pass": true,
+      "detail": {
+        "add": [
+          "wf-digest",
+          "wf-files"
+        ],
+        "history": {
+          "add": 3,
+          "skip": 0,
+          "unfinished": 1
+        }
+      }
+    },
+    {
+      "id": "import into an empty store: the same workflows (same checksums)",
+      "pass": true
+    },
+    {
+      "id": "imported workflows arrive switched off, with no credentials and no permissions",
+      "pass": true
+    },
+    {
+      "id": "imported history is not runnable work",
+      "pass": true
+    },
+    {
+      "id": "importing the same package again changes nothing",
+      "pass": true
+    },
+    {
+      "id": "same ID with another version or other content is a conflict, reported and never overwritten",
+      "pass": true,
+      "detail": [
+        {
+          "id": "wf-digest",
+          "yours": 2,
+          "theirs": 1,
+          "sameVersionDifferentContent": false
+        },
+        {
+          "id": "wf-files",
+          "yours": 3,
+          "theirs": 3,
+          "sameVersionDifferentContent": true
+        }
+      ]
+    },
+    {
+      "id": "bad packages are refused before anything is written (10 kinds)",
+      "pass": true,
+      "detail": {
+        "a changed byte": "refused",
+        "a cut-off file": "refused",
+        "not a NEXUS export": "refused",
+        "a newer format": "refused",
+        "a missing field": "refused",
+        "a duplicated workflow": "refused",
+        "a credential added by hand": "refused",
+        "a credential reference added by hand": "refused",
+        "a private key added by hand": "refused",
+        "too large": "refused"
+      }
+    },
+    {
+      "id": "an import cut off part-way leaves the store exactly as it was",
+      "pass": true,
+      "detail": {
+        "exit": 9,
+        "integrity": "ok"
+      }
+    },
+    {
+      "id": "the same import then succeeds",
+      "pass": true
+    },
+    {
+      "id": "with no retention set, nothing is deleted (keep forever)",
+      "pass": true
+    },
+    {
+      "id": "history older than its period is deleted, with its operation records",
+      "pass": true,
+      "detail": {
+        "history": 2
+      }
+    },
+    {
+      "id": "an unfinished run, or one with an uncertain or unknown side effect, is kept, and the user is told why",
+      "pass": true,
+      "detail": [
+        {
+          "run": "old-running",
+          "why": "this run has not finished"
+        },
+        {
+          "run": "old-uncertain",
+          "why": "a side effect of this run is still uncertain: it must be checked first"
+        },
+        {
+          "run": "old-no-outcome",
+          "why": "a side effect of this run is still uncertain: it must be checked first"
+        }
+      ]
+    },
+    {
+      "id": "each category has its own setting: diagnostics went, AI memories stayed",
+      "pass": true
+    },
+    {
+      "id": "a workflow with unfinished runs is not deleted, and the user is told why",
+      "pass": true,
+      "detail": {
+        "deleted": false,
+        "why": "it has runs that are unfinished or need checking",
+        "runs": [
+          "r-active"
+        ]
+      }
+    },
+    {
+      "id": "deleted data is gone from every file of the store (database and write-ahead log)",
+      "pass": true,
+      "detail": {
+        "before": [
+          "nexus.db-wal"
+        ],
+        "after": []
+      }
+    },
+    {
+      "id": "the deletion says what it did not reach, and an earlier export still has the data",
+      "pass": true
+    },
+    {
+      "id": "without secure_delete, the \"deleted\" text is still in the file (why rule 2 is needed)",
+      "pass": true,
+      "detail": [
+        "nexus.db"
+      ]
+    },
+    {
+      "id": "5 backups taken while another process writes: each is whole and self-consistent",
+      "pass": true,
+      "detail": [
+        837,
+        1094,
+        1195,
+        1497,
+        1783
+      ]
+    },
+    {
+      "id": "a plain copy of the database file misses committed changes (why backups use VACUUM INTO)",
+      "pass": true,
+      "detail": {
+        "committed": 100,
+        "inCopy": "no table"
+      }
+    },
+    {
+      "id": "restore preview: what comes back, what is lost, what stops for review, and what is not restored",
+      "pass": true,
+      "detail": {
+        "workflows": {
+          "comeBack": [],
+          "lost": [
+            "wf-new"
+          ],
+          "olderVersion": []
+        },
+        "runsLost": 1,
+        "stoppedForReview": [
+          "run-3"
+        ],
+        "notRestored": [
+          "credentials (sign in again on this device)",
+          "device trust and pairing",
+          "run ownership"
+        ]
+      }
+    },
+    {
+      "id": "a damaged backup, or one from a newer NEXUS, is refused and the store is unchanged",
+      "pass": true,
+      "detail": {
+        "damaged": "backup is damaged: the content does not match its checksum",
+        "newer": "backup made by a newer NEXUS (schema 99)",
+        "sqliteCheckAlone": "accepted"
+      }
+    },
+    {
+      "id": "after a restore, a run that was unfinished in the backup waits for review; nothing reruns by itself",
+      "pass": true,
+      "detail": {
+        "run-1": "done",
+        "run-2": "failed",
+        "run-3": "needs_attention"
+      }
+    },
+    {
+      "id": "the store as it was before the restore is kept as a safety copy",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "withoutSecureDelete": [
+      "nexus.db"
+    ],
+    "plainFileCopy": {
+      "committed": 100,
+      "inCopy": "no table"
+    },
+    "damagedBackupSqliteCheckOnly": "accepted"
+  }
+}
