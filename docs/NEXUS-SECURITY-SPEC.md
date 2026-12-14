@@ -408,7 +408,12 @@ Every GitHub Pages site of the account is served from one origin, so any page th
 
 **Done (12 December 2026):** branch protection for `main` is on, as a ruleset named "protect main". It blocks deletion and force pushes, and requires a pull request with 0 approvals; the bypass list is empty. Required status checks are to be added once CI exists.
 
-**Open, product owner (OQ-S11):** switching on GitHub's free Dependabot alerts, secret scanning and push protection. These are repository settings only the owner can change.
+**Done (14 December 2026, OQ-S11 closed):** the owner switched on secret scanning and push protection in the repository's settings. Read back through GitHub's API the same day:
+- secret scanning: enabled;
+- push protection: enabled;
+- Dependabot security updates: enabled.
+
+Dependabot alerts are served, which GitHub does only when they are on. The optional extras (validity checks, non-provider patterns) are off.
 
 ## 15. Security testing (Approved, S9, N9; Section N)
 
@@ -449,7 +454,7 @@ Critical security failures block the relevant release gate. Each proof is record
 | OQ-S8 | Encryption algorithms, key storage, rotation, recovery; backup encryption | This spec; Level 3 approval |
 | OQ-S9 | Audit access, retention and location | This spec, database spec |
 | OQ-S10 | Incident severity levels, playbooks and notification wording | This spec |
-| OQ-S11 | Switching on Dependabot alerts, secret scanning and push protection (branch protection done 12 Dec 2026) | **Product owner** (repository settings) |
+| OQ-S11 | ~~Switching on Dependabot alerts, secret scanning and push protection~~ **Closed 14 Dec 2026:** all on (branch protection done 12 Dec 2026) | Product owner (done) |
 | OQ-S12 | ~~Safe AI-provider sign-in from the iOS/iPadOS PWA alone (EX-16 blocker)~~ **Decided (D-059):** OpenRouter's browser sign-in, key held in memory only; real-provider test passed; sign-out forgets the key (D-061) | — |
 
 ## 18. Approval boundary
