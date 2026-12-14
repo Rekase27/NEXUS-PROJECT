@@ -1,0 +1,177 @@
+{
+  "proof": "G1-10 data placement (Node worker)",
+  "date": "2026-12-14T04:25:28.737Z",
+  "guard": true,
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "results": [
+    {
+      "id": "a copy on another device is recognized as foreign",
+      "pass": true,
+      "detail": "foreign"
+    },
+    {
+      "id": "a foreign copy runs nothing and accepts no new work until adopted",
+      "pass": true
+    },
+    {
+      "id": "after the user adopts the copy, every unfinished run waits for review: none runs again",
+      "pass": true,
+      "detail": {
+        "r1": "done",
+        "r2": "needs_attention",
+        "r3": "needs_attention"
+      }
+    },
+    {
+      "id": "each side effect happened once across both devices",
+      "pass": true,
+      "detail": {
+        "r1": 1,
+        "r3": 1
+      }
+    },
+    {
+      "id": "a restored backup (taken while a run was in flight) is recognized as older than this device has seen",
+      "pass": true,
+      "detail": "rolledBack"
+    },
+    {
+      "id": "...it runs nothing until adopted",
+      "pass": true
+    },
+    {
+      "id": "...and after adoption the run waits for review; its side effect happened once",
+      "pass": true,
+      "detail": {
+        "runs": {
+          "r1": "needs_attention"
+        },
+        "effects": {
+          "r1": 1
+        }
+      }
+    },
+    {
+      "id": "a restored backup (taken while a run was still waiting) is recognized as older than this device has seen",
+      "pass": true,
+      "detail": "rolledBack"
+    },
+    {
+      "id": "...it runs nothing until adopted",
+      "pass": true
+    },
+    {
+      "id": "...and after adoption the run waits for review; its side effect happened once",
+      "pass": true,
+      "detail": {
+        "runs": {
+          "r1": "needs_attention"
+        },
+        "effects": {
+          "r1": 1
+        }
+      }
+    },
+    {
+      "id": "a live copy restored after more work in the same session is recognized as rolled back",
+      "pass": true,
+      "detail": "rolledBack"
+    },
+    {
+      "id": "an older database file brought back by a sync tool is recognized as rolled back",
+      "pass": true,
+      "detail": "rolledBack"
+    },
+    {
+      "id": "a store whose device record was lost is treated as unverified and runs nothing until adopted",
+      "pass": true,
+      "detail": "unverified"
+    },
+    {
+      "id": "...after adoption its waiting run is reviewed, not run",
+      "pass": true
+    },
+    {
+      "id": "a normal restart on the same device is \"ok\" and runs waiting work",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "id": "...and a run interrupted by a restart waits for approval as usual (execution spec §11)",
+      "pass": true,
+      "detail": {
+        "r1": "done",
+        "r2": "awaiting_approval"
+      }
+    },
+    {
+      "id": "the run used the credential (looked up on the device)",
+      "pass": true
+    },
+    {
+      "id": "no credential anywhere in the data folder (database, WAL, lock)",
+      "pass": true
+    },
+    {
+      "id": "the export has no credential, credential reference, device ID or ownership",
+      "pass": true,
+      "detail": {
+        "format": "nexus-export",
+        "version": 1,
+        "workflows": [
+          {
+            "id": "wf",
+            "name": "Daily digest",
+            "needsCredential": true
+          }
+        ],
+        "history": [
+          {
+            "id": "r1",
+            "workflow": "wf",
+            "status": "done"
+          },
+          {
+            "id": "r2",
+            "workflow": "wf",
+            "status": "not finished when exported"
+          }
+        ]
+      }
+    },
+    {
+      "id": "importing an export taken mid-run runs nothing, and the workflow needs its credential again",
+      "pass": true,
+      "detail": {
+        "r1": "done",
+        "r2": "imported_history"
+      }
+    },
+    {
+      "id": "the device list that every device shares holds no private key and no pairing secret",
+      "pass": true
+    },
+    {
+      "id": "a data folder inside iCloud Drive, OneDrive, Dropbox or a cloud folder is spotted; ordinary app folders are not",
+      "pass": true,
+      "detail": [
+        "iCloud Drive",
+        "a File Provider cloud folder (OneDrive, Dropbox, Google Drive, Box)",
+        "Dropbox",
+        "OneDrive",
+        "OneDrive",
+        null,
+        null
+      ]
+    },
+    {
+      "id": "...also when the data folder is reached through a link",
+      "pass": true
+    }
+  ],
+  "pass": true
+}
