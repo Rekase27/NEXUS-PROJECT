@@ -10,6 +10,7 @@
 //    transaction. A worker whose generation is no longer current can't write.
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
+import fs from 'node:fs';
 import { PersistError } from '../g1-engine/engine.mjs';
 
 export class StaleOwner extends PersistError {
@@ -25,16 +26,39 @@ export class LockHeld extends Error { constructor() { super('another worker hold
 // Two workers starting at the same instant can both lose the escalation to an
 // exclusive lock, so a refusal is retried with random waits for a short window
 // before the worker reports the store as taken. ASSUMPTION: 300 ms window.
+//
+// Startup retry (added after a Windows CI round where 4 workers all gave up and
+// nobody owned the store): the holder writes its process ID next to the lock.
+// Once the window has passed, a refused worker reports the store as taken only
+// if that file names a process that is still running. Otherwise nobody is
+// confirmed to hold it, so it keeps retrying, up to a hard cap.
+// ASSUMPTION: 10 s cap. The file is a hint for this decision only: the SQLite
+// lock alone still decides who owns the store, so it can't create a second owner.
+const HARD_CAP_MS = 10000;
+const holderFile = (dir, name) => path.join(dir, `${name}.holder`);
+function liveHolder(dir, name) {
+  let pid;
+  try { pid = Number(fs.readFileSync(holderFile(dir, name), 'utf8').trim()); } catch { return false; }
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  if (pid === process.pid) return true; // this process holds it (release removes the file)
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+}
+
 export function acquireLock(dir, windowMs = 300, name = process.env.G1_LOCK_NAME || 'store.lock') {
-  const until = Date.now() + windowMs;
+  const start = Date.now();
   for (;;) {
     const db = new DatabaseSync(path.join(dir, name));
     db.exec('PRAGMA busy_timeout = 0; PRAGMA locking_mode = EXCLUSIVE;');
-    try { db.exec('BEGIN EXCLUSIVE'); db.exec('CREATE TABLE IF NOT EXISTS held (x)'); const h = { db, release() { HELD.delete(h); try { db.exec('ROLLBACK'); } catch {} db.close(); } }; HELD.add(h); return h; }
-    catch (e) {
+    try {
+      db.exec('BEGIN EXCLUSIVE'); db.exec('CREATE TABLE IF NOT EXISTS held (x)');
+      try { fs.writeFileSync(holderFile(dir, name), String(process.pid)); } catch {}
+      const h = { db, release() { HELD.delete(h); try { if (fs.readFileSync(holderFile(dir, name), 'utf8').trim() === String(process.pid)) fs.rmSync(holderFile(dir, name), { force: true }); } catch {} try { db.exec('ROLLBACK'); } catch {} db.close(); } };
+      HELD.add(h); return h;
+    } catch (e) {
       db.close();
       if (!/locked|busy/i.test(String(e.message))) throw e;
-      if (Date.now() >= until) throw new LockHeld();
+      const waited = Date.now() - start;
+      if (waited >= windowMs && (liveHolder(dir, name) || waited >= HARD_CAP_MS)) throw new LockHeld();
       const wait = 5 + Math.floor(Math.random() * 25); const t = Date.now() + wait; while (Date.now() < t) { /* short synchronous back-off */ }
     }
   }

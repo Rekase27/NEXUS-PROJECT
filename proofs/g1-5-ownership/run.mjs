@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { acquireLock } from './ownership.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROUNDS = Number(process.argv[2] ?? 20);
@@ -35,6 +36,25 @@ for (const n of [2, 4]) {
     fs.rmSync(dir, { recursive: true, force: true });
   }
   record(`${n} workers start together x${ROUNDS}: exactly one owns the store`, bad === 0, { ownersPerRound: [...new Set(counts)] });
+}
+
+// 1b. Startup retry: the store is busy for longer than the 300 ms window, but
+// the holder file names a process that has exited, so nobody is confirmed to
+// hold it. A starting worker must keep trying and get the store once it is free,
+// instead of giving up (the Windows CI round with no owner).
+{
+  const dir = tmp();
+  const dead = spawnSync(process.execPath, ['-e', '0']).pid;
+  const held = acquireLock(dir);
+  fs.writeFileSync(path.join(dir, 'store.lock.holder'), String(dead));
+  const p = start('contend', dir, '0', String(Date.now()));
+  await sleep(1000); held.release();
+  await waitFile(dir, 'contend-0.json');
+  const got = readJ(dir, 'contend-0.json').got;
+  fs.writeFileSync(path.join(dir, 'done'), ''); await exited(p);
+  // And with a live holder it still gives up: the paused-owner checks below.
+  record('busy store with no live holder: a starting worker keeps trying and gets it', got === true, { got, busyForMs: 1000 });
+  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 // 2. A paused owner keeps the store: nobody else can take it.
