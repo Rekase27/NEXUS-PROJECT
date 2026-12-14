@@ -10,7 +10,7 @@ Started on 13 December 2026 at the product owner's request ("start G1-13", D-062
 |---|---|
 | Duplicate-safe scheduling | **Yes,** on the Node worker |
 | Update interruption and recovery | **Yes,** on the Node worker: the worker is stopped mid-run and an engine of another version starts |
-| Priority fallback | **No.** Fallback picks another runtime when the preferred one isn't available (architecture §15.2). That needs at least two registered runtimes, which wait for runtime identity and pairing (G1-6) and the Gate 4 coordinator design. |
+| Priority fallback | **No; done separately** in [`../g1-13-fallback`](../g1-13-fallback/README.md), 14 December 2026, once G1-6 had passed. |
 
 The PWA never runs schedules (workflow spec §13.1; C-101), so the scheduling part doesn't apply to it. Updating the PWA mid-run, when a new service worker replaces the old one, isn't covered here.
 

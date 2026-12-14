@@ -63,10 +63,14 @@ jobs:
         if: always()
         working-directory: proofs/g1-10-data-placement
         run: $NODE --no-warnings run.mjs
+      - name: G1-13 priority fallback (new runs)
+        if: always()
+        working-directory: proofs/g1-13-fallback
+        run: $NODE --no-warnings run.mjs
       - name: Print evidence
         if: always()
         run: |
-          for f in proofs/g1-1-sqlite/evidence-*.json proofs/g1-engine/evidence-node*.json proofs/g1-5-ownership/evidence-node*.json proofs/g1-13-scheduling/evidence-node*.json proofs/g1-6-device-trust/evidence-node*.json proofs/g1-10-data-placement/evidence-node*.json; do
+          for f in proofs/g1-1-sqlite/evidence-*.json proofs/g1-engine/evidence-node*.json proofs/g1-5-ownership/evidence-node*.json proofs/g1-13-scheduling/evidence-node*.json proofs/g1-6-device-trust/evidence-node*.json proofs/g1-10-data-placement/evidence-node*.json proofs/g1-13-fallback/evidence-node*.json; do
             [ -f "$f" ] || continue
             echo "=== EVIDENCE $f ==="; cat "$f"; echo; echo "=== END ==="
           done
