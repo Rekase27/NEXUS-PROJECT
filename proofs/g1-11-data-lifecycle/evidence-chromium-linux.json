@@ -1,0 +1,95 @@
+{
+  "proof": "G1-11 (browser part: export format on IndexedDB, in Chromium)",
+  "recordedAt": "2026-12-14T05:05:01.201Z",
+  "runtime": {
+    "node": "v22.23.5",
+    "browser": "158.0.8127.88",
+    "platform": "linux"
+  },
+  "results": [
+    {
+      "id": "the browser preview of a Node export matches the Node preview",
+      "pass": true,
+      "detail": {
+        "add": [
+          "wf-digest",
+          "wf-files"
+        ],
+        "history": {
+          "add": 2,
+          "skip": 0,
+          "unfinished": 1
+        }
+      }
+    },
+    {
+      "id": "imported into IndexedDB: same workflows and checksums as the Node import, switched off, no credentials or permissions",
+      "pass": true,
+      "detail": [
+        {
+          "id": "wf-digest",
+          "version": 1,
+          "hash": "f73356d3787cc6aec1b3a8e67a3a3e17a9023ef3fc55113aba7d764530b5f690",
+          "enabled": 0,
+          "grants": null,
+          "credentialRef": null,
+          "origin": "imported"
+        },
+        {
+          "id": "wf-files",
+          "version": 3,
+          "hash": "88d58a5eb1793e61b43b5a843b50483870d3a496008029287a171ea6e5a4698f",
+          "enabled": 0,
+          "grants": null,
+          "credentialRef": null,
+          "origin": "imported"
+        }
+      ]
+    },
+    {
+      "id": "exported again from the browser and from Node: the same bytes",
+      "pass": true,
+      "detail": {
+        "browser": "4df02769b46191f5",
+        "node": "4df02769b46191f5"
+      }
+    },
+    {
+      "id": "a browser export imports into the Node worker",
+      "pass": true
+    },
+    {
+      "id": "an import aborted part-way leaves IndexedDB exactly as it was",
+      "pass": true,
+      "detail": {
+        "result": "aborted"
+      }
+    },
+    {
+      "id": "the same import then succeeds",
+      "pass": true
+    },
+    {
+      "id": "bad packages are refused in the browser with the same reasons as Node (6 kinds)",
+      "pass": true,
+      "detail": {
+        "a changed byte": "refused (same as Node)",
+        "a cut-off file": "refused (same as Node)",
+        "not a NEXUS export": "refused (same as Node)",
+        "a newer format": "refused (same as Node)",
+        "a missing field": "refused (same as Node)",
+        "a credential added by hand": "refused (same as Node)"
+      }
+    },
+    {
+      "id": "no page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "observations": {
+    "chromiumIndexedDbAfterDelete": [
+      "Default/IndexedDB/http_127.0.0.1_34427.indexeddb.leveldb/000004.log"
+    ]
+  }
+}
