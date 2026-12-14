@@ -35,7 +35,7 @@ Started on 14 December 2026 (D-065). It completes the three parts of G1-13, alon
 | Proof | G1-13 part 3: priority fallback for new runs |
 | Date | 14 December 2026 |
 | Approved by | Product owner, 14 December 2026 ("continue", D-065) |
-| Environment | Linux x64 container, Node v24.24.0 and v22.23.5. GitHub-hosted macOS and Windows: see the pull request |
+| Environment | Linux x64 container, Node v24.24.0 and v22.23.5. Also GitHub-hosted machines, 14 December 2026 (not the owner's hardware): macOS on arm64, Windows Server 2025 on x64 and Ubuntu on x64, each with Node 24 and 22: 31 of 31 on every one |
 | Run | `node run.mjs`; evidence in `evidence-node<major>-<platform>.json`. Mutation check: `python3 mutate.py` |
 | Result | **31 of 31 checks pass** on both Node versions; **17 of 17 mutations caught** |
 
@@ -76,5 +76,5 @@ Each safeguard was broken in a temporary copy, and **all 17 were caught**:
 
 ## Classification
 
-- **Node, Linux:** **Pass for the candidate tested.** Evidence only: the coordinator mechanism, transport and every number stay Open (Gate 4), and findings F1 to F5 go to that design.
+- **Node (Linux, and GitHub-hosted macOS and Windows):** **Pass for the candidate tested.** Evidence only: the coordinator mechanism, transport and every number stay Open (Gate 4), and findings F1 to F5 go to that design.
 - **Not tested:** real runtimes on separate machines, real networks and partitions, coordinator failover (not in the first release), and the owner's hardware (OQ-T2).
