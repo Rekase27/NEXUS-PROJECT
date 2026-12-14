@@ -315,7 +315,7 @@ The PWA relies on the browser: it reaches only HTTPS hosts that allow CORS (C-13
 
 Every GitHub Pages site of the account is served from one origin, so any page there can read the PWA's storage (C-116). Changing the PWA's address later loses stored data.
 
-- **Decided (D-050, 12 December 2026):** the PWA gets its own origin through a free GitHub organization dedicated to NEXUS, before any real data is stored in it. The product owner creates the organization. Name chosen 14 December 2026: "NEXUS CONDUCTOR" (expected address `nexus-conductor.github.io`, to be confirmed).
+- **Decided (D-050, 12 December 2026):** the PWA gets its own origin through a free GitHub organization dedicated to NEXUS, before any real data is stored in it. The product owner creates the organization. Created 14 December 2026 as `nexus-conductor`; the PWA's future origin is `nexus-conductor.github.io`. The move happens before any real data is stored.
 - **Until it exists:** the account hosts no Pages site with untrusted code; the proof page is NEXUS's own (D-036). No real data is stored in a PWA served from `rekase27.github.io`.
 
 ### 10.2 Untrusted content in the UI (Proposed)
@@ -450,7 +450,7 @@ Critical security failures block the relevant release gate. Each proof is record
 | OQ-S4 | Egress controls beyond HTTP Request; proxy behaviour; exact reserved ranges | This spec |
 | OQ-S5 | Permission matrix, policy-rule language, storage and evaluation of Risk & Permissions rules | This spec, a separate AI supervision and policy spec |
 | OQ-S6 | Data classification, redaction and preview mechanics; provider assessment; prompt-injection defence design | This spec |
-| OQ-S7 | ~~Whether the PWA moves to its own origin~~ **Decided: yes, a free GitHub organization (D-050),** named "NEXUS CONDUCTOR" (14 Dec 2026). Confirming it exists is pending. | **Product owner** (create the organization) |
+| OQ-S7 | ~~Whether the PWA moves to its own origin~~ **Decided: yes, a free GitHub organization (D-050),** created as `nexus-conductor` (14 Dec 2026). Moving the PWA there is pending. | **Product owner** (create the organization) |
 | OQ-S8 | Encryption algorithms, key storage, rotation, recovery; backup encryption | This spec; Level 3 approval |
 | OQ-S9 | Audit access, retention and location | This spec, database spec |
 | OQ-S10 | Incident severity levels, playbooks and notification wording | This spec |
