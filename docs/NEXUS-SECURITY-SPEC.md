@@ -223,7 +223,7 @@ This catches mistakes, not every secret. Size limits for W-3 stay with the workf
 - One shared, signed list of trusted devices on every device. No NEXUS server or home device holds it (choice 1A).
 - Approval by QR code plus matching words on both screens; a typed code plus the same check for a device without a screen (2A).
 - A recovery code made at setup, which adds one device when all are lost and is then replaced (3A).
-- The PWA's device key is a passkey unlocked with Face ID. Apple may sync it across the owner's own Apple devices; NEXUS never copies a private key (4A). This holds only if proof G1-6 passes on the iPad and iPhone, and real use waits for the own origin (D-050).
+- The PWA's device key is a passkey unlocked with Face ID. Apple may sync it across the owner's own Apple devices; NEXUS never copies a private key (4A). Proof G1-6 passed on the iPad and iPhone on 14 December 2026, and Apple synced the passkey between them. Real use waits for the own origin (D-050).
 
 Details: [`NEXUS-DEVICE-TRUST-OPTIONS.md`](NEXUS-DEVICE-TRUST-OPTIONS.md). The items below remain Open.
 
