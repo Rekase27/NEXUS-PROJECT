@@ -29,7 +29,7 @@ It builds on the device list of G1-6 (D-064) and the store snapshot and restore 
 | Approved by | Product owner, 14 December 2026 ("use the first one and most compatible and safest": 1A, 2A, 3A; D-068) |
 | Environment | Linux x64 container, Node v24.24.0 and v22.23.5; Chromium from the machine's Playwright (headless). GitHub-hosted macOS and Windows: see "Other platforms" |
 | Run | `node run.mjs` (Node; `evidence-node<major>-<platform>.json`) and `node browser.mjs` (Chromium; `evidence-chromium-linux.json`). Mutation check: `python3 mutate.py` |
-| Result | **Node: 12 of 12** on both versions. **Chromium: 5 of 5.** |
+| Result | **Node: 12 of 12** on both versions, on Linux, macOS and Windows. **Chromium: 5 of 5.** |
 
 | Check | Result |
 |---|---|
@@ -65,7 +65,7 @@ Each safeguard was broken in a temporary copy. **9 of 10 were caught** by the No
 
 ## Other platforms
 
-The `Gate 1 proofs` workflow runs the Node checks on GitHub-hosted macOS and Windows machines with Node 24 and 22. The results are recorded in the pull request.
+The `Gate 1 proofs` workflow ran the Node checks on 14 December 2026, on GitHub-hosted macOS (arm64) and Windows Server (x64) machines with Node 24 and 22. **12 of 12 passed on all four.** These are GitHub's machines, not the owner's (OQ-T2).
 
 **The iPad and iPhone run is outstanding.** It needs:
 - signing a backup with the passkey and Face ID (4A);
@@ -83,6 +83,6 @@ The `Gate 1 proofs` workflow runs the Node checks on GitHub-hosted macOS and Win
 
 ## Classification
 
-- **Node worker (Linux) and Chromium: Pass for the candidate tested,** for choices 1A, 2A and 3A. Evidence only: algorithms, the code format, destinations and every number stay Open (OQ-D10, OQ-S8), and findings F1 to F5 go to the design.
+- **Node worker (Linux, and GitHub-hosted macOS and Windows) and Chromium: Pass for the candidate tested,** for choices 1A, 2A and 3A. Evidence only: algorithms, the code format, destinations and every number stay Open (OQ-D10, OQ-S8), and findings F1 to F5 go to the design.
 - **Not tested:** Safari on the iPad and iPhone (passkey signing, Save File, timing); real backup destinations; the owner's hardware (OQ-T2).
 - **Backup as a product feature** still needs its destinations, schedule and retention designed (options paper §6), and a security review.
