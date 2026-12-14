@@ -1,0 +1,87 @@
+{
+  "proof": "G1-9 desktop and server key storage (Node worker)",
+  "recordedAt": "2026-12-14T05:21:36.827Z",
+  "runtime": {
+    "node": "v22.24.0",
+    "platform": "win32",
+    "arch": "x64",
+    "os": "Windows_NT 10.0.26100"
+  },
+  "results": [
+    {
+      "id": "sign-in stores the key in the platform storage, outside the data folder",
+      "pass": true,
+      "detail": {
+        "backend": "Windows DPAPI (current user)"
+      }
+    },
+    {
+      "id": "a node's request reaches the provider with the key added",
+      "pass": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "a node gets only call and status, and none of them shows the key",
+      "pass": true
+    },
+    {
+      "id": "a provider error that repeats the key is cleaned before the node or the log sees it",
+      "pass": true,
+      "detail": {
+        "body": "invalid key: [key removed]"
+      }
+    },
+    {
+      "id": "the key is in no command line and no environment variable of the commands run",
+      "pass": true,
+      "detail": {
+        "commands": 5
+      }
+    },
+    {
+      "id": "the key is not in the data folder, the logs, an export or a backup",
+      "pass": true,
+      "detail": {
+        "checked": 4
+      }
+    },
+    {
+      "id": "Windows DPAPI (current user): the stored form does not hold the key in plain text",
+      "pass": true,
+      "detail": {
+        "files": [
+          "openrouter.dpapi"
+        ]
+      }
+    },
+    {
+      "id": "Windows: without the app's extra secret the blob does not open",
+      "pass": true
+    },
+    {
+      "id": "replacing the key: the new one is used and the old one is gone",
+      "pass": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "sign-out deletes the key: status says signed out and calls are refused",
+      "pass": true
+    },
+    {
+      "id": "after sign-out no file in the platform storage or the data folder holds either key",
+      "pass": true
+    },
+    {
+      "id": "the log records sign-in, calls and sign-out, and holds neither key",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "backend": "Windows DPAPI (current user)",
+    "sameUserAccess": "Every read in this proof is a separate process run by the same OS user (the security tool, PowerShell, or a file read), and it gets the key: the boundary is the OS user account (finding F1)."
+  }
+}
