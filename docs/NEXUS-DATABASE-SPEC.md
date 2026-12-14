@@ -259,7 +259,7 @@ This draft authorizes nothing to be built. It doesn't approve any schema, librar
 | OQ-D7 | Storage reserve, near-full behaviour and quotas | This spec; Level 3 where cost, security or privacy is affected |
 | OQ-D8 | Retention defaults and periods, including workflow versions kept (W-6), and deletion mechanics | Product owner and security/privacy review |
 | OQ-D9 | Which record wins when current state and history disagree (§5.3) | This spec, execution spec |
-| OQ-D10 | Backup encryption and key recovery; sync protocol | Security spec; later phase |
+| OQ-D10 | Backup encryption and key recovery; sync protocol. Options for the backup part drafted 14 Dec 2026 ([`NEXUS-BACKUP-ENCRYPTION-OPTIONS.md`](NEXUS-BACKUP-ENCRYPTION-OPTIONS.md), D-067) | Product owner (choices), then security spec; sync in a later phase |
 
 ---
 
