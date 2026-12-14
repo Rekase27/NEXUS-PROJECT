@@ -13,7 +13,7 @@ M = {
  'credential stored in the data folder': [("const secret = device.credential(wf.credential_ref);", "const secret = device.credential(wf.credential_ref); db.exec(\"CREATE TABLE IF NOT EXISTS cache (v)\"); db.prepare('INSERT INTO cache VALUES (?)').run(secret);")],
  'export carries the credential reference': [("workflows: db.prepare('SELECT id, name FROM workflows')", "workflows: db.prepare('SELECT id, name, credential_ref FROM workflows')")],
  'import keeps unfinished runs runnable': [("FINAL.has(r.status) ? r.status : 'imported_history'", "FINAL.has(r.status) ? r.status : 'pending'"), ("FINAL.has(r.status) ? r : { ...r, status: 'not finished when exported' }", "r")],
- 'links not resolved': [("let real = p; try { real = fs.realpathSync(p); } catch {}", "let real = p;")],
+ 'links not resolved': [("const real = resolve(p), h = resolve(home);", "const real = path.resolve(p), h = resolve(home);")],
 }
 for name, reps in M.items():
     shutil.rmtree(dst, ignore_errors=True); shutil.copytree(src, dst)

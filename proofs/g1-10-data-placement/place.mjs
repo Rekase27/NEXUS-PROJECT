@@ -131,8 +131,10 @@ export function importData(store, data) {
 // list of the usual locations; the real path is resolved first, so a link
 // doesn't hide one.
 export function syncFolderOf(p, { home, platform = process.platform }) {
-  let real = p; try { real = fs.realpathSync(p); } catch {}
-  const h = (() => { try { return fs.realpathSync(home); } catch { return home; } })();
+  // Resolve links in the longest part of the path that exists (the data folder
+  // may not exist yet; on macOS even the temp folder sits behind /var -> /private/var).
+  const resolve = (x) => { let head = path.resolve(x), tail = ''; for (;;) { try { return path.join(fs.realpathSync(head), tail); } catch { const up = path.dirname(head); if (up === head) return path.resolve(x); tail = path.join(path.basename(head), tail); head = up; } } };
+  const real = resolve(p), h = resolve(home);
   const norm = (x) => (platform === 'win32' ? x.replace(/\\/g, '/').toLowerCase() : x);
   const r = norm(real), H = norm(h);
   const rules = [
