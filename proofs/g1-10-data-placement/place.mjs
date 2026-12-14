@@ -135,7 +135,7 @@ export function syncFolderOf(p, { home, platform = process.platform }) {
   // may not exist yet; on macOS even the temp folder sits behind /var -> /private/var).
   const resolve = (x) => { let head = path.resolve(x), tail = ''; for (;;) { try { return path.join(fs.realpathSync(head), tail); } catch { const up = path.dirname(head); if (up === head) return path.resolve(x); tail = path.join(path.basename(head), tail); head = up; } } };
   const real = resolve(p), h = resolve(home);
-  const norm = (x) => (platform === 'win32' ? x.replace(/\\/g, '/').toLowerCase() : x);
+  const norm = (x) => { const f = x.replace(/\\/g, '/'); return platform === 'win32' ? f.toLowerCase() : f; }; // the host may write paths with backslashes
   const r = norm(real), H = norm(h);
   const rules = [
     ['iCloud Drive', `${H}/Library/Mobile Documents/`], ['iCloud Drive', `${H}/iCloudDrive/`.toLowerCase()],
