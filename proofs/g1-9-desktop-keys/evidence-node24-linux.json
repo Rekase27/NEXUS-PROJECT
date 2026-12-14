@@ -1,0 +1,91 @@
+{
+  "proof": "G1-9 desktop and server key storage (Node worker)",
+  "recordedAt": "2026-12-14T05:10:56.154Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "os": "Linux 6.18.44-fc-v1607"
+  },
+  "results": [
+    {
+      "id": "sign-in stores the key in the platform storage, outside the data folder",
+      "pass": true,
+      "detail": {
+        "backend": "Linux file, owner-only (0600 in a 0700 folder)"
+      }
+    },
+    {
+      "id": "a node's request reaches the provider with the key added",
+      "pass": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "a node gets only call and status, and none of them shows the key",
+      "pass": true
+    },
+    {
+      "id": "a provider error that repeats the key is cleaned before the node or the log sees it",
+      "pass": true,
+      "detail": {
+        "body": "invalid key: [key removed]"
+      }
+    },
+    {
+      "id": "the key is in no command line and no environment variable of the commands run",
+      "pass": true,
+      "detail": {
+        "commands": 0
+      }
+    },
+    {
+      "id": "the key is not in the data folder, the logs, an export or a backup",
+      "pass": true,
+      "detail": {
+        "checked": 4
+      }
+    },
+    {
+      "id": "Linux: the key file is owner-only (0600) in an owner-only folder (0700)",
+      "pass": true,
+      "detail": {
+        "file": "600",
+        "folder": "700"
+      }
+    },
+    {
+      "id": "Linux: another user account cannot read it",
+      "pass": true,
+      "detail": {
+        "exit": 1,
+        "err": "cat: /tmp/g1-9d-vpgOxV/device-local/keys/openrouter.key: Permission denied"
+      }
+    },
+    {
+      "id": "replacing the key: the new one is used and the old one is gone",
+      "pass": true,
+      "detail": {
+        "ok": true
+      }
+    },
+    {
+      "id": "sign-out deletes the key: status says signed out and calls are refused",
+      "pass": true
+    },
+    {
+      "id": "after sign-out no file in the platform storage or the data folder holds either key",
+      "pass": true
+    },
+    {
+      "id": "the log records sign-in, calls and sign-out, and holds neither key",
+      "pass": true
+    }
+  ],
+  "observations": {
+    "backend": "Linux file, owner-only (0600 in a 0700 folder)",
+    "atRest": "plain text in the file: protected by file permissions only (finding F2)",
+    "sameUserAccess": "Every read in this proof is a separate process run by the same OS user (the security tool, PowerShell, or a file read), and it gets the key: the boundary is the OS user account (finding F1)."
+  }
+}
