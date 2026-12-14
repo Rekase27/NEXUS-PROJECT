@@ -1,6 +1,6 @@
 # NEXUS backup encryption and key recovery: design options (OQ-D10)
 
-**Status: Draft options paper, 14 December 2026 (D-067).** It decides nothing. It sets out choices for the product owner on how NEXUS backups are encrypted and how they can still be opened after a loss. The owner asked for it on 14 December 2026. Backup can't be built until these are designed and approved:
+**Status: Draft options paper, 14 December 2026 (D-067). The owner chose 1A, 2A and 3A on 14 December 2026 (D-068).** Those three choices are now approved directions. The detailed rules under them stay Proposed until the proof ([`proofs/g1-11-backup-crypto`](../proofs/g1-11-backup-crypto/README.md)) and a security review. The paper itself decides nothing. It sets out choices for the product owner on how NEXUS backups are encrypted and how they can still be opened after a loss. The owner asked for it on 14 December 2026. Backup can't be built until these are designed and approved:
 - Section J: "Encryption/key recovery must be designed and approved before backup implementation";
 - database spec §11.2;
 - security spec §11.1.

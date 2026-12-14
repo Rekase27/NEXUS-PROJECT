@@ -1,0 +1,51 @@
+{
+  "proof": "G1-11 backup encryption (D-068), Chromium",
+  "recordedAt": "2026-12-14T05:52:14.188Z",
+  "runtime": {
+    "node": "v22.23.5",
+    "browser": "158.0.8127.88",
+    "platform": "linux"
+  },
+  "results": [
+    {
+      "id": "a backup made in Node opens in the browser with the code",
+      "pass": true
+    },
+    {
+      "id": "a backup made in the browser (public key only) opens in Node",
+      "pass": true
+    },
+    {
+      "id": "the browser refuses a wrong code, a changed byte and an unknown device, with the same reasons as Node",
+      "pass": true,
+      "detail": {
+        "wrongCode": "wrong-code",
+        "changedByte": "damaged",
+        "unknownDevice": "unknown-device"
+      }
+    },
+    {
+      "id": "after opening backups, nothing is in browser storage: no localStorage, sessionStorage, IndexedDB, cache or cookie",
+      "pass": true,
+      "detail": {
+        "localStorage": [],
+        "sessionStorage": [],
+        "indexedDB": [],
+        "caches": [],
+        "cookies": ""
+      }
+    },
+    {
+      "id": "no page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "observations": {
+    "timing20MB": {
+      "sealMs": 2348,
+      "openMs": 2998,
+      "same": true
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>G1-11 backup encryption (proof)</title>
+<p>G1-11 backup encryption proof page: driven by browser.mjs. Nothing to do here by hand.</p>
+<script type="module">
+import * as T from '../g1-6-device-trust/trust.mjs';
+import * as B from './backup.mjs';
+let me = null; // this page's device key, in memory only
+const bytes = (s) => new TextEncoder().encode(s);
+window.g1_11c = {
+  async makeDevice() { me = await T.softwareKey(); return { id: me.id, pub: me.pub, kind: me.kind }; },
+  async seal(text, recipientPub, env, at) { return B.sealBackup(bytes(text), { recipientPub, device: me, env, at }); },
+  async open(file, code, entries, env) {
+    try { const st = await T.computeState(entries, { env }); const h = await B.deviceHistory(entries, st); const r = await B.openBackup(file, code, h, { env }); return { text: new TextDecoder().decode(r.snapshot), label: r.label }; }
+    catch (e) { return { refused: e.code ?? String(e) }; }
+  },
+  async timing(mb, recipientPub, code, entries, env) {
+    const big = new Uint8Array(mb * 1024 * 1024); for (let i = 0; i < big.length; i += 65536) crypto.getRandomValues(big.subarray(i, i + 65536));
+    const st = await T.computeState(entries, { env }); const h = await B.deviceHistory(entries, st);
+    let t = performance.now(); const f = await B.sealBackup(big, { recipientPub, device: me, env, at: 50000 }); const sealMs = Math.round(performance.now() - t);
+    t = performance.now(); const o = await B.openBackup(f, code, h, { env }); const openMs = Math.round(performance.now() - t);
+    return { sealMs, openMs, same: o.snapshot.length === big.length && o.snapshot[12345] === big[12345] };
+  },
+  async storage() {
+    const dbs = indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name) : 'n/a';
+    return { localStorage: Object.keys(localStorage), sessionStorage: Object.keys(sessionStorage), indexedDB: dbs, caches: await caches.keys(), cookies: document.cookie };
+  },
+};
+</script>

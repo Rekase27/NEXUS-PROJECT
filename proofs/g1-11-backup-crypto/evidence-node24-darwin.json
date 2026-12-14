@@ -1,0 +1,126 @@
+{
+  "proof": "G1-11 backup encryption (D-068: 1A, 2A, 3A), Node",
+  "recordedAt": "2026-12-14T05:59:00.826Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "os": "Darwin 25.6.0"
+  },
+  "results": [
+    {
+      "id": "a backup is made with the public half alone (no secret on the device)",
+      "pass": true
+    },
+    {
+      "id": "nothing a device stores opens a backup (2A)",
+      "pass": true,
+      "detail": {
+        "backupPub": "code-mistyped",
+        "backupCode": "code-mistyped"
+      }
+    },
+    {
+      "id": "without the code nothing is readable: no workflow name in the file, and the label holds only time, device, code and size",
+      "pass": true
+    },
+    {
+      "id": "the right code opens it: the same bytes come back",
+      "pass": true
+    },
+    {
+      "id": "the code is forgiving about case, spaces and look-alike letters",
+      "pass": true
+    },
+    {
+      "id": "another code is refused and names the code needed; a typo is caught as a typo",
+      "pass": true,
+      "detail": {
+        "wrong": "wrong-code",
+        "mistyped": "code-mistyped"
+      }
+    },
+    {
+      "id": "bad backups are refused, even with the right code (9 kinds)",
+      "pass": true,
+      "detail": {
+        "a changed byte": "refused",
+        "cut off": "refused",
+        "time changed on the label": "refused",
+        "size changed on the label": "refused",
+        "made by a device not on the list": "refused",
+        "claims another device made it": "refused",
+        "no signature": "refused",
+        "another NEXUS environment": "refused",
+        "a newer format": "refused"
+      }
+    },
+    {
+      "id": "restore offers the newest backup that checks out, and says why others were skipped",
+      "pass": true,
+      "detail": {
+        "newest": 7000,
+        "skipped": [
+          {
+            "at": 8000,
+            "why": "damaged"
+          },
+          {
+            "at": 6000,
+            "why": "unknown-device"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a backup from a device removed later still opens, with a warning; one dated after the removal is refused",
+      "pass": true,
+      "detail": {
+        "warning": "made by iPhone you have since removed",
+        "after": "bad-time"
+      }
+    },
+    {
+      "id": "after every device is lost and recovered with the device code, old backups open with the unchanged backup code",
+      "pass": true
+    },
+    {
+      "id": "after a new backup code: each backup needs the code it was made for, and the list says which",
+      "pass": true,
+      "detail": [
+        {
+          "at": 21000,
+          "code": "B39T4FRQ"
+        },
+        {
+          "at": 7000,
+          "code": "ZB6SWWDA"
+        }
+      ]
+    },
+    {
+      "id": "the opened backup restores through the G1-11 path: preview first, then unfinished runs wait for review",
+      "pass": true,
+      "detail": {
+        "preview": {
+          "comeBack": [],
+          "lost": [
+            "wf-later"
+          ],
+          "olderVersion": []
+        },
+        "runs": {
+          "run-1": "done",
+          "run-2": "needs_attention"
+        }
+      }
+    }
+  ],
+  "observations": {
+    "timing20MB": {
+      "sealMs": 3876,
+      "openMs": 9470,
+      "same": true
+    }
+  }
+}
