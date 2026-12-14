@@ -50,9 +50,9 @@ Synthetic data and fake credentials only. No network and no new dependency (`nod
 | Proof | G1-11: Node worker, and the browser export format in Chromium |
 | Date | 14 December 2026 |
 | Approved by | Product owner, 14 December 2026 ("all of it", D-066) |
-| Environment | Linux x64 container, Node v24.24.0 and v22.23.5; Chromium from the machine's Playwright (headless). GitHub-hosted macOS and Windows: see "Other platforms" |
+| Environment | Linux x64 container, Node v24.24.0 and v22.23.5; Chromium from the machine's Playwright (headless). GitHub-hosted macOS and Windows, Node 24 and 22: see "Other platforms" |
 | Run | `node run.mjs` (Node checks; evidence in `evidence-node<major>-<platform>.json`) and `node browser.mjs` (Chromium; `evidence-chromium-linux.json`). Mutation check: `python3 mutate.py` |
-| Result | **Node: 26 of 26 checks pass** on both Node versions. **Chromium: 8 of 8.** |
+| Result | **Node: 26 of 26 checks pass** on both Node versions, on Linux, macOS and Windows. **Chromium: 8 of 8.** |
 
 | Area | Result |
 |---|---|
@@ -96,7 +96,12 @@ Each safeguard was broken in a temporary copy, and **all 18 were caught** by the
 
 ## Other platforms
 
-The `Gate 1 proofs` workflow runs the Node checks on GitHub-hosted macOS and Windows machines with Node 24 and 22. The results are recorded in the pull request. The Chromium part runs here only. **Safari on the iPad and iPhone isn't tested:** export, import and deletion there need a device run (with G1-2 and G1-8).
+The `Gate 1 proofs` workflow ran the Node checks on GitHub-hosted machines on 14 December 2026: macOS (Darwin 25.6, arm64) and Windows Server (build 26100, x64), each with Node 24 and 22. **26 of 26 passed on all four.** The three "without it" checks gave the same result on every platform:
+- with `secure_delete` off, the text stayed in the database file;
+- the plain file copy had no table;
+- SQLite's check alone accepted the damaged backup.
+
+These are GitHub's machines, not the owner's (OQ-T2). The Chromium part runs here only. **Safari on the iPad and iPhone isn't tested:** export, import and deletion there need a device run (with G1-2 and G1-8).
 
 ## Findings
 
@@ -110,7 +115,7 @@ The `Gate 1 proofs` workflow runs the Node checks on GitHub-hosted macOS and Win
 
 ## Classification
 
-- **Node worker, Linux:** **Pass for the candidate tested,** for export and import, retention, deletion from the store, and a consistent snapshot with a safe restore preview. Evidence only: the format, the numbers and the deletion mechanics stay Open (OQ-D8), and findings F1 to F7 go to them.
+- **Node worker, Linux, macOS and Windows (GitHub-hosted):** **Pass for the candidate tested,** for export and import, retention, deletion from the store, and a consistent snapshot with a safe restore preview. Evidence only: the format, the numbers and the deletion mechanics stay Open (OQ-D8), and findings F1 to F7 go to them.
 - **Browser export format, Chromium:** **Pass** for interchange with the Node worker, all-or-nothing import, and the same refusals.
 - **Backup as a product feature:** **not passed and not testable yet.** It stays blocked by the encryption and key-recovery design (OQ-D10; Section J).
 - **Not tested:** Safari on the iPad and iPhone; real backup destinations; the owner's hardware (OQ-T2).
