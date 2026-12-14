@@ -1,0 +1,176 @@
+{
+  "proof": "G1-13 part 3: priority fallback (new runs)",
+  "date": "2026-12-14T04:39:29.275Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "assumptions": {
+    "freshMs": 120000,
+    "queueExpiryMs": 3600000,
+    "preferenceLists": "joined: workflow, workspace, default"
+  },
+  "results": [
+    {
+      "id": "excluded: missing verified capability (1)",
+      "pass": true,
+      "detail": "1 requirements: lacks verified capability gpu"
+    },
+    {
+      "id": "excluded: incompatible connector version (2)",
+      "pass": true,
+      "detail": "2 compatibility: no core.http-request v2"
+    },
+    {
+      "id": "excluded: not on the trusted device list (3)",
+      "pass": true,
+      "detail": "3 trust: not on the trusted device list"
+    },
+    {
+      "id": "excluded: paired but not allowed to run workflows (3, D2)",
+      "pass": true,
+      "detail": "3 permissions: paired, but not allowed to run workflows"
+    },
+    {
+      "id": "excluded: needs a folder on another machine (4)",
+      "pass": true,
+      "detail": "4 locality: mac:~/Reports is not on this runtime"
+    },
+    {
+      "id": "excluded: not seen for longer than the freshness limit (5)",
+      "pass": true,
+      "detail": "5 availability: not seen recently"
+    },
+    {
+      "id": "excluded: reports itself Unavailable (5)",
+      "pass": true,
+      "detail": "5 availability: Unavailable"
+    },
+    {
+      "id": "an eligible runtime passes all five steps",
+      "pass": true
+    },
+    {
+      "id": "steps run in the approved order (requirements are checked before trust)",
+      "pass": true,
+      "detail": "1 requirements: lacks verified capability http"
+    },
+    {
+      "id": "with no workflow preference, the workspace preference picks",
+      "pass": true
+    },
+    {
+      "id": "a workflow preference overrides the workspace preference",
+      "pass": true
+    },
+    {
+      "id": "a preferred runtime that is ineligible is skipped, whatever its priority",
+      "pass": true
+    },
+    {
+      "id": "...down to the default fallback order",
+      "pass": true
+    },
+    {
+      "id": "no hard-coded ranking: the default order is the user's, and changing it changes the pick",
+      "pass": true
+    },
+    {
+      "id": "a runtime that is in no preference list is never picked",
+      "pass": true
+    },
+    {
+      "id": "no eligible runtime: the run is queued and the user is told why, per runtime",
+      "pass": true,
+      "detail": {
+        "run": "run-1",
+        "event": "queued: no eligible runtime",
+        "reasons": {
+          "G7BMCzdhv8s9cFPCbRLAt5": "5 availability: Unavailable",
+          "AkeOvNoQaYodw17QYsd0KO": "5 availability: Unavailable",
+          "oUhPGNZmkO7FZP2m_9GTQK": "5 availability: Unavailable",
+          "tZ-Ahp4WqQ4QgenuPXhlnU": "3 trust: not on the trusted device list"
+        }
+      }
+    },
+    {
+      "id": "when one becomes eligible, the queued run is assigned to it",
+      "pass": true
+    },
+    {
+      "id": "a queued run expires after the limit (ASSUMPTION: 1 h), the user is told, and it never runs",
+      "pass": true
+    },
+    {
+      "id": "the runtime re-checks an offer and rejects it; the coordinator falls back to the next",
+      "pass": true,
+      "detail": {
+        "owner": "mac",
+        "rejection": "capability http no longer available"
+      }
+    },
+    {
+      "id": "a run turned down by a runtime is offered to it again on a later pass, once it can do it",
+      "pass": true,
+      "detail": {
+        "first": "queued",
+        "then": "assigned"
+      }
+    },
+    {
+      "id": "the assignment binds workspace, run, attempt, workflow version, runtime, coordinator authority, capabilities and authorization",
+      "pass": true
+    },
+    {
+      "id": "the same offer delivered twice (a lost acknowledgement) is acknowledged, not run again",
+      "pass": true
+    },
+    {
+      "id": "a run request raised again for an assigned run creates no second assignment",
+      "pass": true
+    },
+    {
+      "id": "the preferred runtime goes offline mid-run: its run is paused for reconciliation, not moved",
+      "pass": true,
+      "detail": "runtime unreachable; not moved to another runtime"
+    },
+    {
+      "id": "...while a new run falls back to the next eligible runtime",
+      "pass": true
+    },
+    {
+      "id": "a revoked runtime gets no new runs (it fails the trust step)",
+      "pass": true
+    },
+    {
+      "id": "...and its active run is paused for reconciliation, not moved",
+      "pass": true
+    },
+    {
+      "id": "the old coordinator's writes to the assignment ledger are refused",
+      "pass": true,
+      "detail": {
+        "g": 1,
+        "current": 2
+      }
+    },
+    {
+      "id": "a runtime that has heard from the new coordinator refuses the old one's offers",
+      "pass": true
+    },
+    {
+      "id": "run-9 ran exactly once",
+      "pass": true,
+      "detail": {
+        "total": 1
+      }
+    },
+    {
+      "id": "FINDING: a runtime that has NOT heard from the new coordinator accepts an old offer delivered directly; only the ledger stops it",
+      "pass": true,
+      "detail": "the ledger is the protection; see finding F2"
+    }
+  ],
+  "pass": true
+}
