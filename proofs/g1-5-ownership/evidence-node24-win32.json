@@ -1,6 +1,6 @@
 {
   "proof": "G1-5 (Node worker: process lock plus fencing, EX-07 C)",
-  "recordedAt": "2026-12-13T08:52:55.253Z",
+  "recordedAt": "2026-12-14T05:05:52.043Z",
   "runtime": {
     "node": "v24.24.0",
     "platform": "win32",
@@ -25,6 +25,14 @@
         "ownersPerRound": [
           1
         ]
+      }
+    },
+    {
+      "id": "busy store with no live holder: a starting worker keeps trying and gets it",
+      "pass": true,
+      "detail": {
+        "got": true,
+        "busyForMs": 1000
       }
     },
     {

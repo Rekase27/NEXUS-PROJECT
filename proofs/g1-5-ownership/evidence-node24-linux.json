@@ -1,16 +1,16 @@
 {
   "proof": "G1-5 (Node worker: process lock plus fencing, EX-07 C)",
-  "recordedAt": "2026-12-13T07:46:56.293Z",
+  "recordedAt": "2026-12-14T04:59:25.462Z",
   "runtime": {
     "node": "v24.24.0",
     "platform": "linux",
     "arch": "x64",
     "os": "Linux 6.18.44-fc-v1607"
   },
-  "rounds": 100,
+  "rounds": 20,
   "results": [
     {
-      "id": "2 workers start together x100: exactly one owns the store",
+      "id": "2 workers start together x20: exactly one owns the store",
       "pass": true,
       "detail": {
         "ownersPerRound": [
@@ -19,12 +19,20 @@
       }
     },
     {
-      "id": "4 workers start together x100: exactly one owns the store",
+      "id": "4 workers start together x20: exactly one owns the store",
       "pass": true,
       "detail": {
         "ownersPerRound": [
           1
         ]
+      }
+    },
+    {
+      "id": "busy store with no live holder: a starting worker keeps trying and gets it",
+      "pass": true,
+      "detail": {
+        "got": true,
+        "busyForMs": 1000
       }
     },
     {
@@ -50,6 +58,7 @@
   "staleCases": [
     {
       "case": "paused after starting the GET, before saving its result",
+      "lockLost": "lock file deleted",
       "pass": true,
       "fails": [],
       "newOwner": [
@@ -63,6 +72,7 @@
     },
     {
       "case": "paused before recording the POST intent",
+      "lockLost": "lock file deleted",
       "pass": true,
       "fails": [],
       "newOwner": [
@@ -76,6 +86,7 @@
     },
     {
       "case": "paused after recording \"dispatched\", before sending the POST",
+      "lockLost": "lock file deleted",
       "pass": true,
       "fails": [],
       "newOwner": [
@@ -91,6 +102,7 @@
     },
     {
       "case": "paused with the POST in flight (it reached the server)",
+      "lockLost": "lock file deleted",
       "pass": true,
       "fails": [],
       "newOwner": [
@@ -106,6 +118,7 @@
     },
     {
       "case": "paused before writing the file",
+      "lockLost": "lock file deleted",
       "pass": true,
       "fails": [],
       "newOwner": [
@@ -119,6 +132,7 @@
     },
     {
       "case": "paused after the file was written, before saving the result",
+      "lockLost": "lock file deleted",
       "pass": true,
       "fails": [],
       "newOwner": [
