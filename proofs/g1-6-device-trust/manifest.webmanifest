@@ -1,0 +1,9 @@
+{
+  "name": "NEXUS G1-6 passkey test",
+  "short_name": "NEXUS Passkey",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b8f5d0"
+}

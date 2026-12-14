@@ -1,6 +1,6 @@
 # NEXUS device sign-in and pairing: design options (G1-6)
 
-**Status: Draft options paper, 13 December 2026.** It decides nothing. It sets out choices for the product owner on runtime identity, pairing and revocation (implementation plan G1-6; security spec §7 and OQ-S2), started at the owner's request (D-063). The choices the owner makes are recorded as decisions. The protocol details then go to a proof (G1-6) and a security review before anything is built (security spec §7.3; Level 3 approval).
+**Status: Draft options paper, 13 December 2026. The owner chose 1A, 2A, 3A and 4A on 14 December 2026 (D-064).** The four choices below are now approved directions. The detailed rules under them stay Proposed, and the protocol stays Open, until the G1-6 proof and the security review. This paper itself decides nothing. It sets out choices for the product owner on runtime identity, pairing and revocation (implementation plan G1-6; security spec §7 and OQ-S2), started at the owner's request (D-063). The choices the owner makes are recorded as decisions. The protocol details then go to a proof (G1-6) and a security review before anything is built (security spec §7.3; Level 3 approval).
 
 **Labels:** **Approved** means already decided by the owner, with the source named. **Proposed** means recommended here and not yet decided. **Open** means not decided, and this paper doesn't settle it.
 

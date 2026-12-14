@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; manifest-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXUS Passkey">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>NEXUS G1-6 Passkey Test</title>
+<meta name="claude:search" content="A test bench page for NEXUS Gate 1 proof G1-6, choice 4A: create a test passkey in the iPad or iPhone home-screen app, sign a device-list entry with Face ID, verify it, check the passkey survives closing and reopening while nothing secret is in browser storage, and see whether Apple synced it to the other device. Black-and-white checklist with a mint environment strip and a copyable report.">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Passkey test (G1-6)</h1>
+  <p class="lead">Checks that the home-screen app can keep its device key as a passkey, unlocked with Face ID (decision D-064, choice 4A). It creates a <b>test passkey</b> named "NEXUS G1-6 test" for this website. Nothing leaves this device, and the report contains no key.</p>
+</div></header>
+<section class="band env"><div class="wrap">
+  <h2>This device</h2>
+  <div class="envgrid">
+    <div><b>Mode</b><span id="mode"></span></div>
+    <div><b>Browser</b><span id="ua"></span></div>
+    <div><b>Passkeys supported</b><span id="supported"></span></div>
+    <div><b>Test passkey on this device</b><span id="have">no</span></div>
+  </div>
+  <p class="banner" id="notstandalone" hidden>Open this page from the Home Screen icon. In Safari, tap Share, then Add to Home Screen.</p>
+</div></section>
+<main class="band"><div class="wrap">
+  <section class="proof">
+    <div class="head"><h2>1. Create the test passkey</h2><span class="verdict" id="v1">Not run</span></div>
+    <ol>
+      <li>Tap <b>Create passkey</b> and approve with Face ID (or your passcode).</li>
+      <li>If iOS asks where to save it, choose <b>iCloud Keychain</b> (Passwords).</li>
+    </ol>
+    <div class="btns"><button id="create">Create passkey</button></div>
+    <div class="out" id="o1" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>2. Sign a device-list entry</h2><span class="verdict" id="v2">Not run</span></div>
+    <ol><li>Tap <b>Sign with Face ID</b>. The passkey signs this device's first entry on a test device list, and the app checks the signature.</li></ol>
+    <div class="btns"><button id="sign">Sign with Face ID</button></div>
+    <div class="out" id="o2" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>3. Close and reopen</h2><span class="verdict" id="v3">Not run</span></div>
+    <ol>
+      <li>Close the app completely: swipe it away in the app switcher.</li>
+      <li>Open it again from the Home Screen and tap <b>Check after reopening</b>. It signs again with Face ID and lists what this app keeps in browser storage. Only an ID and a public key should be there.</li>
+    </ol>
+    <div class="btns"><button id="reopen">Check after reopening</button></div>
+    <div class="out" id="o3" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>4. On your other device: did Apple sync it?</h2><span class="verdict" id="v4">Not run</span></div>
+    <ol>
+      <li>Do steps 1 to 3 on one device only, for example the iPad.</li>
+      <li>On the other device, the iPhone, add this page to the Home Screen and open it. <b>Don't</b> create a passkey there. Tap <b>Look for a synced passkey</b>.</li>
+      <li>If iOS offers "NEXUS G1-6 test", choose it. If it offers nothing, cancel. Either answer is a result.</li>
+    </ol>
+    <div class="btns"><button id="synced">Look for a synced passkey</button></div>
+    <div class="out" id="o4" role="status"></div>
+  </section>
+  <section class="proof">
+    <div class="head"><h2>Report</h2></div>
+    <textarea id="report" readonly aria-label="Report"></textarea>
+    <div class="btns"><button id="copy">Copy report</button></div>
+    <div class="small" id="copymsg" role="status"></div>
+    <p class="small">When you're done, delete the test passkey: <b>Settings → Passwords</b> (or the Passwords app), find <b>rekase27.github.io</b>, "NEXUS G1-6 test", and delete it. Tap <b>Forget on this device</b> to clear this app's own record too.</p>
+    <div class="btns"><button class="sec" id="forget">Forget on this device</button></div>
+  </section>
+</div></main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
