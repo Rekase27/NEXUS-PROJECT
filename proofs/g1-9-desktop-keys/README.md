@@ -30,20 +30,20 @@ It runs on GitHub-hosted macOS and Windows machines and on Linux. **These aren't
 | Proof | G1-9, desktop and server key storage (Node worker) |
 | Date | 14 December 2026 |
 | Approved by | Product owner, 14 December 2026 ("all of it", D-066) |
-| Environment | Linux x64 container, as root, Node v24.24.0 and v22.23.5. GitHub-hosted macOS and Windows: see "Other platforms" |
+| Environment | Linux x64 container, as root, Node v24.24.0 and v22.23.5. GitHub-hosted macOS (Darwin 25.6, arm64) and Windows Server (build 26100, x64), Node 24 and 22, 14 December 2026 |
 | Run | `node run.mjs` picks the backend for the platform it runs on; evidence in `evidence-node<major>-<platform>.json`. Mutation check: `python3 mutate.py` (Linux backend and broker) |
-| Result | **Linux: 12 of 12 checks pass** on both Node versions |
+| Result | **Linux: 12 of 12. macOS (Keychain): 11 of 11. Windows (DPAPI): 12 of 12.** Each on Node 24 and 22. (The platforms differ in their at-rest checks.) |
 
-| Check | Linux result |
+| Check | Result |
 |---|---|
 | Sign-in stores the key in the platform storage, outside the data folder | Pass |
 | A node's request reaches the fake provider with the key added | Pass (200) |
 | A node gets only `call` and `status`, and nothing shows the key: its keys, JSON, status, function source, the process environment, or the response | Pass |
 | A provider error that repeats the key is cleaned before the node or the log sees it | Pass ("invalid key: [key removed]") |
-| The key is in no command line and no environment variable of the commands run | Pass (on Linux no command is run; on macOS and Windows every call to `security` or PowerShell is checked) |
+| The key is in no command line and no environment variable of the commands run | Pass: 7 commands checked on macOS and 5 on Windows; on Linux no command is run |
 | The key isn't in the data folder, the logs, an export or a backup (the G1-11 store) | Pass |
 | **Linux:** the file is 0600 in a 0700 folder, and another user account (`nobody`) can't read it | Pass ("Permission denied") |
-| **macOS and Windows:** the stored form doesn't hold the key in plain text (or base64); on Windows, the blob doesn't open without the app's extra value | CI |
+| **macOS and Windows:** the stored form doesn't hold the key in plain text (or base64); on Windows, the blob doesn't open without the app's extra value | Pass on both (keychain file; DPAPI blob) |
 | Replacing the key: the new one is used, and the old one is in no file | Pass |
 | Sign-out: status says signed out, calls are refused, and no file holds either key | Pass |
 | The log records sign-in, calls and sign-out, and holds neither key | Pass |
@@ -64,7 +64,7 @@ The macOS and Windows backends aren't mutated; their checks run in CI.
 
 ## Other platforms
 
-The `Gate 1 proofs` workflow runs this proof on GitHub-hosted macOS (Keychain) and Windows (DPAPI) machines with Node 24 and 22. The results are recorded in the pull request.
+The `Gate 1 proofs` workflow ran this proof on 14 December 2026, on GitHub-hosted macOS (Keychain) and Windows (DPAPI) machines with Node 24 and 22. Every check passed on all four. These are GitHub's machines, not the owner's (OQ-T2): a signed app, the user's login keychain and a real Windows profile weren't tested.
 
 ## Findings
 
@@ -82,5 +82,5 @@ The `Gate 1 proofs` workflow runs this proof on GitHub-hosted macOS (Keychain) a
 ## Classification
 
 - **Linux server, Node worker:** **Pass for the candidate tested,** with finding F2 (plain text at rest) for the design review.
-- **macOS and Windows:** see "Other platforms". These were GitHub-hosted machines, not the owner's hardware (OQ-T2).
+- **macOS (Keychain) and Windows (DPAPI), GitHub-hosted:** **Pass for the candidate tested,** with finding F1. These weren't the owner's machines (OQ-T2).
 - Evidence only: desktop and server storage stay Open (security spec §6.2) until the EX-16 design review selects a design.
