@@ -89,6 +89,16 @@ Choice 4A holds only if passkeys work in the home-screen app (D-064). The page i
 
 The test passkey is for `rekase27.github.io`, the shared origin. That's fine for synthetic data. Real use waits for the own origin (D-050). Delete the test passkey afterwards in Settings → Passwords.
 
+### iPad run, 14 December 2026 (owner's device)
+
+The home-screen app reports itself as "Macintosh … Version/27.2 Safari", as iPadOS does in desktop mode. The report covers the session after the reopen, because the app's log starts fresh when it opens. Step 1 was done earlier: the app found its stored test passkey.
+
+| Step | Result |
+|---|---|
+| 1. Create the passkey | Done; the reopened app found it stored |
+| 3. After closing and reopening | **Pass.** The passkey signed a device-list entry with Face ID or the passcode, the signature verified, and a changed copy was refused. Browser storage held only the ID and public key (`credId, pub, rpId, origin, created`), and IndexedDB was empty. The passkey is in a synced keychain (iCloud Keychain). |
+| 4. Run on the same device | The first attempt was cancelled. The second offered and used this device's own passkey (ID `OOAugXpU…`), so it reported "same device" as designed. The sync check has to run on the iPhone. |
+
 ## Findings
 
 - **F1. The words catch a swapped connection, not a tricked user.** If someone persuades the user to scan the attacker's own code and approve it, the words match on both of the attacker's screens. Two mitigations stay important: the approval screen tells the user to approve only a device they're holding, and every device is told when one is added (options paper §2; threat model TM-13).
@@ -101,5 +111,5 @@ The test passkey is for `rekase27.github.io`, the shared origin. That's fine for
 ## Classification
 
 - **Node and page logic:** **Pass for the candidate tested,** in the Linux container, on GitHub-hosted macOS, Windows and Ubuntu, and in Chromium. The protocol stays Open until the security review.
-- **Choice 4A on real devices:** waiting for the iPad and iPhone run.
+- **Choice 4A on real devices:** **iPad: Pass** (14 December 2026): the passkey works in the home-screen app, survives closing and reopening, and needs Face ID; nothing secret is in browser storage. The passkey is in iCloud Keychain, so Apple may sync it, as D-064 accepted. **iPhone run, the sync check: still to do.**
 - **Not covered:** the transport between devices; real cameras and QR scanning; macOS and Windows key stores (OQ-T2); a server's typed-code path on real hardware; several approvals.
