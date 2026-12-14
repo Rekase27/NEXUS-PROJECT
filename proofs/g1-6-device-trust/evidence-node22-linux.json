@@ -1,0 +1,175 @@
+{
+  "proof": "G1-6 device trust (Node part)",
+  "date": "2026-12-14T00:09:33.918Z",
+  "runtime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "assumptions": {
+    "pairingTtlMs": 300000,
+    "maxStaleMs": 86400000,
+    "words": 4,
+    "wordList": 63
+  },
+  "results": [
+    {
+      "id": "setup: the first device is trusted, and the list names a recovery key",
+      "pass": true
+    },
+    {
+      "id": "a device private key is created non-extractable: it cannot be read out",
+      "pass": true
+    },
+    {
+      "id": "pairing: both screens show the same 4 words, and the new device proves it holds its key",
+      "pass": true,
+      "detail": {
+        "words": "marble drum rabbit falcon"
+      }
+    },
+    {
+      "id": "after the user confirms, the trusted device signs it onto the list",
+      "pass": true
+    },
+    {
+      "id": "pairing grants membership only: no permission to run workflows",
+      "pass": true
+    },
+    {
+      "id": "a swapped connection shows different words on the two screens",
+      "pass": true,
+      "detail": {
+        "trusted": "orchid forest stone rocket",
+        "newDevice": "koala bridge drum needle"
+      }
+    },
+    {
+      "id": "an answer from a device that does not hold the key in the QR code is refused",
+      "pass": true
+    },
+    {
+      "id": "a pairing code works once",
+      "pass": true
+    },
+    {
+      "id": "a pairing code expires (ASSUMPTION: 5 minutes)",
+      "pass": true
+    },
+    {
+      "id": "a code made for another NEXUS environment is refused",
+      "pass": true
+    },
+    {
+      "id": "an entry signed by an unknown device is refused",
+      "pass": true,
+      "detail": "signer not trusted here"
+    },
+    {
+      "id": "a changed entry is refused (bad signature)",
+      "pass": true
+    },
+    {
+      "id": "receiving the same entries again changes nothing",
+      "pass": true
+    },
+    {
+      "id": "an entry that tries to grant more than membership is refused",
+      "pass": true,
+      "detail": "pairing may not grant more than membership"
+    },
+    {
+      "id": "an entry for another environment is refused",
+      "pass": true
+    },
+    {
+      "id": "an entry whose earlier entry is unknown is refused",
+      "pass": true
+    },
+    {
+      "id": "a removed device: its requests were accepted before, and are refused once the removal arrives",
+      "pass": true
+    },
+    {
+      "id": "a device whose list is stale refuses requests from other devices (ASSUMPTION: 24 h)",
+      "pass": true,
+      "detail": "device list is stale; refresh it from another device first"
+    },
+    {
+      "id": "a removed device adding devices on an old branch: dropped when the lists merge",
+      "pass": true,
+      "detail": "signer was removed on another branch"
+    },
+    {
+      "id": "...and so is everything signed by the devices it added",
+      "pass": true,
+      "detail": "depends on a rejected or dropped entry"
+    },
+    {
+      "id": "the AI sees device names and status only: no keys",
+      "pass": true,
+      "detail": [
+        {
+          "name": "iPad",
+          "platform": "iPadOS",
+          "status": "trusted"
+        },
+        {
+          "name": "iPhone",
+          "platform": "iOS",
+          "status": "trusted"
+        }
+      ]
+    },
+    {
+      "id": "fork: an addition on one device and a removal on another both apply",
+      "pass": true
+    },
+    {
+      "id": "the result is the same in whatever order entries arrive",
+      "pass": true
+    },
+    {
+      "id": "a device cannot remove the last other device without the recovery code",
+      "pass": true
+    },
+    {
+      "id": "...nor by removing them one per branch",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "id": "every device lost: the recovery code adds exactly one new device and removes the lost ones",
+      "pass": true
+    },
+    {
+      "id": "the old recovery code stops working once it has been used",
+      "pass": true
+    },
+    {
+      "id": "a recovery code used twice (on two branches): both uses are refused and flagged",
+      "pass": true
+    },
+    {
+      "id": "the recovered device works, and the new recovery key replaces the old one",
+      "pass": true
+    },
+    {
+      "id": "a passkey (WebAuthn) signature verifies against the list",
+      "pass": true
+    },
+    {
+      "id": "a passkey signature for one request cannot be reused for another",
+      "pass": true
+    },
+    {
+      "id": "a passkey signature made without Face ID (user verification) is refused",
+      "pass": true
+    },
+    {
+      "id": "a passkey signature made for another website is refused",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

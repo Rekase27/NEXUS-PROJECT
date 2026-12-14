@@ -218,6 +218,15 @@ This catches mistakes, not every secret. Size limits for W-3 stay with the workf
 - confusing SSO with device trust;
 - platform disparity in key storage.
 
+### 7.2a Chosen directions (Approved, D-064, 14 December 2026)
+
+- One shared, signed list of trusted devices on every device. No NEXUS server or home device holds it (choice 1A).
+- Approval by QR code plus matching words on both screens; a typed code plus the same check for a device without a screen (2A).
+- A recovery code made at setup, which adds one device when all are lost and is then replaced (3A).
+- The PWA's device key is a passkey unlocked with Face ID. Apple may sync it across the owner's own Apple devices; NEXUS never copies a private key (4A). This holds only if proof G1-6 passes on the iPad and iPhone, and real use waits for the own origin (D-050).
+
+Details: [`NEXUS-DEVICE-TRUST-OPTIONS.md`](NEXUS-DEVICE-TRUST-OPTIONS.md). The items below remain Open.
+
 ### 7.3 Open
 
 Identity provider and SSO; enrollment, pairing and key-exchange protocol; algorithms; proximity verification; initial bootstrap; recovery when all trusted devices are lost; revocation semantics and offline handling; multi-approval for high-impact roles; transport (OQ-S2).

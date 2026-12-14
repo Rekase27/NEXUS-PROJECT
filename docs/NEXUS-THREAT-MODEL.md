@@ -149,7 +149,7 @@ Gate 4 scope only. All mechanisms are Open (OQ-S2; Section C).
 
 | ID | Threat | STRIDE | Attacker | Severity | Mitigations | Validation | Residual risk |
 |---|---|---|---|---|---|---|---|
-| TM-13 | Consent phishing, QR relay or a compromised trusted device enrolls an attacker (T7) | S | X8, X7 | Critical | Locally generated device keys; explicit approval; no trust-chain growth (A, Group D; Section C); protocol (O) | §15 item 7; G1-6 | Depends on the chosen protocol |
+| TM-13 | Consent phishing, QR relay or a compromised trusted device enrolls an attacker (T7) | S | X8, X7 | Critical | Locally generated device keys; explicit approval; no trust-chain growth (A, Group D; Section C); QR code plus matching words, signed device list, recovery code (A, D-064); protocol (O) | §15 item 7; G1-6 | Depends on the chosen protocol. A user who approves a device they aren't holding can still be tricked; the words only catch a swapped connection |
 | TM-14 | A revoked, stale or offline device keeps acting, or replays messages (T8) | S, T | X7 | Critical | Revocation; stale-message rejection; fail closed (A, S10; Section D) | §15 item 7; G1-5, G1-6 | Offline revocation timing (O) |
 | TM-15 | Two owners run the same work: duplicate side effects (A8) | T | X7, faults | Critical | One owner per run; intent recorded before dispatch; uncertain outcomes reconciled, never blindly retried (A, Section D; R1 to R4; ESR-2) | G1-5; testing standards §5 | Mechanism (O) |
 | TM-19 | A runtime claims capabilities or status it doesn't have | S | X7 | High | Capability reports; eligibility checks (A, Group A; EX-12); report authenticity (O) | G1-6 | — |
