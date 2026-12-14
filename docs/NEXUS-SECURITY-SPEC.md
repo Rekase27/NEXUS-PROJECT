@@ -341,6 +341,7 @@ Every GitHub Pages site of the account is served from one origin, so any page th
 - Protection in transit between runtimes and for sync.
 - Appropriate protection at rest, using platform mechanisms.
 - **Backup encryption and key recovery are designed and approved before any backup is built** (Section J; database spec §11.2).
+  - **Directions chosen (D-068, 14 December 2026):** a backup is locked with a public key every device keeps, and opened only with the user's backup code. No device keeps the code, and the code is separate from the device recovery code. Each backup is signed by the device that made it. The details stay Proposed until the proof ([`proofs/g1-11-backup-crypto`](../proofs/g1-11-backup-crypto/README.md)) and a security review.
 
 **Open:** algorithms, key generation and storage, rotation, lost-key recovery, and server key protection (OQ-S8). The residual risk on each platform is stated to the user.
 
