@@ -79,10 +79,14 @@ jobs:
         if: always()
         working-directory: proofs/g1-11-backup-crypto
         run: $NODE --no-warnings run.mjs
+      - name: G1-13 first device fails mid-run (D-069)
+        if: always()
+        working-directory: proofs/g1-13-takeover
+        run: $NODE --no-warnings run.mjs
       - name: Print evidence
         if: always()
         run: |
-          for f in proofs/g1-1-sqlite/evidence-*.json proofs/g1-engine/evidence-node*.json proofs/g1-5-ownership/evidence-node*.json proofs/g1-13-scheduling/evidence-node*.json proofs/g1-6-device-trust/evidence-node*.json proofs/g1-10-data-placement/evidence-node*.json proofs/g1-13-fallback/evidence-node*.json proofs/g1-11-data-lifecycle/evidence-node*.json proofs/g1-9-desktop-keys/evidence-node*.json proofs/g1-11-backup-crypto/evidence-node*.json; do
+          for f in proofs/g1-1-sqlite/evidence-*.json proofs/g1-engine/evidence-node*.json proofs/g1-5-ownership/evidence-node*.json proofs/g1-13-scheduling/evidence-node*.json proofs/g1-6-device-trust/evidence-node*.json proofs/g1-10-data-placement/evidence-node*.json proofs/g1-13-fallback/evidence-node*.json proofs/g1-11-data-lifecycle/evidence-node*.json proofs/g1-9-desktop-keys/evidence-node*.json proofs/g1-11-backup-crypto/evidence-node*.json proofs/g1-13-takeover/evidence-node*.json; do
             [ -f "$f" ] || continue
             echo "=== EVIDENCE $f ==="; cat "$f"; echo; echo "=== END ==="
           done
