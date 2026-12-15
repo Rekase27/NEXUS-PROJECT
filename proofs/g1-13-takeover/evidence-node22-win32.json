@@ -1,0 +1,153 @@
+{
+  "proof": "G1-13 part 4: the first device fails mid-run; the next diagnoses, then continues or pauses",
+  "date": "2026-12-15T02:01:16.411Z",
+  "runtime": {
+    "node": "v22.24.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "assumptions": {
+    "ledger": "one fenced assignment ledger stands in for the Gate 4 coordinator",
+    "keys": "every side effect carries run#step; checkable services deduplicate by it"
+  },
+  "results": [
+    {
+      "id": "first device healthy: nothing moves, the first device keeps the run",
+      "pass": true,
+      "detail": "not-needed"
+    },
+    {
+      "id": "a device that cannot do a remaining step does not take the run",
+      "pass": true,
+      "detail": "this device cannot do email"
+    },
+    {
+      "id": "the next eligible device in the user's order is chosen (the PC, after the Mac)",
+      "pass": true
+    },
+    {
+      "id": "a device no longer trusted is never chosen",
+      "pass": true
+    },
+    {
+      "id": "with the Mac and the PC both able, the Mac is chosen (first, then others, in the user's order)",
+      "pass": true
+    },
+    {
+      "id": "error reported, runner stopped: the diagnosis says continue",
+      "pass": true,
+      "detail": [
+        "1 reachability: the first device reports an error and that its runner stopped",
+        "2 eligibility: can do save, email",
+        "3 authority: owner at generation 2; the first device is fenced out",
+        "4 checkpoint: done: fetch",
+        "5 uncertain: save had not happened: safe to do"
+      ]
+    },
+    {
+      "id": "the diagnosis runs the five steps in order",
+      "pass": true
+    },
+    {
+      "id": "the second device finishes the run from the checkpoint",
+      "pass": true
+    },
+    {
+      "id": "a step done before the error is not repeated (not even sent again)",
+      "pass": true,
+      "detail": {
+        "sends": 1
+      }
+    },
+    {
+      "id": "a step recorded as started but never sent is sent once",
+      "pass": true
+    },
+    {
+      "id": "an uncertain step is checked with the service: it had happened, so it is recorded, not resent",
+      "pass": true,
+      "detail": "save had happened: recorded as done"
+    },
+    {
+      "id": "an email that may or may not have gone out: pause and ask the user",
+      "pass": true,
+      "detail": "ask the user: email may or may not have happened"
+    },
+    {
+      "id": "...and the email is not sent a second time",
+      "pass": true
+    },
+    {
+      "id": "no answer, and an email still to send: pause (the first device may still be running)",
+      "pass": true,
+      "detail": "ask the user: the first device may still be running and could still send email"
+    },
+    {
+      "id": "the first device's late write is refused (generation fencing, D-056 pattern)",
+      "pass": true,
+      "detail": {
+        "run": "run-1",
+        "gen": 1,
+        "current": 2
+      }
+    },
+    {
+      "id": "cut off mid-step, every step deduplicated by key: continue",
+      "pass": true,
+      "detail": [
+        "the first device does not answer: it may still be executing",
+        "can do save, post",
+        "owner at generation 2; the first device is fenced out",
+        "done: fetch",
+        "save had not happened: safe to do"
+      ]
+    },
+    {
+      "id": "...the first device's late send has no second effect",
+      "pass": true,
+      "detail": {
+        "save": 1
+      }
+    },
+    {
+      "id": "...and the first device then stops on its fenced write",
+      "pass": true
+    },
+    {
+      "id": "cut off before an email: pause, because the first device may still send it",
+      "pass": true,
+      "detail": "ask the user: the first device may still be running and could still send email"
+    },
+    {
+      "id": "...and the email goes out at most once",
+      "pass": true,
+      "detail": {
+        "email": 1
+      }
+    },
+    {
+      "id": "two devices race to take over: exactly one gets the run",
+      "pass": true,
+      "detail": "lost-race"
+    },
+    {
+      "id": "the record of who owns the run is unreachable: pause, nothing runs",
+      "pass": true,
+      "detail": "ownership cannot be established: the ledger is unreachable"
+    },
+    {
+      "id": "...also when it becomes unreachable at the moment of taking over",
+      "pass": true,
+      "detail": "ownership cannot be established: the ledger is unreachable"
+    },
+    {
+      "id": "fenced before it sends: the first device checks ownership right before sending, and sends nothing",
+      "pass": true,
+      "detail": {
+        "decision": "pause",
+        "emailSends": 0
+      }
+    }
+  ],
+  "pass": true
+}

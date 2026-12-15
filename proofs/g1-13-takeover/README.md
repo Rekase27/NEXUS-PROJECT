@@ -48,7 +48,8 @@ The next device runs five steps, in order, and continues only if all of them are
 | Run | Checks | Result |
 | --- | --- | --- |
 | Node 22 and 24, Linux (this container) | 24 | 24 passed |
-| Node 22 and 24, Linux, macOS and Windows (GitHub-hosted) | 24 | see the evidence files |
+| Node 22 and 24, Linux and Windows (GitHub-hosted, 15 December 2026) | 24 | 24 passed on each ([evidence](.)) |
+| Node 22 and 24, macOS (GitHub-hosted) | 24 | **Not run.** Twice, no macOS machine was assigned within 15 minutes and the jobs were cancelled before any step ran. The proof makes no operating-system calls, so this is not expected to differ; rerun when macOS machines are available. |
 
 Covered:
 - a healthy first device keeps the run;
