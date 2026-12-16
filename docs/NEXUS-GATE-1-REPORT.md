@@ -1,13 +1,13 @@
 # NEXUS Gate 1 Completion Report
 
-**Status:** Draft, 15 December 2026, for the product owner's review (D-070). **Gate 1 is not passed until the product owner approves this report** (implementation plan §8: "A box is ticked only when the product owner approves that gate's completion report").
+**Status:** **Gate 1 passed as a Conditional Pass, 16 December 2026 (D-071).** Approved by the product owner on the terms in §1: conditions 1 to 3 (§8.1) must close before real user data; items 4 to 6 pass to later gates (§8.2). Drafted 15 December 2026 (D-070).
 **Purpose:** The Gate 1 completion report (engineering rules §11). It covers the feasibility proofs G1-1 to G1-13 (implementation plan §4; testing standards §11.1): what each proved, on what, with what evidence, and what stays open.
 
 **Labels:** **Approved**, **Proposed** and **Open** as in the specs (D-042). Every mechanism a proof tested is a **candidate**: passing a proof does not approve a design. The evidence classes are Pass, Conditional Pass and Fail (testing standards §2).
 
 ---
 
-## 1. Verdict (Proposed)
+## 1. Verdict (Approved, D-071)
 
 **Recommended outcome: Gate 1 Conditional Pass.** No proof failed. No safety, data-loss or duplicate-execution failure was found that the candidates could not handle.
 
