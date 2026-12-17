@@ -1,0 +1,62 @@
+{
+  "description": "The same two ports joined twice.",
+  "expect": {
+    "valid": false,
+    "problems": [
+      {
+        "code": "EDGE_INVALID",
+        "path": "/edges/1"
+      }
+    ]
+  },
+  "workflow": {
+    "format": "nexus.workflow",
+    "schemaVersion": "1.0",
+    "id": "wf_01JF3Q5V7W9XAB0CDEFGHJKMNP",
+    "version": 1,
+    "name": "Fixture",
+    "nodes": [
+      {
+        "id": "start",
+        "type": "core.manual-trigger",
+        "typeVersion": 1,
+        "name": "Start",
+        "config": {}
+      },
+      {
+        "id": "b",
+        "type": "core.transform-json",
+        "typeVersion": 1,
+        "name": "Build",
+        "config": {
+          "operation": "build",
+          "template": {}
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": {
+          "node": "start",
+          "port": "main"
+        },
+        "to": {
+          "node": "b",
+          "port": "main"
+        }
+      },
+      {
+        "id": "e2",
+        "from": {
+          "node": "start",
+          "port": "main"
+        },
+        "to": {
+          "node": "b",
+          "port": "main"
+        }
+      }
+    ]
+  }
+}

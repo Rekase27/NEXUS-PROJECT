@@ -2,7 +2,7 @@
   "name": "@nexus/schema",
   "version": "0.0.0",
   "private": true,
-  "description": "Workflow JSON Schema and validator (Phase 2). Platform-neutral.",
+  "description": "Workflow JSON Schema, node manifests and validator (Gate 2 Phase 2). Platform-neutral.",
   "type": "module",
   "exports": {
     ".": {
@@ -10,5 +10,10 @@
       "default": "./dist/index.js"
     }
   },
-  "dependencies": {}
+  "scripts": {
+    "generate": "node scripts/generate.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  }
 }

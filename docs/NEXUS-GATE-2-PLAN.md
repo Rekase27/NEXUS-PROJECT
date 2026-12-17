@@ -1,6 +1,6 @@
 # NEXUS Gate 2 Plan: a reliable single-runtime engine
 
-**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's open values are reviewed in §4.4, for the owner's decision. Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
+**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
 **Purpose:** The "before" step of engineering rules §11 for Gate 2. It covers:
 - the starting point in the repository;
 - the work in each of the five phases;
@@ -89,6 +89,8 @@ The candidate is ESLint's own import restrictions, which add no extra dependency
 - the migration framework.
 
 **Accepted when:** the workflow spec §15 fixtures pass (valid, invalid, graph, template, node, migration, hash), and the format part of architecture proof 5 passes (D-039).
+
+**Result (D-076):** built, 17 December 2026. Every §15 fixture group passes on Node, and so does the format part of proof 5. The browser half of the hash test and the run-time graph fixtures (execution order, skipped branches) run in Phase 3 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md)).
 
 **Needs before it starts:**
 - **OQ-5:** whether `retry.maxAttempts` above 3 is rejected at validation or capped. Recommendation: reject it, so a workflow never silently does less than it says.

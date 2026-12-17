@@ -1,0 +1,30 @@
+{
+  "type": "core.manual-trigger",
+  "typeVersion": 1,
+  "displayName": "Manual Trigger",
+  "description": "Starts a run when the user presses Run, or with the worker's run command.",
+  "category": "trigger",
+  "ports": {
+    "inputs": [],
+    "outputs": ["main"]
+  },
+  "configSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "sampleInput": {}
+    }
+  },
+  "outputSchema": {
+    "main": {}
+  },
+  "requires": {
+    "anyOf": [[]]
+  },
+  "permissions": [],
+  "sideEffects": "none",
+  "idempotency": "not-applicable",
+  "outputClassification": "user-provided",
+  "errors": ["VALUE_TOO_LARGE"]
+}

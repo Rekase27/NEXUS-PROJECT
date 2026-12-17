@@ -1,0 +1,399 @@
+{
+  "format": "nexus.workflow",
+  "schemaVersion": "1.0",
+  "id": "wf_01JF3Q5V7W9XAB0CDEFGHJKMNP",
+  "version": 1,
+  "name": "Fixture",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "core.manual-trigger",
+      "typeVersion": 1,
+      "name": "Start",
+      "config": {
+        "sampleInput": {
+          "v": 1,
+          "text": "{\"a\":1}"
+        }
+      }
+    },
+    {
+      "id": "cond_all",
+      "type": "core.condition",
+      "typeVersion": 1,
+      "name": "All operators",
+      "config": {
+        "match": "any",
+        "rules": [
+          {
+            "left": "{{ input.v }}",
+            "operator": "equals",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "notEquals",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "greaterThan",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "greaterOrEqual",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "lessThan",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "lessOrEqual",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "contains",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "notContains",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "startsWith",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "endsWith",
+            "right": 1
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "isEmpty"
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "isNotEmpty"
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "isTrue"
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "isFalse"
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "exists"
+          },
+          {
+            "left": "{{ input.v }}",
+            "operator": "notExists"
+          }
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "type": "core.transform-json",
+      "typeVersion": 1,
+      "name": "Build",
+      "config": {
+        "operation": "build",
+        "template": {
+          "list": ["{{ input.v }}", "Total: {{ input.v }}"],
+          "literal": "\\{{ not a template }}"
+        }
+      }
+    },
+    {
+      "id": "parse",
+      "type": "core.transform-json",
+      "typeVersion": 1,
+      "name": "Parse",
+      "config": {
+        "operation": "parse",
+        "source": "{{ nodes.start.output.text }}"
+      }
+    },
+    {
+      "id": "stringify",
+      "type": "core.transform-json",
+      "typeVersion": 1,
+      "name": "Stringify",
+      "config": {
+        "operation": "stringify",
+        "source": "{{ input }}",
+        "pretty": true
+      }
+    },
+    {
+      "id": "get",
+      "type": "core.http-request",
+      "typeVersion": 1,
+      "name": "Get",
+      "config": {
+        "method": "HEAD",
+        "url": "https://api.example.com/{{ input }}",
+        "query": {
+          "day": "{{ nodes.start.output.v }}"
+        },
+        "headers": {
+          "Accept": "application/json"
+        },
+        "responseFormat": "text",
+        "failOnHttpError": false
+      },
+      "settings": {
+        "timeoutMs": 60000,
+        "retry": {
+          "maxAttempts": 3
+        }
+      }
+    },
+    {
+      "id": "post_json",
+      "type": "core.http-request",
+      "typeVersion": 1,
+      "name": "Post JSON",
+      "config": {
+        "method": "POST",
+        "url": "https://api.example.com/a",
+        "body": {
+          "type": "json",
+          "value": {
+            "n": "{{ input.status }}"
+          }
+        },
+        "responseFormat": "json"
+      }
+    },
+    {
+      "id": "put_text",
+      "type": "core.http-request",
+      "typeVersion": 1,
+      "name": "Put text",
+      "config": {
+        "method": "PUT",
+        "url": "https://api.example.com/b",
+        "body": {
+          "type": "text",
+          "value": "{{ input }}",
+          "contentType": "text/plain"
+        },
+        "responseFormat": "base64"
+      }
+    },
+    {
+      "id": "patch",
+      "type": "core.http-request",
+      "typeVersion": 1,
+      "name": "Patch",
+      "config": {
+        "method": "PATCH",
+        "url": "https://api.example.com/c",
+        "body": {
+          "type": "none"
+        }
+      }
+    },
+    {
+      "id": "delete",
+      "type": "core.http-request",
+      "typeVersion": 1,
+      "name": "Delete",
+      "config": {
+        "method": "DELETE",
+        "url": "https://api.example.com/d",
+        "responseFormat": "auto"
+      }
+    },
+    {
+      "id": "save_text",
+      "type": "core.save-file",
+      "typeVersion": 1,
+      "name": "Save text",
+      "config": {
+        "filename": "a.txt",
+        "content": "{{ input }}",
+        "format": "text",
+        "mimeType": "text/plain",
+        "ifExists": "rename"
+      }
+    },
+    {
+      "id": "save_json",
+      "type": "core.save-file",
+      "typeVersion": 1,
+      "name": "Save JSON",
+      "config": {
+        "filename": "b.json",
+        "content": "{{ input }}",
+        "format": "json",
+        "ifExists": "overwrite"
+      }
+    },
+    {
+      "id": "save_b64",
+      "type": "core.save-file",
+      "typeVersion": 1,
+      "name": "Save bytes",
+      "config": {
+        "filename": "c.bin",
+        "content": "{{ input.error.message }}",
+        "format": "base64",
+        "ifExists": "fail"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": {
+        "node": "start",
+        "port": "main"
+      },
+      "to": {
+        "node": "cond_all",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e2",
+      "from": {
+        "node": "cond_all",
+        "port": "true"
+      },
+      "to": {
+        "node": "build",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e3",
+      "from": {
+        "node": "cond_all",
+        "port": "false"
+      },
+      "to": {
+        "node": "parse",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e4",
+      "from": {
+        "node": "build",
+        "port": "main"
+      },
+      "to": {
+        "node": "stringify",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e5",
+      "from": {
+        "node": "parse",
+        "port": "main"
+      },
+      "to": {
+        "node": "get",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e6",
+      "from": {
+        "node": "get",
+        "port": "main"
+      },
+      "to": {
+        "node": "post_json",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e7",
+      "from": {
+        "node": "post_json",
+        "port": "main"
+      },
+      "to": {
+        "node": "put_text",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e8",
+      "from": {
+        "node": "put_text",
+        "port": "main"
+      },
+      "to": {
+        "node": "patch",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e9",
+      "from": {
+        "node": "patch",
+        "port": "main"
+      },
+      "to": {
+        "node": "delete",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e10",
+      "from": {
+        "node": "delete",
+        "port": "main"
+      },
+      "to": {
+        "node": "save_text",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e11",
+      "from": {
+        "node": "stringify",
+        "port": "main"
+      },
+      "to": {
+        "node": "save_json",
+        "port": "main"
+      }
+    },
+    {
+      "id": "e12",
+      "from": {
+        "node": "get",
+        "port": "error"
+      },
+      "to": {
+        "node": "save_b64",
+        "port": "main"
+      }
+    }
+  ],
+  "variables": {
+    "base_url": "https://x.example"
+  },
+  "settings": {
+    "timeoutMs": 3600000
+  },
+  "description": "Uses each MVP node, operator and option once."
+}

@@ -1,0 +1,6 @@
+{
+  "description": "Expected canonical form and hash, computed by a separate Python implementation.",
+  "document": "trigger-only",
+  "canonical": "{\"edges\":[],\"format\":\"nexus.workflow\",\"id\":\"wf_01JF3Q5V7W9XAB0CDEFGHJKMNP\",\"name\":\"Fixture\",\"nodes\":[{\"config\":{},\"id\":\"start\",\"name\":\"Start\",\"type\":\"core.manual-trigger\",\"typeVersion\":1}],\"schemaVersion\":\"1.0\"}",
+  "hash": "sha256:fc79c2c23f0e364efec464fc1000a2a93e26cf0bc0718a9955eefadd8804d271"
+}

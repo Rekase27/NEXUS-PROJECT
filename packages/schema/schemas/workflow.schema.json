@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/workflow/1.0",
+  "title": "NEXUS workflow document, schema version 1.x (workflow spec §3 to §5)",
+  "type": "object",
+  "required": ["format", "schemaVersion", "id", "version", "name", "nodes", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "nexus.workflow" },
+    "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "id": {
+      "$comment": "ASSUMPTION: section 3.2 asks for a 26-character ULID, but the approved section 3.1 example (wf_01JEXAMPLE...) contains L, which isn't a ULID character. Any 26 upper-case letters or digits are accepted; NEXUS itself will make real ULIDs.",
+      "type": "string",
+      "pattern": "^wf_[0-9A-Z]{26}$"
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string", "maxLength": 2000 },
+    "variables": {
+      "$comment": "ASSUMPTION: section 8 says variable names follow the node-ID rules (lower case), but the approved section 3.1 example uses apiBase. Upper-case letters are accepted after the first letter so the spec's own example stays valid; reported to the product owner.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9_]{0,63}$" }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 3600000 }
+      }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "ui": { "type": "object" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": { "$ref": "#/$defs/utcTime" },
+        "updatedAt": { "$ref": "#/$defs/utcTime" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+    "utcTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "typeVersion", "name", "config"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "typeVersion": { "type": "integer", "minimum": 1 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "config": { "type": "object" },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timeoutMs": { "type": "integer", "minimum": 1 },
+            "retry": {
+              "type": "object",
+              "required": ["maxAttempts"],
+              "additionalProperties": false,
+              "properties": {
+                "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 3 },
+                "delayMs": {
+                  "$comment": "Section 4.2: ignored (backoff is engine-owned) and not written in new documents; still accepted so older files open.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                }
+              }
+            }
+          }
+        },
+        "notes": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "required": ["node", "port"],
+      "additionalProperties": false,
+      "properties": {
+        "node": { "$ref": "#/$defs/id" },
+        "port": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "from": { "$ref": "#/$defs/endpoint" },
+        "to": { "$ref": "#/$defs/endpoint" }
+      }
+    }
+  }
+}

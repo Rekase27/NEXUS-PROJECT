@@ -1,0 +1,127 @@
+{
+  "type": "core.condition",
+  "typeVersion": 1,
+  "displayName": "Condition",
+  "description": "Sends its input down the true or the false branch, by structured rules.",
+  "category": "logic",
+  "ports": {
+    "inputs": ["main"],
+    "outputs": ["true", "false", "error"]
+  },
+  "configSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["rules"],
+    "additionalProperties": false,
+    "properties": {
+      "match": {
+        "enum": ["all", "any"],
+        "default": "all"
+      },
+      "rules": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": ["left", "operator"],
+          "additionalProperties": false,
+          "properties": {
+            "left": {
+              "x-nexus-template": true
+            },
+            "operator": {
+              "enum": [
+                "equals",
+                "notEquals",
+                "greaterThan",
+                "greaterOrEqual",
+                "lessThan",
+                "lessOrEqual",
+                "contains",
+                "notContains",
+                "startsWith",
+                "endsWith",
+                "isEmpty",
+                "isNotEmpty",
+                "isTrue",
+                "isFalse",
+                "exists",
+                "notExists"
+              ]
+            },
+            "right": {
+              "x-nexus-template": true
+            }
+          },
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": ["isEmpty", "isNotEmpty", "isTrue", "isFalse", "exists", "notExists"]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["right"]
+            }
+          },
+          "else": {
+            "required": ["right"]
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "true": {},
+    "false": {},
+    "error": {
+      "type": "object",
+      "required": ["error", "input"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "category", "retryable", "outcome"],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "outcome": {
+              "enum": ["none", "uncertain", "applied"]
+            },
+            "nodeId": {
+              "type": "string"
+            },
+            "details": {}
+          }
+        },
+        "input": {}
+      }
+    }
+  },
+  "requires": {
+    "anyOf": [[]]
+  },
+  "permissions": [],
+  "sideEffects": "none",
+  "idempotency": "inherent",
+  "timeouts": {
+    "defaultMs": 1000,
+    "maxMs": 5000
+  },
+  "outputClassification": "same-as-input",
+  "errors": ["TYPE_MISMATCH", "TIMEOUT", "CANCELLED"]
+}
