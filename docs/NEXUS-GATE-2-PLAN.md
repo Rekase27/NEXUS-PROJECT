@@ -116,7 +116,7 @@ The candidate is ESLint's own import restrictions, which add no extra dependency
 - **OQ-T1:** the browser test tool. Recommendation: Playwright's Chromium, as Gate 1 used; WebKit too if it runs in CI.
 - **OQ-9:** duplicate-submission identity and window.
 
-**Result (D-077):** built, 17 December 2026. The run fixtures pass in Node and Chromium with the same digest, G1-3 passes again on product code, and no uncertain operation is retried. WebKit runs in CI ([report](NEXUS-GATE-2-PHASE-3-REPORT.md)).
+**Result (D-077):** built, 17 December 2026. The run fixtures pass in Node, Chromium and WebKit with the same digest, G1-3 passes again on product code, and no uncertain operation is retried ([report](NEXUS-GATE-2-PHASE-3-REPORT.md)).
 
 ### Phase 4: Durable execution (`packages/storage`, SQLite adapter)
 

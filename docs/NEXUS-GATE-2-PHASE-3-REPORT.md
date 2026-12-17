@@ -118,8 +118,8 @@ None. The engine, nodes and adapter interfaces follow architecture §4 and ADR-0
 | This container, Node 24.24.0, `pnpm run check` | Type-check, lint and format clean; **311 of 311 tests passed** (122 new) |
 | This container, Node 22.24.0, the CI command (`npx -p node@22 … pnpm install --frozen-lockfile && pnpm run check`) | **311 of 311 passed** |
 | This container, `pnpm run test:browsers --browsers chromium` | Node 74 of 74, Chromium 158 74 of 74, **the same digest**; 3 of 3 definition hashes match |
-| WebKit | Not installed in this container. It runs in the new CI job |
-| GitHub CI | See the pull request |
+| GitHub CI, pull request #71, `browsers` job | Node 74 of 74; Chromium 153 and **WebKit 26.6** 74 of 74 each, **the same digest as Node**; 3 of 3 definition hashes match in both |
+| GitHub CI, pull request #71, Linux, Node 24 and 22 | **Passed** (every check) |
 
 **The run fixtures** (74 runs: 38 fixtures, each as worker and PWA, except two that need the worker's folder):
 
@@ -175,7 +175,7 @@ The 3 not caught are second guards behind a first one that already stops the sam
 - **Memory only.** Nothing survives a restart. Durable stores (SQLite, IndexedDB), recovery, reconciliation, the fault matrix (G1-4, G1-12) and the ownership lock are Phase 4.
 - **No real adapters yet.** The nodes run against the adapter interfaces. The real `fetch` and file-system adapters belong to the worker and the PWA apps, which come later. Every Phase 3 result uses the doubles.
 - **`needs_attention` has no way out yet.** The user's decision (mark done, retry, fail) needs the UI and Phase 4's records.
-- **WebKit wasn't run locally.** It runs only in CI.
+- **WebKit isn't installed in this container,** so it runs only in CI (where it passed).
 - **Lint is still not type-aware** (Phase 1 §5).
 
 ## 6. Remaining risks
@@ -191,7 +191,7 @@ The 3 not caught are second guards behind a first one that already stops the sam
 
 | Criterion | Result |
 | --- | --- |
-| The run fixtures pass in Node and in a browser engine (proofs 1 and 6, D-039) | **Passed:** Node 24 and 22, and Chromium, with the same digest. WebKit runs in CI |
+| The run fixtures pass in Node and in a browser engine (proofs 1 and 6, D-039) | **Passed:** Node 24 and 22, Chromium and WebKit, all with the same digest |
 | G1-3 conformance passes again on product code | **Passed:** all 13 fixtures, with F05 and F09 updated as decided |
 | No uncertain operation is ever retried blindly | **Passed:** checked on every run, and by the mutation check |
 | Also: the browser half of the hash test and the run-time graph fixtures, left from Phase 2 | **Passed** |
