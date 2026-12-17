@@ -256,8 +256,8 @@ This draft authorizes nothing to be built. It doesn't approve any schema, librar
 | OQ-D4 | Artifact identity, integrity method, publication, orphan handling and quotas | This spec, platform research |
 | OQ-D5 | IndexedDB durability on Safari, and whether the Origin Private File System is used for larger data | DB-P2 |
 | OQ-D6 | Migration ordering, interrupted-migration recovery, rollback or forward repair, and protection of safety copies | This spec, security spec |
-| OQ-D7 | Storage reserve, near-full behaviour and quotas | This spec; Level 3 where cost, security or privacy is affected |
-| OQ-D8 | Retention defaults and periods, including workflow versions kept (W-6), and deletion mechanics | Product owner and security/privacy review |
+| OQ-D7 | Storage reserve, near-full behaviour and quotas. *Behaviour decided (D-073):* stop consequential work safely, then prompt the user to move or back up data to local storage, their own cloud (iCloud Drive, Google) or their own server. Reserve size and thresholds stay Open. | This spec; Level 3 where cost, security or privacy is affected |
+| OQ-D8 | Retention defaults and periods, including workflow versions kept (W-6), and deletion mechanics. *Decided in part (D-073):* periods are set by the user per category; the default deletes nothing automatically. Deletion mechanics stay Open. | Product owner and security/privacy review |
 | OQ-D9 | Which record wins when current state and history disagree (§5.3) | This spec, execution spec |
 | OQ-D10 | Backup encryption and key recovery; sync protocol. Options for the backup part drafted 14 Dec 2026 ([`NEXUS-BACKUP-ENCRYPTION-OPTIONS.md`](NEXUS-BACKUP-ENCRYPTION-OPTIONS.md), D-067); directions chosen 1A, 2A, 3A (D-068); algorithms, format and numbers Open | Product owner (choices), then security spec; sync in a later phase |
 
