@@ -95,7 +95,7 @@ None. Phase 2 is the plan's "workflow definition" phase in `packages/schema`, pe
 | --- | --- |
 | This container, Node 24.24.0, `pnpm run check` | Type-check, lint and format clean; **189 of 189 tests passed** (167 new in `packages/schema`, 22 from Phase 1) |
 | This container, Node 22, the CI command (`npx -p node@22 … pnpm install --frozen-lockfile && pnpm run check`) | **189 of 189 passed** |
-| GitHub CI, the pull request, Linux, Node 24 and 22 | Recorded in the pull request; see §9 |
+| GitHub CI, pull request #69, Linux, Node 24 and 22 | **Passed** (every check) |
 
 **What the tests cover (workflow spec §15):**
 
