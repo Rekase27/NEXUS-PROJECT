@@ -120,7 +120,7 @@ Phase 4 makes runs durable. A run is checkpointed in a store as it goes. After a
 | --- | --- | --- |
 | `pnpm run check` (typecheck, lint, format, all tests) | Linux, Node 24.24.0 and Node 22.24.0 | **362 of 362** tests pass on both (311 in Phase 3, plus 51) |
 | Storage conformance suite | memory and SQLite in Node; memory in Chromium and WebKit | **9 of 9** each (8 where the store keeps nothing across a restart) |
-| Interruption matrix, 33 cases (G1-4, G1-12) | memory store and SQLite store (closed and reopened) in Node; memory store in Chromium 158 | **33 of 33** on each, the same results as Node |
+| Interruption matrix, 33 cases (G1-4, G1-12) | memory store and SQLite store (closed and reopened) in Node; memory store in Chromium 158, and in CI Chromium 153 and WebKit 26.6 | **33 of 33** on each, the same results as Node |
 | Real `SIGKILL` of the worker, 20 points (every crash point, and G1-5's four) | Node, SQLite, real output folder | **20 of 20**: generation 2 takes over, recovers with approval, finishes; the POST arrived once; one file |
 | G1-5: 2 and 4 workers started at once, 8 rounds each | Node, child processes | One owner every round |
 | G1-5: paused owner; busy with no live holder (F1); dropped handle (F2); refused start | Node | All pass |
@@ -128,6 +128,7 @@ Phase 4 makes runs durable. A run is checkpointed in a store as it goes. After a
 | Recovery details | memory store | stale plan refused (`on_hold`, nothing written but the state change); crash while `starting` (D-055); crash while `recovering`; close as failed; a wrong result refused |
 | Storage low | memory and SQLite | refused before start with nothing written; paused before the next node; continued after approval once there was room; prompt texts and destinations; checked copy, no overwrite |
 | Run fixtures (G1-3), unchanged | Node 24, Chromium 158 | **74 of 74**, digest `sha256:44b0d9d4…`, the same as Phase 3 |
+| CI on pull request #72 (GitHub-hosted Linux) | `linux (24)`, `linux (22)`, `browsers` | **All passed.** In `browsers`: Chromium 153 and WebKit 26.6 each 74 of 74 fixtures with the same digest as Node, 3 of 3 definition hashes, the interruption matrix 33 of 33 (the same as Node), and the storage suite 8 of 8 |
 
 **The checks were themselves tested.** Seven deliberate breakages were each caught:
 
@@ -146,7 +147,7 @@ These match G1-5's own findings. Every breakage was reverted, and the tree was c
 **Measured (OQ-10, D-073 "measured in Phase 4"):** 500 runs of the test workflow in the SQLite store took 3.4 MB: about **6.9 KB per run**, or 361 bytes per journal event, at about 7.5 ms per run with `synchronous = FULL` (Node 24, Linux container). The 64 MiB reserve therefore holds the records of about 9,800 such runs. A single node output can be up to 10 MiB.
 
 **Not run here:**
-- WebKit runs in CI (the `browsers` job), not in this container.
+- WebKit ran in CI (the `browsers` job), not in this container.
 - macOS and Windows were not run in Phase 4. G1-5 passed there in Gate 1, and the product lock is the same mechanism.
 
 ## 5. Known limitations
