@@ -1,0 +1,202 @@
+# NEXUS Gate 2 Plan: a reliable single-runtime engine
+
+**Status:** Draft, 17 December 2026 (D-072), for the product owner's approval. Gate 2 hasn't started: each phase below needs the owner's approval before it begins (engineering rules §3, §11).
+**Purpose:** The "before" step of engineering rules §11 for Gate 2. It covers:
+- the starting point in the repository;
+- the work in each of the five phases;
+- the risks and dependencies;
+- the decisions the owner must make, and when.
+
+It expands implementation plan §5 and replaces none of it.
+
+**Labels:** **Approved**, **Proposed** and **Open** as in the specs (D-042). Anything this plan adds is Proposed until the owner approves it.
+
+---
+
+## 1. What Gate 2 delivers
+
+**Gate 2 passes when** (implementation plan §5):
+- a workflow using all five nodes runs end to end on the Node runtime;
+- it survives a crash at every fault point;
+- it leaves a complete and truthful history;
+- it passes every critical conformance test (T5).
+
+Ownership on one runtime is enforced by D-056, proved in G1-5.
+
+**The first runtime is Node on Linux** (Proposed, implementation plan §5): the container and CI can test it automatically. From Phase 3, the shared engine also runs its conformance fixtures in a browser engine, so the PWA (Gate 3a) gets the same engine rather than a port (D-039).
+
+**Not in Gate 2:**
+- the PWA user interface and the desktop app (Gate 3);
+- several devices working together (Gate 4);
+- AI (a track that starts after Gate 2);
+- scheduled triggers on a server (Gate 3b).
+
+## 2. Starting point (inspected 17 December 2026)
+
+- **The repository has no application code.** There is no `package.json`, `apps/` or `packages/` at the root. Only `docs/`, `proofs/`, `.github/` and the README exist.
+- **The specifications Gate 2 builds on are Approved:**
+  - workflow spec and connector spec (8 December 2026, superseded in part);
+  - execution, database and security specs, v1.0 (12 December 2026, D-048).
+- **Gate 1 evidence feeds Gate 2** (D-071):
+  - G1-1 adopted `better-sqlite3` (D-057), on two conditions: install without install scripts, and one writer per store;
+  - G1-3, G1-4 and G1-12 ran on a throwaway proof engine, and are repeated as Phase 3 and 4 acceptance tests (D-054);
+  - G1-5 is the ownership mechanism (D-056);
+  - G1-11 lifecycle (export, retention, deletion, snapshot) is a candidate for Phase 5.
+- **Proof code is not reused as product code.** The proofs are evidence; the product code is written fresh against the specs, with the proofs' checks as the bar to meet.
+- **CI:** one workflow exists, for proofs only. It uses read-only permissions, no third-party actions, and Node fetched with `npx`. macOS machines were not assigned on 15 December.
+
+## 3. The phases
+
+Each phase runs on its own branch with pull requests and ends with a completion report (engineering rules §11). The phase names follow ADR-0003 §5.
+
+### Phase 1: Repository foundation
+
+**Builds:**
+- a pnpm workspace;
+- strict TypeScript, Vitest, ESLint and Prettier;
+- empty typed packages: `schema`, `engine`, `nodes`, `storage`, `testing` (ADR-0003 §1);
+- `apps/worker` as an empty command-line entry point;
+- dependency-boundary checks;
+- CI on every pull request.
+
+**Boundary rules, enforced** (ADR-0003 §1):
+- `packages/*` may not import `apps/*`;
+- `engine` and `schema` may not import Node-only or browser-only APIs.
+
+The candidate is ESLint's own import restrictions, which add no extra dependency. A test proves that breaking a rule fails CI.
+
+**CI** (Proposed), in the same style as Gate 1:
+- read-only permissions and no third-party actions;
+- Node 24 and 22 on Linux on every pull request;
+- macOS and Windows weekly and by hand, so a missing macOS machine doesn't block pull requests.
+
+**Accepted when:**
+- a clean install from the lockfile works;
+- type-check, lint and tests pass locally and in CI;
+- a boundary violation fails;
+- no workflow, execution or storage logic exists.
+
+**Needs before it starts:** OQ-P2, the exact dependency list (§4.1).
+
+### Phase 2: Workflow definition (`packages/schema`)
+
+**Builds:**
+- the workflow JSON Schema;
+- an Ajv validator;
+- the node-manifest meta-schema;
+- templates per ADR-0004;
+- canonical JSON and the workflow hash;
+- the migration framework.
+
+**Accepted when:** the workflow spec §15 fixtures pass (valid, invalid, graph, template, node, migration, hash), and the format part of architecture proof 5 passes (D-039).
+
+**Needs before it starts:**
+- **OQ-5:** whether `retry.maxAttempts` above 3 is rejected at validation or capped. Recommendation: reject it, so a workflow never silently does less than it says.
+- Adding `ajv` as a dependency (named in ADR-0003).
+
+### Phase 3: Core engine (`packages/engine`, `packages/nodes`)
+
+**Builds:**
+- one node at a time, with branching, error ports and skipped branches;
+- capability checks, timeouts and cancellation;
+- retries within the cap of 3 (R3);
+- the eleven run states (D-046), and Run and Attempt IDs (ESR-3);
+- the five first-release nodes (T3), behind the connector contract.
+
+**Accepted when:**
+- the run fixtures pass in Node and in a browser engine (proofs 1 and 6, D-039);
+- G1-3 conformance passes again on product code;
+- no uncertain operation is ever retried blindly.
+
+**Needs before it starts:**
+- **OQ-4:** retry backoff, the total retry window and which errors count as transient. G1-12 assumed: 1 s then 2 s, a 30 s window, and statuses 408, 429, 500, 502, 503 and 504.
+- **OQ-6:** how a connector's `outcome` (`none`, `uncertain`, `applied`) maps to the run outcomes. G1-12 assumed: a POST answered with an error status is a known failure and is not retried.
+- **OQ-T1:** the browser test tool. Recommendation: Playwright's Chromium, as Gate 1 used; WebKit too if it runs in CI.
+- **OQ-9:** duplicate-submission identity and window.
+
+### Phase 4: Durable execution (`packages/storage`, SQLite adapter)
+
+**Builds:**
+- the storage-adapter contract and its conformance suite;
+- an in-memory adapter and the SQLite adapter (`better-sqlite3`, installed with install scripts skipped);
+- checkpoints, operation records, recovery and reconciliation (execution spec §8 to §11);
+- the D-056 ownership lock in the worker.
+
+**Accepted when:**
+- every fault point in testing standards §5.1 passes;
+- G1-4 and G1-12 pass again on product code;
+- the G1-5 checks pass against the worker.
+
+**Needs before it starts:**
+- **OQ-7:** safe-checkpoint compatibility and the recovery event model. Recommendation: take them from what G1-4 and G1-13 used, then approve.
+- **OQ-10:** resource limits and storage-full behaviour.
+- Adding `better-sqlite3` 13.2.0 as a dependency (adopted, D-057).
+
+### Phase 5: Storage and security foundation
+
+**Builds:**
+- migrations;
+- retention, export and import with review, and deletion that leaves no trace (G1-11 candidate);
+- redaction and audit events;
+- network protections (security spec §8: blocking server-side request forgery, file limits);
+- import review.
+
+**Accepted when:** the security spec §15 items that apply to the Node runtime pass.
+
+**Needs before it starts:**
+- the retention defaults per category;
+- the export format version.
+
+Backup is not in Gate 2's acceptance. Its encryption design waits on condition 3 (D-071) and a security review.
+
+## 4. Decisions for the owner
+
+### 4.1 Now, to start Phase 1 (OQ-P2): the dependency list
+
+These are development tools only; none ships to users. Versions were checked on the npm registry on 17 December 2026, and the exact versions are pinned in the lockfile.
+
+| Tool | Version | Why |
+| --- | --- | --- |
+| Node.js | 24 (22 also tested) | ADR-0003 |
+| pnpm | 12.x | ADR-0003. It blocks install scripts unless a package is allowed, which suits the G1-1 condition. |
+| TypeScript | **6.0.x, not 7.0** | **Finding:** TypeScript 7.0.2 is the newest, but `typescript-eslint` 8.76 supports only versions below 6.1, so lint would break. Move to 7 when `typescript-eslint` supports it. |
+| Vitest | 5.1.x | ADR-0003 |
+| ESLint, `@eslint/js` | 10.x | ADR-0003 |
+| `typescript-eslint` | 8.76.x | Type-aware lint for strict TypeScript |
+| Prettier | 3.10.x | ADR-0003 |
+| `@types/node` | 24.x | Types for `apps/worker` only |
+
+Nothing else is added. `ajv` (Phase 2) and `better-sqlite3` (Phase 4) are approved by name and are added in their own phases.
+
+### 4.2 Before Phase 2 to Phase 5
+
+| When | Decision | Recommendation |
+| --- | --- | --- |
+| Phase 2 | OQ-5: reject or cap `maxAttempts` above 3 | Reject at validation |
+| Phase 3 | OQ-4: retry values and transient errors | Adopt the G1-12 values as first-release defaults, tunable later |
+| Phase 3 | OQ-6: connector outcome mapping | Adopt the G1-12 mapping: `none` is a known failure, `uncertain` needs reconciliation or the user, `applied` is success |
+| Phase 3 | OQ-T1: browser test tool | Playwright Chromium (WebKit if available) |
+| Phase 3 | OQ-9: duplicate-submission identity | Workflow ID, trigger, and a time window; options to be drafted |
+| Phase 4 | OQ-7, OQ-10 | Options to be drafted from the Gate 1 candidates |
+| Phase 5 | Retention defaults; export format version | Options to be drafted |
+
+**Settings that are yours (not mine):** making the Phase 1 CI check required before merging into `main`, in repository Settings, then Branches.
+
+## 5. Risks
+
+| Risk | Effect | Mitigation |
+| --- | --- | --- |
+| Tool versions move fast (TypeScript 7 already) | Upgrades break lint or tests | Pin in the lockfile; upgrade deliberately, one tool at a time |
+| Native SQLite binary on install | Install fails where no C++ toolchain exists (G1-1 on Windows) | Skip install scripts; use the shipped binary; CI on all three systems |
+| Engine drifts between Node and browser | The PWA behaves differently | Conformance fixtures in both from Phase 3 (D-039) |
+| macOS CI machines unavailable | Desktop evidence gaps | Linux and Windows on every pull request; macOS weekly and before each phase report |
+| Open values (OQ-4, OQ-6, OQ-10) decided late | Phase 3 or 4 stalls | Decide each before its phase starts (§4.2) |
+| The PWA move (D-050) still to do | Data stored under the old address would be lost | Not affected in Gate 2 (no PWA); do it before Gate 3a holds real data |
+
+## 6. Order
+
+Phases run in order, each with its own approval and report:
+
+**1 → 2 → 3 → 4 → 5 → the Gate 2 completion report.**
+
+The owner's device checks (D-071 conditions 1 to 3) can run alongside, since Gate 2 holds no real user data.

@@ -104,6 +104,8 @@ The phase names follow ADR-0003 §5, whose spec gates still apply. Each phase st
 | **4. Durable execution** | `packages/storage` contract and conformance suite; the SQLite adapter; checkpoints, operation records, recovery, reconciliation (execution spec §8 to §11) | Database spec; G1-1, G1-4, G1-12 passed | Every fault point in testing standards §5.1 passes; DB-P1 adopted |
 | **5. Storage and security foundation** | Migrations, retention, export and import, redaction, audit events, network protections, import review | Security spec; threat model | Security spec §15 items that apply to this runtime pass |
 
+**Detailed plan:** [`NEXUS-GATE-2-PLAN.md`](NEXUS-GATE-2-PLAN.md) (Draft, D-072).
+
 **Gate 2 passes when:** a workflow using all five nodes runs end to end on the Node runtime, survives a crash at every fault point, leaves a complete and truthful history, and passes every critical conformance test (T5). Ownership on one runtime is enforced by the mechanism G1-5 selects.
 
 ## 6. Gate 3: platform adapters, in stages
