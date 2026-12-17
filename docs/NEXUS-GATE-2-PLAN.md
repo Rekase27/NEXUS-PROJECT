@@ -1,6 +1,6 @@
 # NEXUS Gate 2 Plan: a reliable single-runtime engine
 
-**Status:** Draft, 17 December 2026 (D-072), for the product owner's approval. Gate 2 hasn't started: each phase below needs the owner's approval before it begins (engineering rules §3, §11).
+**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's open values are reviewed in §4.4, for the owner's decision. Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
 **Purpose:** The "before" step of engineering rules §11 for Gate 2. It covers:
 - the starting point in the repository;
 - the work in each of the five phases;
@@ -172,13 +172,106 @@ Nothing else is added. `ajv` (Phase 2) and `better-sqlite3` (Phase 4) are approv
 
 | When | Decision | Recommendation |
 | --- | --- | --- |
-| Phase 2 | OQ-5: reject or cap `maxAttempts` above 3 | Reject at validation |
+| Phase 2 | OQ-5: reject or cap `maxAttempts` above 3 | **Decided: reject, with a diagnosed error (§4.3)** |
 | Phase 3 | OQ-4: retry values and transient errors | Adopt the G1-12 values as first-release defaults, tunable later |
 | Phase 3 | OQ-6: connector outcome mapping | Adopt the G1-12 mapping: `none` is a known failure, `uncertain` needs reconciliation or the user, `applied` is success |
 | Phase 3 | OQ-T1: browser test tool | Playwright Chromium (WebKit if available) |
-| Phase 3 | OQ-9: duplicate-submission identity | Workflow ID, trigger, and a time window; options to be drafted |
+| Phase 3 | OQ-9: duplicate-submission identity | ~~Workflow ID, trigger and a time window~~ **withdrawn** (conflicts with EX-14); see §4.4 |
 | Phase 4 | OQ-7, OQ-10 | Options to be drafted from the Gate 1 candidates |
-| Phase 5 | Retention defaults; export format version | Options to be drafted |
+| Phase 4, 5 | Storage full; retention; export format version | **Decided (§4.3)** |
+
+### 4.3 Owner decisions, 17 December 2026 (Approved, D-073)
+
+**Phase 2 (OQ-5): reject, and diagnose the error the Handover's way.**
+A workflow with `retry.maxAttempts` above 3 is **rejected at validation**, never silently capped. The rejection is reported the way the Handover's approved failure architecture requires (EX-01, EX-02, explainable failure diagnosis):
+- a **structured error**, not only a message: the workflow, node, field, rule broken, and the value found. This is the "failure fingerprint" the AI Supervisor will use later.
+- a **plain-language explanation** that separates what was found from what to do. For example: "this node asks for 5 tries; the most allowed is 3; set 3 or fewer".
+- a **cause category:** a validation rejection is always "likely workflow problem", with the evidence shown.
+- **it works without AI.** Deterministic workflows stay usable without AI (T5), so the validator's own report is complete. When the AI Supervisor track arrives, it may explain the report further but can never override the rejection: the deterministic checks decide (EX-02 risk gate).
+
+Every Phase 2 validation error follows this same shape, not only this one.
+
+**Phase 4 (OQ-D7, in part): storage full.**
+When storage is full or nearly full:
+1. NEXUS **stops starting consequential work.** It keeps the records needed to reconcile active or uncertain operations (Handover: "if critical persistence fails, stop dispatching consequential work"). Nothing is deleted to make room.
+2. It then **prompts the user to move or back up data** to a destination the user chooses:
+   - **local storage:** another folder or drive on the same machine;
+   - **a cloud service in the user's own account:** iCloud Drive, or Google (Google Drive, or the user's own Google Cloud storage);
+   - **the user's own server (VPS).**
+
+This follows the Handover's approved backup directions (Group G: G1 A user-owned destinations, G2 B local plus optional separate destination). NEXUS hosts no storage. Each destination's availability and permissions are disclosed. Moved or backed-up data is protected as D-068 decided.
+
+**In Gate 2:**
+- full and near-full detection, the safe stop, and the prompt are built and tested on Node;
+- the local-folder destination is built;
+- the cloud and server destinations are **Gate 3 work**, because connecting an account needs its own approval (Group G boundary).
+
+The reserve size and the "nearly full" threshold stay Open (measured in Phase 4).
+
+**Phase 5 (OQ-D8, in part): how long data is kept is up to the user.**
+Retention is set by the user, per category (EX-13: execution history, diagnostics, workflow definitions, outputs and files, AI memories), because the user can keep copies in local storage, a cloud or their own server.
+- **Default: keep everything** until the user chooses otherwise. NEXUS deletes nothing automatically by default.
+- **Always kept, whatever the setting:** records needed to reconcile an active or uncertain run (database spec §3, Approved).
+- **Before the user shortens retention,** NEXUS offers a backup first.
+
+**Phase 5: export format version (recommended, owner said "do whatever is recommended").**
+- The package is canonical JSON with a manifest that gives `format: "nexus-export"` and `formatVersion: "1.0"`, and a SHA-256 checksum per part. This is the G1-11 candidate, which passed on Node and in Chromium.
+- **Major version** changes when an older NEXUS couldn't read the package correctly. An older NEXUS **refuses** a newer major version with a clear message.
+- **Minor version** adds only optional fields. An older NEXUS imports a newer minor version and **warns** that some details may be dropped.
+- Newer NEXUS versions import every older version, upgrading it through the migration framework (Phase 2).
+- Secrets and device-trust material are never in an export (G3 A).
+
+### 4.4 Phase 3 decisions: review for the owner
+
+The owner asked for these to be checked and reviewed back before deciding. They are checked against the Handover's Approved rules R1 to R4 and EX-14, and the Gate 1 evidence (G1-12). **None is decided yet.**
+
+**OQ-4: retry timing and which errors are worth retrying.**
+- **Approved (R3):** at most 2 automatic retries after the first try (3 in total); exponential backoff; a maximum total retry window; retry only errors explicitly classed as temporary; a connector may be stricter. Retry only when R2 allows it: the action was proven not sent, or it is proven safe to repeat.
+- **Recommendation:** the G1-12 values as first-release defaults:
+  - waits of 1 s, then 2 s;
+  - 30 s total;
+  - temporary means: the connection failed before anything was sent; or HTTP 408, 429, 500, 502, 503, 504;
+  - honour a server's `Retry-After` if it fits inside the 30 s.
+- **Effect:** the numbers can be tuned later per connector. They are only the ceiling's defaults.
+
+**OQ-6: what counts as "definitely failed" versus "unsure".**
+
+The connector reports `none`, `uncertain` or `applied`. The Approved outcomes are R1's:
+- **not sent;**
+- **sent;**
+- **succeeded;**
+- **failed, known:** "failure is confirmed and there is no unresolved side effect";
+- **uncertain;**
+- **cancelled before sending.**
+
+Recommended mapping:
+
+| Connector reports | Before sending | After sending |
+| --- | --- | --- |
+| `none` | Not sent (may retry if temporary) | Failed, known |
+| `applied` | (impossible) | Succeeded, or failed with the effect applied: no retry |
+| `uncertain` | (impossible) | Uncertain: check with the service (R4); if still unclear, pause and ask the user |
+
+**Review finding: one Gate 1 assumption doesn't fit R1.** G1-12 assumed that a POST answered with an error status is "failed, known". R1 requires *no unresolved side effect* for "failed, known", but a 5xx answer doesn't prove the request had no effect.
+
+**Recommendation:**
+- 4xx answers, except 408 and 429, are **failed, known**;
+- a 5xx answer to a request not proven safe to repeat is **uncertain**: check with the service, or else pause and ask.
+
+This is safer than G1-12, and it means more "did this happen?" questions for the user (G1-12 finding F2).
+
+**OQ-9 (EX-14): recognising a repeated tap of the same run.**
+- **Approved (EX-14):** protection is scoped to the same submission, *not* the workflow; "run again" creates a new run; a running workflow doesn't block an intentional new run.
+- **Correction to §4.2:** its earlier "workflow ID, trigger and a time window" recommendation scoped by workflow, which EX-14 rules out. It is withdrawn.
+- **Recommendation:**
+  - each press of **Run** creates a **submission ID** on the device, saved before the request is sent, so a reload resends the same ID;
+  - the engine keeps one run per submission ID, and a repeat gets the existing run back;
+  - **Run again** makes a new submission ID;
+  - no time window is needed, because the ID itself is unique. This avoids inventing a number, which EX-14 says not to do.
+
+**OQ-T1: the browser used for testing.**
+- **Recommendation:** add **Playwright** (a development dependency) to run the engine's conformance fixtures in **Chromium and WebKit** in CI. WebKit is the engine behind Safari, so it's the closest automated check for the iPad and iPhone, though not identical. Gate 1 used Chromium only.
+- **Effect:** one more dependency, installed only in the Phase 3 CI job.
 
 **Settings that are yours (not mine):** making the Phase 1 CI check required before merging into `main`, in repository Settings, then Branches.
 
