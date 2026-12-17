@@ -223,7 +223,7 @@ Retention is set by the user, per category (EX-13: execution history, diagnostic
 
 ### 4.4 Phase 3 decisions: review for the owner
 
-The owner asked for these to be checked and reviewed back before deciding. They are checked against the Handover's Approved rules R1 to R4 and EX-14, and the Gate 1 evidence (G1-12). **None is decided yet.**
+**Approved by the owner, 17 December 2026 (D-075): all four recommendations below.** The owner asked for these to be checked and reviewed back before deciding. They are checked against the Handover's Approved rules R1 to R4 and EX-14, and the Gate 1 evidence (G1-12). ~~None is decided yet.~~ Decided: D-075.
 
 **OQ-4: retry timing and which errors are worth retrying.**
 - **Approved (R3):** at most 2 automatic retries after the first try (3 in total); exponential backoff; a maximum total retry window; retry only errors explicitly classed as temporary; a connector may be stricter. Retry only when R2 allows it: the action was proven not sent, or it is proven safe to repeat.
