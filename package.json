@@ -1,7 +1,7 @@
 {
   "name": "nexus",
   "private": true,
-  "description": "NEXUS monorepo (Gate 2, Phase 1: repository foundation). No workflow, execution or storage logic yet.",
+  "description": "NEXUS monorepo (Gate 2). Workflow definition, engine and nodes; durable storage comes in Phase 4.",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -13,7 +13,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "tsc -b && vitest run",
-    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test"
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test",
+    "build": "tsc -b",
+    "test:browsers": "tsc -b && node packages/testing/scripts/browser-conformance.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -24,6 +26,7 @@
     "@nexus/testing": "workspace:*",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
+    "playwright": "1.63.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",

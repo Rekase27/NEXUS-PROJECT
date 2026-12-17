@@ -28,7 +28,8 @@
           "additionalProperties": false,
           "properties": {
             "left": {
-              "x-nexus-template": true
+              "x-nexus-template": true,
+              "x-nexus-missing": "marker"
             },
             "operator": {
               "enum": [
@@ -51,7 +52,8 @@
               ]
             },
             "right": {
-              "x-nexus-template": true
+              "x-nexus-template": true,
+              "x-nexus-missing": "marker"
             }
           },
           "if": {

@@ -13,6 +13,7 @@ import { problem, type Problem } from './problems.js';
 import type { CompiledValidator, NodeManifest, NodeRegistry } from './registry.js';
 import { checkCapabilities } from './requirements.js';
 import { isForbiddenHeader, isSecretHeaderName, isSecretName } from './secrets.js';
+import { walkStrings } from './config-walk.js';
 import { hasTemplate, parseTemplate, TemplateSyntaxError } from './template.js';
 import { translateSchemaErrors } from './translate.js';
 
@@ -489,63 +490,6 @@ function ancestors(id: string, edges: Edge[]): Set<string> {
   }
   found.delete(id);
   return found;
-}
-
-interface SchemaNode {
-  readonly [key: string]: unknown;
-}
-
-/** The sub-schemas that describe property `key` of an object, looking through allOf, if/then/else and the like. */
-function propertySchemas(schema: SchemaNode, key: string): SchemaNode[] {
-  const out: SchemaNode[] = [];
-  const props = schema['properties'];
-  if (isPlainObject(props) && isPlainObject(props[key])) out.push(props[key]);
-  else if (isPlainObject(schema['additionalProperties'])) out.push(schema['additionalProperties']);
-  for (const branch of subSchemas(schema)) out.push(...propertySchemas(branch, key));
-  return out;
-}
-
-function itemSchemas(schema: SchemaNode): SchemaNode[] {
-  const out: SchemaNode[] = isPlainObject(schema['items']) ? [schema['items']] : [];
-  for (const branch of subSchemas(schema)) out.push(...itemSchemas(branch));
-  return out;
-}
-
-function subSchemas(schema: SchemaNode): SchemaNode[] {
-  const out: SchemaNode[] = [];
-  for (const k of ['allOf', 'anyOf', 'oneOf']) {
-    const list = schema[k];
-    if (Array.isArray(list)) out.push(...list.filter(isPlainObject));
-  }
-  for (const k of ['then', 'else']) if (isPlainObject(schema[k])) out.push(schema[k]);
-  return out;
-}
-
-/** Calls `visit` for every string in a config, saying whether its field takes templates. */
-function walkStrings(
-  value: unknown,
-  schemas: SchemaNode[],
-  path: string,
-  inTemplate: boolean,
-  visit: (text: string, path: string, template: boolean) => void,
-): void {
-  const template = inTemplate || schemas.some((s) => s['x-nexus-template'] === true);
-  if (typeof value === 'string') {
-    visit(value, path, template);
-  } else if (Array.isArray(value)) {
-    const items = schemas.flatMap(itemSchemas);
-    value.forEach((v, i) => walkStrings(v, items, `${path}/${i}`, template, visit));
-  } else if (isPlainObject(value)) {
-    for (const [k, v] of Object.entries(value)) {
-      walkStrings(
-        v,
-        schemas.flatMap((s) => propertySchemas(s, k)),
-        pointer(...path.split('/').slice(1), k),
-        template,
-        visit,
-      );
-    }
-  }
 }
 
 function checkReferences(

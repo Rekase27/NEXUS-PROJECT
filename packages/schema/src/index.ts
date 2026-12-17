@@ -19,6 +19,8 @@ export const packageInfo: PackageInfo = {
   platformNeutral: true,
 };
 
+export { resolveConfig, walkStrings } from './config-walk.js';
+export type { SchemaNode } from './config-walk.js';
 export { canonicalize, CanonicalizationError, definitionHash, sha256Hex } from './canonical.js';
 export {
   CURRENT_SCHEMA_VERSION,
@@ -36,7 +38,7 @@ export type {
   SchemaSupport,
   SchemaVersion,
 } from './migrate.js';
-export { getAtPointer, pointer } from './pointer.js';
+export { getAtPointer, isPlainObject, pointer } from './pointer.js';
 export { problem } from './problems.js';
 export type { Problem, ValidationCode } from './problems.js';
 export { defaultRegistry, NodeRegistry, RegistryError } from './registry.js';

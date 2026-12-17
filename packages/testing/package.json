@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@nexus/engine": "workspace:*",
+    "@nexus/nodes": "workspace:*",
     "@nexus/schema": "workspace:*",
     "@nexus/storage": "workspace:*"
   }

@@ -2,5 +2,10 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist", "tsBuildInfoFile": "dist/.tsbuildinfo" },
   "include": ["src"],
-  "references": [{ "path": "../schema" }, { "path": "../engine" }, { "path": "../storage" }]
+  "references": [
+    { "path": "../schema" },
+    { "path": "../engine" },
+    { "path": "../nodes" },
+    { "path": "../storage" }
+  ]
 }
