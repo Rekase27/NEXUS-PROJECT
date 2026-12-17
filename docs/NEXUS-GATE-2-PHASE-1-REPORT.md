@@ -58,7 +58,8 @@ None. The layout is ADR-0003 §1. `apps/pwa` and `apps/desktop` are not created 
 | This container, Node 22.24.0, clean build | **22 of 22 passed** |
 | GitHub CI, pull request #66, Linux, Node 24 | Passed |
 | GitHub CI, pull request #66, Linux, Node 22 | Passed |
-| macOS and Windows | Run by hand after merge (see §7) |
+| GitHub CI, run by hand on `main`, 17 December 2026: Windows, Node 24 and 22 | **Failed at the format check only.** Git on the Windows machine checked files out with Windows line endings (CRLF), so Prettier flagged all 30 files. Type-check and lint had passed. Fixed with `.gitattributes` (LF on every system); rerun below |
+| macOS, same run | **Not run:** no macOS machine was assigned (as on 15 December) |
 
 **What the 22 tests cover:**
 - 11 boundary cases refused:
@@ -101,7 +102,7 @@ None. The layout is ADR-0003 §1. `apps/pwa` and `apps/desktop` are not created 
 | No workflow, execution or storage logic exists | **Passed** |
 | ADR-0003 §5 scope: tooling, CI, package skeletons with enforced rules, at least one passing test | **Passed** |
 
-**Failed:** none. macOS and Windows: started by hand once this is in `main`; results to be added.
+**Failed:** none on Linux. Windows first failed on line endings: a checkout setting, not the code (§4). It was fixed by adding `.gitattributes`. macOS: waiting for a GitHub machine.
 
 ## 8. Deviations
 
