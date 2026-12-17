@@ -94,6 +94,6 @@ export default tseslint.config(
   {
     // Build-time scripts run in Node.
     files: ['packages/*/scripts/**/*.mjs'],
-    languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
+    languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
   },
 );

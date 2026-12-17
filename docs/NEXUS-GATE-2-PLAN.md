@@ -1,6 +1,6 @@
 # NEXUS Gate 2 Plan: a reliable single-runtime engine
 
-**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
+**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). **Phase 3 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-3-REPORT.md), D-077). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
 **Purpose:** The "before" step of engineering rules §11 for Gate 2. It covers:
 - the starting point in the repository;
 - the work in each of the five phases;
@@ -115,6 +115,8 @@ The candidate is ESLint's own import restrictions, which add no extra dependency
 - **OQ-6:** how a connector's `outcome` (`none`, `uncertain`, `applied`) maps to the run outcomes. G1-12 assumed: a POST answered with an error status is a known failure and is not retried.
 - **OQ-T1:** the browser test tool. Recommendation: Playwright's Chromium, as Gate 1 used; WebKit too if it runs in CI.
 - **OQ-9:** duplicate-submission identity and window.
+
+**Result (D-077):** built, 17 December 2026. The run fixtures pass in Node, Chromium and WebKit with the same digest, G1-3 passes again on product code, and no uncertain operation is retried ([report](NEXUS-GATE-2-PHASE-3-REPORT.md)).
 
 ### Phase 4: Durable execution (`packages/storage`, SQLite adapter)
 

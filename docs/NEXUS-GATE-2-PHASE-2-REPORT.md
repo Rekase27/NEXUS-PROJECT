@@ -1,6 +1,6 @@
 # NEXUS Gate 2, Phase 2 Completion Report: workflow definition
 
-**Status:** Built, 17 December 2026, for the product owner's review (D-076). Phase 2 was approved to start with `ajv` (D-075).
+**Status:** Built, 17 December 2026, for the product owner's review (D-076). Phase 2 was approved to start with `ajv` (D-075). The items left for Phase 3 (the browser hash test, the run-time graph fixtures) were completed there ([report](NEXUS-GATE-2-PHASE-3-REPORT.md), D-077).
 **Format:** engineering rules §11.
 
 ---

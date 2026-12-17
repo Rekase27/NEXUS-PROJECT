@@ -1,7 +1,9 @@
 # NEXUS checks (Gate 2). Type-check, lint, format check and tests on every pull
 # request and every push to main, on Linux with Node 24 and 22. macOS and
 # Windows run weekly and by hand, so a missing macOS machine never blocks a
-# pull request (Gate 2 plan §3, Phase 1). No third-party actions; read-only.
+# pull request (Gate 2 plan §3, Phase 1). The run fixtures also run in Chromium
+# and WebKit and must match Node (Phase 3; OQ-T1). No third-party actions;
+# read-only.
 name: Checks
 
 on:
@@ -37,6 +39,24 @@ jobs:
         run: |
           npx -y -p node@${{ matrix.node }} -p pnpm@12.29.0 -c \
             'node -v && pnpm -v && pnpm install --frozen-lockfile && pnpm run check'
+
+  browsers:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out this commit
+        shell: bash
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Run the fixtures in Chromium and WebKit and compare with Node
+        shell: bash
+        run: |
+          npx -y -p node@24 -p pnpm@12.29.0 -c \
+            'node -v && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium webkit && pnpm run test:browsers --browsers chromium,webkit'
 
   platforms:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
