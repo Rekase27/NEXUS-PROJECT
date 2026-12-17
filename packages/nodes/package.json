@@ -1,0 +1,17 @@
+{
+  "name": "@nexus/nodes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The five first-release node implementations (Phase 3).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@nexus/engine": "workspace:*",
+    "@nexus/schema": "workspace:*"
+  }
+}

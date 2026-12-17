@@ -1,0 +1,6 @@
+docs/
+proofs/
+pnpm-lock.yaml
+**/dist/
+README.md
+CLAUDE.md

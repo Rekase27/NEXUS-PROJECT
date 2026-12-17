@@ -1,0 +1,62 @@
+# NEXUS checks (Gate 2). Type-check, lint, format check and tests on every pull
+# request and every push to main, on Linux with Node 24 and 22. macOS and
+# Windows run weekly and by hand, so a missing macOS machine never blocks a
+# pull request (Gate 2 plan §3, Phase 1). No third-party actions; read-only.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24', '22']
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out this commit
+        shell: bash
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Install from the lockfile and run every check (Node ${{ matrix.node }})
+        shell: bash
+        run: |
+          npx -y -p node@${{ matrix.node }} -p pnpm@12.29.0 -c \
+            'node -v && pnpm -v && pnpm install --frozen-lockfile && pnpm run check'
+
+  platforms:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+        node: ['24', '22']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Check out this commit
+        shell: bash
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Install from the lockfile and run every check (Node ${{ matrix.node }})
+        shell: bash
+        run: |
+          npx -y -p node@${{ matrix.node }} -p pnpm@12.29.0 -c \
+            'node -v && pnpm -v && pnpm install --frozen-lockfile && pnpm run check'
