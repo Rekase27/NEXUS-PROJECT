@@ -2,14 +2,18 @@
   "name": "@nexus/worker",
   "version": "0.0.0",
   "private": true,
-  "description": "Headless Node runtime and command-line interface (ADR-0002). Empty entry point in Phase 1.",
+  "description": "Headless Node runtime and command-line interface (ADR-0002): durable runs, recovery and one owner per data folder.",
   "type": "module",
   "bin": {
     "nexus-worker": "./dist/main.js"
   },
   "dependencies": {
     "@nexus/engine": "workspace:*",
+    "@nexus/nodes": "workspace:*",
     "@nexus/schema": "workspace:*",
     "@nexus/storage": "workspace:*"
+  },
+  "devDependencies": {
+    "@nexus/testing": "workspace:*"
   }
 }

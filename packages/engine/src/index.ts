@@ -6,7 +6,7 @@ import type { PackageInfo } from '@nexus/schema';
 
 export const packageInfo: PackageInfo = {
   name: '@nexus/engine',
-  phase: 3,
+  phase: 4,
   purpose: 'Platform-neutral workflow engine',
   platformNeutral: true,
 };
@@ -17,8 +17,18 @@ export {
   EngineConfigError,
   MAX_VALUE_BYTES,
   PersistenceError,
+  RuntimeStop,
+  StorageLowError,
 } from './engine.js';
-export type { Engine, EngineOptions, SubmitRequest } from './engine.js';
+export type {
+  Engine,
+  EngineOptions,
+  FaultPoint,
+  InspectResult,
+  RecoveryPlan,
+  Resolution,
+  SubmitRequest,
+} from './engine.js';
 export { errorOutput, internalError, nexusError } from './errors.js';
 export type { ErrorExtras } from './errors.js';
 export { project } from './journal.js';

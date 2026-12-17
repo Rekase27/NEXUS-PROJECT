@@ -1,11 +1,13 @@
 /**
- * The workflow engine: one node at a time, in one runtime (Gate 2 Phase 3).
+ * The workflow engine: one node at a time, in one runtime (Gate 2 Phases 3 and 4).
  *
- * Follows execution spec §5 to §7, §10 and §12, with D-075 (OQ-4, OQ-6,
- * OQ-9). Durable stores, interruption and recovery are Phase 4: here the
- * engine runs a queued run to a stop and never resumes one.
+ * Follows execution spec §5 to §12, with D-075 (OQ-4, OQ-6, OQ-9) and D-078
+ * (OQ-7, OQ-10): runs are checkpointed in the store, and an interrupted run
+ * continues only through inspection, reconciliation and the user's approval.
  */
+import type { StorageHealth } from '@nexus/storage';
 import {
+  canonicalize,
   definitionHash,
   isPlainObject,
   isSecretHeaderName,
@@ -14,6 +16,7 @@ import {
   resolveConfig,
   resolveSideEffects,
   ruleApplies,
+  sha256Hex,
   validateWorkflow,
   type NodeManifest,
   type NodeRegistry,
@@ -29,6 +32,8 @@ import type {
   AbortReason,
   Adapters,
   Clock,
+  FileIntent,
+  FileVerification,
   IdSource,
   JsonValue,
   Logger,
@@ -60,6 +65,16 @@ export interface EngineOptions {
    * ASSUMPTION: 5 seconds; the value is Open.
    */
   readonly stopGraceMs?: number;
+  /**
+   * Test-only: called at the fault points of testing standards §5.1. A hook
+   * that throws `RuntimeStop` stops the engine there, as a crash would.
+   */
+  readonly faultHook?: (
+    point: FaultPoint,
+    at: { runId: string; nodeId?: string },
+  ) => void | Promise<void>;
+  /** Check storage health before a run starts and before each node (OQ-10, D-073). Default true. */
+  readonly checkStorage?: boolean;
   /** Where node logs go. Values under secret-looking keys are redacted first. */
   readonly logSink?: (entry: {
     level: 'info' | 'warn';
@@ -77,14 +92,94 @@ export interface SubmitRequest {
   readonly submissionId: string;
 }
 
+/**
+ * Testing standards §5.1. `op-dispatched` is raised by the test adapters, when
+ * a request arrives. `before-send` (G1-5) falls between the dispatch record and
+ * the last ownership check.
+ */
+export type FaultPoint =
+  | 'run-created'
+  | 'node-started'
+  | 'op-intent'
+  | 'before-send'
+  | 'op-dispatched'
+  | 'node-result'
+  | 'next-node';
+
+/** What a recovery would do (OQ-7). Approval binds to `planId` (T5). */
+export interface RecoveryPlan {
+  readonly definitionHash: string;
+  /** Nodes whose results are kept: they never run again. */
+  readonly completed: readonly string[];
+  /** Nodes that started and left no effect: they run again from the start. */
+  readonly rerun: readonly string[];
+  /** Nodes that haven't started. */
+  readonly notStarted: readonly string[];
+  readonly operations: readonly {
+    readonly opId: string;
+    readonly nodeId: string;
+    readonly state: string;
+  }[];
+  readonly attempts: number;
+}
+
+export type InspectResult =
+  | { readonly state: 'awaiting_approval'; readonly planId: string; readonly plan: RecoveryPlan }
+  | {
+      /** `on_hold` when a paused run can't continue as it is: the run stays paused. */
+      readonly state: 'needs_attention' | 'on_hold';
+      readonly reason: string;
+      readonly uncertain: readonly string[];
+    };
+
+export type Resolution =
+  /** The user confirms the effect happened. `output` is the node's result, checked against its output schema. */
+  | {
+      readonly opId: string;
+      readonly decision: 'applied';
+      readonly output: JsonValue;
+      /** The node's output port; default `main`. */
+      readonly port?: string;
+      readonly note?: string;
+    }
+  /** The user confirms it didn't happen: the node runs again in the recovery. */
+  | { readonly opId: string; readonly decision: 'not_applied'; readonly note?: string }
+  /** The user closes the run as failed. */
+  | { readonly decision: 'fail_run'; readonly note?: string };
+
 export interface Engine {
   /** Steps 1 and 2: accept and persist the run (`queued`). A repeated submission ID returns the existing run. */
   submit(request: SubmitRequest): Promise<{ runId: string; duplicate: boolean }>;
-  /** Steps 3 to 11: runs a queued run until it stops. */
+  /** Steps 3 to 11: runs a queued run until it stops. Throws `StorageLowError` if storage is low (OQ-10). */
   execute(runId: string): Promise<RunView>;
   /** Requests cancellation (execution spec §12.1). */
   cancel(runId: string): Promise<void>;
   load(runId: string): Promise<RunView>;
+  /**
+   * Execution spec §11.1: on startup, before anything else. Every run that was
+   * `starting`, `running` or `recovering` stopped without a known outcome: it
+   * becomes `interrupted`. Returns those runs and the queued ones.
+   */
+  startup(): Promise<{ runId: string; from: string }[]>;
+  /** §11.2 steps 1 to 4: inspect, reconcile and verify; then propose a plan, or stop for the user. */
+  inspect(runId: string): Promise<InspectResult>;
+  /** §11.2 steps 5 to 7: the user approves that exact plan; the run continues in a new attempt. */
+  approve(runId: string, planId: string): Promise<RunView>;
+  /** §10.5 step 5 and §6.2: the user settles an uncertain operation, or closes the run. */
+  resolve(runId: string, resolution: Resolution): Promise<RunView>;
+}
+
+/** Storage is low: no new work starts (OQ-10, D-073). The run stays queued. */
+export class StorageLowError extends Error {
+  override readonly name = 'StorageLowError';
+  constructor(readonly health: StorageHealth) {
+    super(`No new work starts: ${health.reason ?? 'storage is low'}`);
+  }
+}
+
+/** Test-only: thrown by a fault hook to stop the engine where it is, as a crash would. */
+export class RuntimeStop extends Error {
+  override readonly name = 'RuntimeStop';
 }
 
 export class EngineConfigError extends Error {
@@ -141,6 +236,10 @@ const SAFE_STATES_FOR_NEXT: ReadonlySet<string> = new Set(['succeeded', 'failed'
 
 export function createEngine(options: EngineOptions): Engine {
   const { store, registry, clock, ids } = options;
+  const checkStorage = options.checkStorage ?? true;
+  const fault = async (point: FaultPoint, at: { runId: string; nodeId?: string }) => {
+    await options.faultHook?.(point, at);
+  };
   const policy = checkPolicy(options.policy ?? DEFAULT_RETRY_POLICY);
   const stopGraceMs = options.stopGraceMs ?? 5000;
   const capabilities = new Set(options.capabilities);
@@ -218,6 +317,7 @@ export function createEngine(options: EngineOptions): Engine {
     } catch (error) {
       throw new PersistenceError('The run store refused the new run; nothing ran.', error);
     }
+    if (result.created) await fault('run-created', { runId: result.runId });
     return { runId: result.runId, duplicate: !result.created };
   }
 
@@ -241,6 +341,11 @@ export function createEngine(options: EngineOptions): Engine {
     const view = await load(runId);
     if (view.state !== 'queued')
       throw new Error(`execute() needs a queued run; ${runId} is ${view.state}.`);
+    // OQ-10: no new work starts while storage is low. Nothing is written.
+    if (checkStorage) {
+      const health = await store.health();
+      if (!health.ok) throw new StorageLowError(health);
+    }
     const run: ActiveRun = {};
     active.set(runId, run);
     try {
@@ -363,6 +468,20 @@ export function createEngine(options: EngineOptions): Engine {
         });
         return;
       }
+      // OQ-10 (D-073): while storage is low, no further node starts. The run
+      // pauses at this node boundary and continues through recovery.
+      if (checkStorage) {
+        const health = await store.health();
+        if (!health.ok) {
+          await persist(runId, [
+            { type: 'storage.low', health: health as unknown as JsonValue, at: clock.now() },
+          ]);
+          await setState(runId, 'on_hold', {
+            reason: `Paused before "${ready.node.name}": ${health.reason ?? 'storage is low'} Free some space or move your data, then continue.`,
+          });
+          return;
+        }
+      }
       const outcome = await runNode(
         runId,
         attemptId,
@@ -374,6 +493,7 @@ export function createEngine(options: EngineOptions): Engine {
         run,
       );
       if (outcome === 'stop') return;
+      await fault('next-node', { runId, nodeId: ready.node.id });
     }
   }
 
@@ -527,6 +647,7 @@ export function createEngine(options: EngineOptions): Engine {
       await persist(runId, [
         { type: 'node.started', nodeId: node.id, attemptId, nodeAttempt: attempt, at: clock.now() },
       ]);
+      await fault('node-started', { runId, nodeId: node.id });
       const view = await load(runId);
       const scope = scopeFor(runId, attemptId, startedAt, wf, view, input);
       const nodeInput: JsonValue =
@@ -544,6 +665,7 @@ export function createEngine(options: EngineOptions): Engine {
         remainingMs,
         run,
       );
+      await fault('node-result', { runId, nodeId: node.id });
       const after = await load(runId);
       const myOps = opIds
         .map((id) => after.ops[id])
@@ -822,6 +944,7 @@ export function createEngine(options: EngineOptions): Engine {
           },
         ]);
         opIds.push(opId);
+        await fault('op-intent', { runId, nodeId: node.id });
         let dispatched = false;
         return {
           opId,
@@ -830,6 +953,17 @@ export function createEngine(options: EngineOptions): Engine {
             dispatched = true;
             anyDispatched = true;
             await persist(runId, [{ type: 'op.dispatched', opId, at: clock.now() }]);
+            await fault('before-send', { runId, nodeId: node.id });
+            // D-056 part 4: the owner is checked again right before the effect
+            // leaves the runtime. A stale owner sends nothing.
+            try {
+              await store.checkOwner();
+            } catch (error) {
+              throw new PersistenceError(
+                'This runtime no longer owns its data; nothing was sent.',
+                error,
+              );
+            }
           },
         };
       },
@@ -843,7 +977,8 @@ export function createEngine(options: EngineOptions): Engine {
     const execution = impl
       .execute(ctx, input, prepared.config)
       .catch((error: unknown): NodeResult => {
-        if (error instanceof PersistenceError) {
+        // A failed write, or (in tests) a crash: stop here; nothing more is recorded.
+        if (error instanceof PersistenceError || error instanceof RuntimeStop) {
           persistenceFailure = error;
           return { error: cancelledError() };
         }
@@ -919,8 +1054,377 @@ export function createEngine(options: EngineOptions): Engine {
       : { result: { error, sent: false }, opIds };
   }
 
-  return { submit, execute, cancel, load };
+  // ------------------------------------------------------------ recovery (§10.5, §11; OQ-7, D-078)
+
+  type OutcomeEvent = Extract<RunEvent, { type: 'op.outcome' }>;
+  type FinishedEvent = Extract<RunEvent, { type: 'node.finished' }>;
+
+  /**
+   * §11.2 steps 1 and 2: settles each operation that has no final outcome.
+   * Proven never sent: not_dispatched. A file write: checked by name and
+   * content. Anything else that may have been sent: uncertain (R4).
+   */
+  async function reconcile(view: RunView): Promise<{
+    events: (OutcomeEvent | FinishedEvent)[];
+    findings: JsonValue[];
+    uncertain: string[];
+  }> {
+    const wf = view.workflow as unknown as Workflow;
+    const events: (OutcomeEvent | FinishedEvent)[] = [];
+    const findings: JsonValue[] = [];
+    const uncertain: string[] = [];
+    for (const op of Object.values(view.ops)) {
+      if (op.state === 'uncertain') {
+        uncertain.push(op.opId);
+        continue;
+      }
+      if (op.state !== 'prepared' && op.state !== 'dispatched') continue;
+      if (!op.dispatched) {
+        const evidence = {
+          source: 'recovery',
+          reason: 'An intent was recorded but no dispatch: it never left NEXUS.',
+        };
+        events.push(opOutcome(op.opId, 'not_dispatched', evidence));
+        findings.push({ opId: op.opId, outcome: 'not_dispatched' });
+        continue;
+      }
+      let verification: FileVerification | undefined;
+      if (op.kind === 'file' && options.adapters.files?.verify && isPlainObject(op.intent)) {
+        try {
+          verification = await options.adapters.files.verify({
+            ...(op.intent as unknown as Omit<FileIntent, 'opId'>),
+            opId: op.opId,
+          });
+        } catch (error) {
+          verification = {
+            outcome: 'unknown',
+            evidence: { reason: `The check failed: ${String(error)}` },
+          };
+        }
+      }
+      if (verification?.outcome === 'not_applied') {
+        events.push(
+          opOutcome(op.opId, 'failed_known', { source: 'recovery', ...verification.evidence }),
+        );
+        findings.push({ opId: op.opId, outcome: 'failed_known' });
+        continue;
+      }
+      if (verification?.outcome === 'applied') {
+        // The effect happened. If its node's result wasn't stored, the node
+        // rebuilds it from the verified effect, or the user decides.
+        const node = wf.nodes.find((n) => n.id === op.nodeId);
+        const nodeState = view.nodes[op.nodeId]?.state;
+        const evidence = {
+          source: 'recovery',
+          filename: verification.filename,
+          ...verification.evidence,
+        };
+        if (node && nodeState === 'running') {
+          const registered = registry.get(node.type, node.typeVersion);
+          const impl = implementations.get(`${node.type}@${node.typeVersion}`);
+          const rebuilt = impl?.recoverOutput?.(op.intent, verification);
+          const failure =
+            rebuilt && registered && checkOutput(registered, rebuilt.port, rebuilt.value);
+          if (rebuilt && registered && !failure) {
+            events.push(opOutcome(op.opId, 'succeeded', evidence), {
+              type: 'node.finished',
+              nodeId: node.id,
+              state: 'succeeded',
+              port: rebuilt.port,
+              output: rebuilt.value,
+              classification: registered.manifest.outputClassification,
+              at: clock.now(),
+            });
+            findings.push({
+              opId: op.opId,
+              outcome: 'succeeded',
+              nodeId: node.id,
+              result: 'rebuilt',
+            });
+            continue;
+          }
+          events.push(
+            opOutcome(op.opId, 'uncertain', {
+              ...evidence,
+              reason: 'The file is there, but the step’s result can’t be rebuilt from it.',
+            }),
+          );
+          uncertain.push(op.opId);
+          findings.push({ opId: op.opId, outcome: 'uncertain', verified: 'applied' });
+          continue;
+        }
+        events.push(opOutcome(op.opId, 'succeeded', evidence));
+        findings.push({ opId: op.opId, outcome: 'succeeded' });
+        continue;
+      }
+      const evidence =
+        verification === undefined
+          ? {
+              source: 'recovery',
+              reason:
+                op.kind === 'http'
+                  ? 'The request may have reached the service, and HTTP Request v1 has no way to check.'
+                  : 'The write may have happened, and this runtime can’t check.',
+            }
+          : { source: 'recovery', ...verification.evidence };
+      events.push(opOutcome(op.opId, 'uncertain', evidence));
+      uncertain.push(op.opId);
+      findings.push({ opId: op.opId, outcome: 'uncertain' });
+    }
+    return { events, findings, uncertain };
+  }
+
+  /** OQ-7 compatibility: the run can continue from its last safe checkpoint only if nothing it depends on changed. */
+  async function incompatibility(view: RunView): Promise<string | undefined> {
+    if (!isPlainObject(view.workflow)) return 'The stored workflow is not an object.';
+    let hash: string;
+    try {
+      hash = await definitionHash(view.workflow);
+    } catch {
+      return 'The stored workflow can’t be read back the same way.';
+    }
+    if (hash !== view.definitionHash)
+      return 'The stored workflow no longer matches its definition hash.';
+    const result = validateWorkflow(view.workflow, registry, { capabilities: [...capabilities] });
+    if (!result.valid) return 'The workflow no longer passes validation on this runtime.';
+    for (const [id, n] of Object.entries(view.nodes)) {
+      if (SAFE_STATES_FOR_NEXT.has(n.state) && n.port !== null && n.output === undefined)
+        return `The stored result of "${id}" is missing.`;
+    }
+    return undefined;
+  }
+
+  function planFor(view: RunView): RecoveryPlan {
+    const wf = view.workflow as unknown as Workflow;
+    const completed: string[] = [];
+    const rerun: string[] = [];
+    const notStarted: string[] = [];
+    for (const n of wf.nodes) {
+      const node = view.nodes[n.id];
+      if (!node || (node.state === 'pending' && node.attempts === 0)) notStarted.push(n.id);
+      else if (
+        node.state === 'skipped' ||
+        (SAFE_STATES_FOR_NEXT.has(node.state) && node.port !== null)
+      )
+        completed.push(n.id);
+      else rerun.push(n.id);
+    }
+    return {
+      definitionHash: view.definitionHash,
+      completed,
+      rerun,
+      notStarted,
+      operations: Object.values(view.ops).map((op) => ({
+        opId: op.opId,
+        nodeId: op.nodeId,
+        state: op.state,
+      })),
+      attempts: view.attempts.length,
+    };
+  }
+
+  const planIdOf = (plan: RecoveryPlan): Promise<string> => sha256Hex(canonicalize(plan));
+
+  async function startup(): Promise<{ runId: string; from: string }[]> {
+    await store.checkOwner();
+    const found: { runId: string; from: string }[] = [];
+    for (const runId of await store.listRuns()) {
+      if (active.has(runId)) continue;
+      const view = await load(runId);
+      if (view.state === 'starting' || view.state === 'running') {
+        await setState(runId, 'interrupted', {
+          reason: 'NEXUS stopped while this run was active. Nothing has been repeated.',
+        });
+      } else if (view.state === 'recovering') {
+        // §6.3 has no recovering -> interrupted: settle what can be settled now.
+        const { events, findings, uncertain } = await reconcile(view);
+        await persist(runId, [
+          {
+            type: 'recovery.inspected',
+            attemptId: view.attempts.at(-1)?.attemptId ?? null,
+            findings,
+            at: clock.now(),
+          },
+          ...events,
+        ]);
+        await setState(
+          runId,
+          uncertain.length ? 'needs_attention' : 'on_hold',
+          uncertain.length
+            ? {
+                reason:
+                  'NEXUS stopped during a recovery, and an action may or may not have happened.',
+              }
+            : { reason: 'NEXUS stopped during a recovery. Inspect the run again to continue.' },
+        );
+      } else if (TERMINAL_RUN_STATES.has(view.state)) {
+        continue;
+      }
+      found.push({ runId, from: view.state });
+    }
+    return found;
+  }
+
+  async function inspect(runId: string): Promise<InspectResult> {
+    if (active.has(runId)) throw new Error(`Run ${runId} is running in this engine.`);
+    await store.checkOwner();
+    let view = await load(runId);
+    if (!['interrupted', 'on_hold', 'awaiting_approval'].includes(view.state))
+      throw new Error(`inspect() needs an interrupted or paused run; ${runId} is ${view.state}.`);
+    const { events, findings, uncertain } = await reconcile(view);
+    await persist(runId, [
+      {
+        type: 'recovery.inspected',
+        attemptId: view.attempts.at(-1)?.attemptId ?? null,
+        findings,
+        at: clock.now(),
+      },
+      ...events,
+    ]);
+    view = await load(runId);
+    const problem = uncertain.length
+      ? 'An action may or may not have happened, and NEXUS can’t check which. You decide what happens next.'
+      : await incompatibility(view);
+    if (problem) {
+      if (view.state === 'on_hold') return { state: 'on_hold', reason: problem, uncertain };
+      await setState(runId, 'needs_attention', { reason: problem });
+      return { state: 'needs_attention', reason: problem, uncertain };
+    }
+    const plan = planFor(view);
+    const planId = await planIdOf(plan);
+    if (view.state === 'awaiting_approval') {
+      if (view.plan?.planId === planId) return { state: 'awaiting_approval', planId, plan };
+      await setState(runId, 'on_hold', { reason: 'The situation changed; a new plan follows.' });
+    }
+    await persist(runId, [
+      { type: 'recovery.plan', planId, plan: plan as unknown as JsonValue, at: clock.now() },
+    ]);
+    await setState(runId, 'awaiting_approval', {
+      reason: 'NEXUS can continue this run. Check the plan, then approve it.',
+    });
+    return { state: 'awaiting_approval', planId, plan };
+  }
+
+  async function approve(runId: string, planId: string): Promise<RunView> {
+    if (active.has(runId)) throw new Error(`Run ${runId} is already running.`);
+    const view = await load(runId);
+    if (view.state !== 'awaiting_approval')
+      throw new Error(`approve() needs a run awaiting approval; ${runId} is ${view.state}.`);
+    // T5: approval binds to the exact plan. Anything else changes nothing.
+    const current = await planIdOf(planFor(view));
+    if (view.plan?.planId !== planId || current !== planId || (await incompatibility(view))) {
+      await setState(runId, 'on_hold', {
+        reason: 'The plan you approved is out of date. Nothing ran; inspect the run again.',
+      });
+      return load(runId);
+    }
+    await store.checkOwner();
+    const plan = planFor(view);
+    const run: ActiveRun = {};
+    active.set(runId, run);
+    try {
+      await persist(runId, [
+        { type: 'recovery.decision', decision: 'approve', planId, by: 'user', at: clock.now() },
+      ]);
+      await setState(runId, 'recovering');
+      // ESR-3: same Run ID, a new Execution Attempt. ASSUMPTION: the run's
+      // time limit counts from the start of this attempt.
+      const attemptId = ids.next('attempt');
+      const startedAt = clock.now();
+      await persist(runId, [
+        { type: 'attempt.started', attemptId, at: startedAt },
+        ...plan.rerun.map((nodeId) => ({
+          type: 'node.reset' as const,
+          nodeId,
+          reason: 'It had no effect before the interruption; it runs again.',
+          at: startedAt,
+        })),
+      ]);
+      if (checkStorage) {
+        const health = await store.health();
+        if (!health.ok) {
+          await persist(runId, [
+            { type: 'storage.low', health: health as unknown as JsonValue, at: clock.now() },
+          ]);
+          await setState(runId, 'on_hold', {
+            reason: `Not continued: ${health.reason ?? 'storage is low'} Free some space or move your data, then continue.`,
+          });
+          return load(runId);
+        }
+      }
+      await setState(runId, 'running');
+      await schedule(runId, attemptId, startedAt, run);
+      return load(runId);
+    } finally {
+      active.delete(runId);
+    }
+  }
+
+  async function resolve(runId: string, resolution: Resolution): Promise<RunView> {
+    const view = await load(runId);
+    if (view.state !== 'needs_attention')
+      throw new Error(`resolve() needs a run that needs attention; ${runId} is ${view.state}.`);
+    const at = clock.now();
+    const note = resolution.note === undefined ? {} : { note: resolution.note };
+    if (resolution.decision === 'fail_run') {
+      await persist(runId, [
+        { type: 'recovery.decision', decision: 'fail_run', by: 'user', ...note, at },
+      ]);
+      await setState(runId, 'failed', { reason: 'Closed by the user after an interruption.' });
+      return load(runId);
+    }
+    const op = view.ops[resolution.opId];
+    if (!op || op.state !== 'uncertain')
+      throw new Error(`Operation ${resolution.opId} isn’t waiting for a decision.`);
+    const decision: RunEvent = {
+      type: 'recovery.decision',
+      decision: resolution.decision,
+      opId: op.opId,
+      by: 'user',
+      ...note,
+      at,
+    };
+    if (resolution.decision === 'applied') {
+      const wf = view.workflow as unknown as Workflow;
+      const node = wf.nodes.find((n) => n.id === op.nodeId);
+      const registered = node && registry.get(node.type, node.typeVersion);
+      if (!node || !registered)
+        throw new Error(`Operation ${op.opId} has no node in this workflow.`);
+      const port = resolution.port ?? 'main';
+      const failure = checkOutput(registered, port, resolution.output);
+      if (failure) throw new Error(`That result doesn’t fit the step: ${failure.message}`);
+      await persist(runId, [
+        decision,
+        opOutcome(op.opId, 'succeeded', { source: 'user', ...note }),
+        {
+          type: 'node.finished',
+          nodeId: node.id,
+          state: 'succeeded',
+          port,
+          output: resolution.output,
+          classification: registered.manifest.outputClassification,
+          at,
+        },
+      ]);
+    } else {
+      await persist(runId, [
+        decision,
+        opOutcome(op.opId, 'failed_known', { source: 'user', ...note }),
+      ]);
+    }
+    const after = await load(runId);
+    if (!Object.values(after.ops).some((o) => o.state === 'uncertain')) {
+      await setState(runId, 'on_hold', {
+        reason: 'Every action is settled. Inspect the run to continue it.',
+      });
+    }
+    return load(runId);
+  }
+
+  return { submit, execute, cancel, load, startup, inspect, approve, resolve };
 }
+
+const TERMINAL_RUN_STATES: ReadonlySet<string> = new Set(['succeeded', 'failed', 'cancelled']);
 
 function cancelledError(outcome: 'none' | 'uncertain' = 'none'): NexusError {
   return nexusError('CANCELLED', 'The run was cancelled.', 'cancelled', { outcome });

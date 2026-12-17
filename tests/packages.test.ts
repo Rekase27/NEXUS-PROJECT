@@ -16,10 +16,10 @@ describe('workspace packages', () => {
   it('each package names itself and the phase that fills it', () => {
     expect([schema, engine, nodes, storage, testing].map((p) => [p.name, p.phase])).toEqual([
       ['@nexus/schema', 2],
-      ['@nexus/engine', 3],
+      ['@nexus/engine', 4],
       ['@nexus/nodes', 3],
       ['@nexus/storage', 4],
-      ['@nexus/testing', 3],
+      ['@nexus/testing', 4],
     ]);
   });
   it('the engine and schema are marked platform-neutral', () => {
@@ -29,6 +29,6 @@ describe('workspace packages', () => {
     const out = execFileSync(process.execPath, [path.join(root, 'apps/worker/dist/main.js')], {
       encoding: 'utf8',
     });
-    expect(out).toMatch(/foundation only; no workflow can run yet/);
+    expect(out).toMatch(/durable runs and recovery; no command runs workflows yet/);
   });
 });

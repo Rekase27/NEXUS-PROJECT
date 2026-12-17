@@ -42,3 +42,9 @@ export function fromBase64(text: string): Uint8Array | undefined {
   // Refuse non-canonical padding bits, so one text has one meaning.
   return toBase64(out) === text ? out : undefined;
 }
+
+/** SHA-256 of the bytes, as lower-case hex (Web Crypto: Node 22+ and every supported browser). */
+export async function sha256Bytes(bytes: Uint8Array): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
