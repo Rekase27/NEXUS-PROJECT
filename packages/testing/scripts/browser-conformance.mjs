@@ -1,6 +1,7 @@
 // Runs the run fixtures in real browser engines (Gate 2 plan, Phase 3, proofs
 // 1 and 6; OQ-T1: Chromium and WebKit) and checks that each gives the same
-// results as Node, digest for digest.
+// results as Node, digest for digest. Since Phase 4 it also runs the storage
+// conformance suite and the interruption matrix (G1-4) on the in-memory store.
 //
 // The built packages are served to the page by Playwright's request routing on
 // a made-up https origin, so the page is a secure context (crypto.subtle) and
@@ -13,11 +14,12 @@ import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import { chromium, firefox, webkit } from 'playwright';
-import { runConformance } from '@nexus/testing';
+import { createMemoryStore } from '@nexus/engine';
+import { runConformance, runFaultMatrix, runStorageConformance } from '@nexus/testing';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const ORIGIN = 'https://nexus-conformance.test';
-const PACKAGES = ['schema', 'engine', 'nodes', 'testing'];
+const PACKAGES = ['schema', 'engine', 'nodes', 'storage', 'testing'];
 const ENGINES = { chromium, webkit, firefox };
 
 const args = process.argv.slice(2);
@@ -40,7 +42,7 @@ async function serve(route) {
   const url = new URL(route.request().url());
   if (url.pathname === '/')
     return route.fulfill({ status: 200, contentType: 'text/html', body: PAGE });
-  // Only files inside the four packages' dist folders are served.
+  // Only files inside the packages' dist folders are served.
   const file = normalize(join(ROOT, decodeURIComponent(url.pathname)));
   const allowed = PACKAGES.some((p) => file.startsWith(join(ROOT, 'packages', p, 'dist') + sep));
   if (!allowed) return route.fulfill({ status: 404, body: 'not served' });
@@ -67,13 +69,39 @@ for (const file of (await readdir(join(FIXTURES, 'hash'))).sort()) {
   hashCases.push({ name: expected.document, doc, hash: expected.hash });
 }
 
+/** The matrix and storage suite, reduced to what must match across runtimes. */
+const recoveryOf = (matrix, storage) => ({
+  cases: matrix.length,
+  passed: matrix.filter((r) => r.pass).length,
+  results: matrix.map((r) => [
+    r.name,
+    r.pass,
+    r.finalState,
+    r.posts,
+    r.attempts,
+    r.decisions.join(','),
+  ]),
+  storage: storage.map((c) => [c.name, c.pass]),
+});
+const nodeRecovery = recoveryOf(
+  await runFaultMatrix({
+    name: 'memory',
+    open: async () => createMemoryStore(),
+    restart: async (s) => s,
+  }),
+  await runStorageConformance({ name: 'memory', open: async () => createMemoryStore() }),
+);
 const node = await runConformance(`node ${process.version}`);
 const report = {
   node: { runtime: node.runtime, total: node.total, passed: node.passed, digest: node.digest },
   browsers: [],
 };
-let ok = node.failed === 0;
+let ok =
+  node.failed === 0 &&
+  nodeRecovery.passed === nodeRecovery.cases &&
+  nodeRecovery.storage.every(([, pass]) => pass);
 console.log(`${node.runtime}: ${node.passed}/${node.total} passed, ${node.digest}`);
+console.log(`  interruption matrix: ${nodeRecovery.passed}/${nodeRecovery.cases} cases passed`);
 
 for (const name of browsers) {
   const engine = ENGINES[name];
@@ -92,6 +120,36 @@ for (const name of browsers) {
       const testing = await globalThis.nexusReady;
       return testing.runConformance(runtime);
     }, `${name} ${browser.version()}`);
+    const recovery = await page.evaluate(async () => {
+      const testing = await globalThis.nexusReady;
+      const engine = await import('@nexus/engine');
+      const matrix = await testing.runFaultMatrix({
+        name: 'memory',
+        open: async () => engine.createMemoryStore(),
+        restart: async (s) => s,
+      });
+      const storage = await testing.runStorageConformance({
+        name: 'memory',
+        open: async () => engine.createMemoryStore(),
+      });
+      return {
+        cases: matrix.length,
+        passed: matrix.filter((r) => r.pass).length,
+        results: matrix.map((r) => [
+          r.name,
+          r.pass,
+          r.finalState,
+          r.posts,
+          r.attempts,
+          r.decisions.join(','),
+        ]),
+        storage: storage.map((c) => [c.name, c.pass]),
+        failures: matrix.filter((r) => !r.pass).map((r) => `${r.name}: ${r.failures.join('; ')}`),
+      };
+    });
+    const { failures: recoveryFailures, ...recoverySeen } = recovery;
+    const sameRecovery = JSON.stringify(recoverySeen) === JSON.stringify(nodeRecovery);
+    if (!sameRecovery || recovery.passed !== recovery.cases) ok = false;
     const hashes = await page.evaluate(async (cases) => {
       const schema = await import('@nexus/schema');
       return Promise.all(
@@ -115,6 +173,10 @@ for (const name of browsers) {
     );
     for (const h of badHashes)
       console.log(`  HASH MISMATCH ${h.name}: ${h.hash}, expected ${h.expected}`);
+    console.log(
+      `  interruption matrix: ${recovery.passed}/${recovery.cases} cases passed${sameRecovery ? ' (same as Node)' : ' (DIFFERENT from Node)'}; storage suite ${recovery.storage.filter(([, p]) => p).length}/${recovery.storage.length}`,
+    );
+    for (const f of recoveryFailures) console.log(`  FAIL ${f}`);
     for (const e of errors) console.log(`  page error: ${e}`);
     report.browsers.push({
       runtime: summary.runtime,
@@ -124,6 +186,9 @@ for (const name of browsers) {
       sameAsNode: same,
       hashesMatched: hashes.length - badHashes.length,
       hashes: hashes.length,
+      recoveryCases: recovery.cases,
+      recoveryPassed: recovery.passed,
+      recoverySameAsNode: sameRecovery,
     });
   } finally {
     await browser.close();

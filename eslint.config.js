@@ -67,7 +67,10 @@ export default tseslint.config(
       'packages/engine/src/**/*.ts',
       'packages/nodes/src/**/*.ts',
       'packages/testing/src/**/*.ts',
+      // The storage contract and memory adapter; the SQLite adapter is Node-only.
+      'packages/storage/src/**/*.ts',
     ],
+    ignores: ['packages/storage/src/node/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [noApps, noNode] }],
       'no-restricted-globals': ['error', ...platformGlobals],

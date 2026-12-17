@@ -1,6 +1,6 @@
 # NEXUS Gate 2 Plan: a reliable single-runtime engine
 
-**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). **Phase 3 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-3-REPORT.md), D-077). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
+**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). **Phase 3 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-3-REPORT.md), D-077). Phase 4's decisions (OQ-7, OQ-10) are in §4.5 (D-078). **Phase 4 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-4-REPORT.md), D-079). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
 **Purpose:** The "before" step of engineering rules §11 for Gate 2. It covers:
 - the starting point in the repository;
 - the work in each of the five phases;
@@ -136,6 +136,10 @@ The candidate is ESLint's own import restrictions, which add no extra dependency
 - **OQ-10:** resource limits and storage-full behaviour.
 - Adding `better-sqlite3` 13.2.0 as a dependency (adopted, D-057).
 
+**Decided (D-078):** OQ-7 and OQ-10, in §4.5.
+
+**Result (D-079):** built, 17 December 2026. All 33 interruption cases pass, by crash and by failed write, in Node (memory and SQLite), Chromium and WebKit; 20 of them again with a real `SIGKILL` of the worker. G1-4 and G1-12 pass again on product code, and all G1-5 checks pass against the worker ([report](NEXUS-GATE-2-PHASE-4-REPORT.md)).
+
 ### Phase 5: Storage and security foundation
 
 **Builds:**
@@ -181,7 +185,7 @@ Nothing else is added. `ajv` (Phase 2) and `better-sqlite3` (Phase 4) are approv
 | Phase 3 | OQ-6: connector outcome mapping | Adopt the G1-12 mapping: `none` is a known failure, `uncertain` needs reconciliation or the user, `applied` is success |
 | Phase 3 | OQ-T1: browser test tool | Playwright Chromium (WebKit if available) |
 | Phase 3 | OQ-9: duplicate-submission identity | ~~Workflow ID, trigger and a time window~~ **withdrawn** (conflicts with EX-14); see §4.4 |
-| Phase 4 | OQ-7, OQ-10 | Options to be drafted from the Gate 1 candidates |
+| Phase 4 | OQ-7, OQ-10 | **Decided (§4.5, D-078)** |
 | Phase 4, 5 | Storage full; retention; export format version | **Decided (§4.3)** |
 
 ### 4.3 Owner decisions, 17 December 2026 (Approved, D-073)
@@ -278,6 +282,45 @@ This is safer than G1-12, and it means more "did this happen?" questions for the
 - **Effect:** one more dependency, installed only in the Phase 3 CI job.
 
 **Settings that are yours (not mine):** making the Phase 1 CI check required before merging into `main`, in repository Settings, then Branches.
+
+### 4.5 Phase 4 decisions: OQ-7 and OQ-10 (D-078)
+
+**Approved under the owner's standing instruction, 17 December 2026** ("approve anything that needs my approval and dont ask any further question, and then check back for anything critical or risky"). Each choice below follows the Gate 1 candidates (G1-4, G1-5, G1-12, G1-13) and the Handover's Approved runtime rules (D-069, decisions 1 to 5). The owner is asked to look back at the items marked **for review**.
+
+**OQ-7: the safe checkpoint, compatibility, and the recovery event model.**
+- **Safe checkpoint:** the last stored node result (finished or skipped), together with every operation outcome. A node that had started but has no stored result is not a checkpoint: it runs again only if it is proven to have had no effect.
+- **Compatible means all of these:**
+  1. the stored workflow still gives its recorded definition hash;
+  2. it still passes validation with this runtime's capabilities;
+  3. every completed node's result is there;
+  4. this runtime still owns the data (D-056).
+
+  If any fails, the run is not continued: it goes to `needs_attention`, and the user decides.
+- **Reconciliation, before any plan:**
+  - an operation with an intent but no dispatch record is "not dispatched";
+  - a file write that may have happened is checked by name, size and SHA-256. Writes go to a temporary file first and are renamed only when complete, so a crash leaves either the whole file or none. **ASSUMPTION, for review:** an identical file already under one of the names the write could have used counts as this write, because the two can't be told apart and have the same effect;
+  - an HTTP request that may have been sent is "uncertain": HTTP Request v1 has no status lookup (R4). The user checks with the service, then says whether it happened.
+- **The event model:** each step is a journal event, appended and never rewritten:
+  - `interrupted`;
+  - inspection (`recovery.inspected`) and the outcomes it settled;
+  - the plan (`recovery.plan`, with a plan ID: a SHA-256 of the plan);
+  - `awaiting_approval`;
+  - the user's decision (`recovery.decision`);
+  - `recovering`;
+  - a new Execution Attempt under the same Run ID;
+  - `node.reset` for each node that runs again.
+- **Approval binds to the plan ID (T5).** Approving any other plan changes nothing and parks the run `on_hold`; inspecting again makes a new plan.
+- A crash during `recovering` parks the run `on_hold` (or `needs_attention` if an action became uncertain). §6.3 has no `recovering → interrupted`, so it never continues on its own.
+- **ASSUMPTION, for review:** a run's time limit counts from the start of each attempt.
+
+**OQ-10: resource limits and storage full (with D-073).**
+- **When it is checked:** before a run starts and before each node.
+  - **Low before a run starts:** the run stays `queued` and nothing is written.
+  - **Low before a node:** the run records `storage.low` and pauses (`on_hold`) at that node boundary. It continues through inspection and approval once there is room.
+- **A write that fails** (disk full or any other cause) stops the engine at once. Nothing is reported as a node failure (§7). After a restart, the run recovers as above. Nothing is ever deleted to make room.
+- **Thresholds, ASSUMPTION, for review** (D-073 leaves them Open, to be measured): stop starting work below **256 MiB** free, and keep **64 MiB** for the records needed to settle unfinished actions. Measured in Phase 4: about 7 KB per run of the test workflow, so 64 MiB holds about 9,800 such runs' records. A single node output can be up to 10 MiB.
+- **The prompt:** it lists the destinations of D-073. In Gate 2 only the local folder works: a checked copy of the data, as protected as the data where it is now. iCloud Drive, Google and the user's own server are shown as coming in Gate 3. **For review:** the copy is not an encrypted backup. Encrypted backup still waits for D-071's condition 3 and a security review.
+- **Other limits stay Open:** how many runs may go at once, and memory use. Neither is limited in Gate 2, and this is disclosed. The worker starts no run on its own yet.
 
 ## 5. Risks
 

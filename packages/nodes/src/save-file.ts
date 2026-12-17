@@ -9,7 +9,7 @@ import {
   type AbortReason,
   type NodeImplementation,
 } from '@nexus/engine';
-import { fromBase64, utf8 } from './bytes.js';
+import { fromBase64, sha256Bytes, utf8 } from './bytes.js';
 import { typeOf } from './json.js';
 
 const MIME: Record<string, string> = {
@@ -112,9 +112,12 @@ export const saveFile: NodeImplementation = {
         sent: false,
       };
 
+    // The content hash lets recovery tell a finished write from a missing one
+    // (execution spec §10.5; OQ-7, D-078).
+    const sha256 = await sha256Bytes(bytes);
     const op = await ctx.recordOperation({
       kind: 'file',
-      summary: { filename: name, bytes: bytes.length, mimeType, ifExists },
+      summary: { filename: name, bytes: bytes.length, sha256, mimeType, ifExists },
     });
     if (ctx.signal.aborted) {
       const code = (ctx.signal.reason as AbortReason | undefined)?.code ?? 'CANCELLED';
@@ -130,7 +133,10 @@ export const saveFile: NodeImplementation = {
       };
     }
     await op.dispatching();
-    const result = await files.save({ filename: name, bytes, mimeType, ifExists }, ctx.signal);
+    const result = await files.save(
+      { opId: op.opId, filename: name, bytes, mimeType, ifExists },
+      ctx.signal,
+    );
     if (result.kind === 'failed') {
       const outcome = result.written === false ? 'none' : 'uncertain';
       const error = nexusError(result.code, result.message, 'file', {
@@ -150,6 +156,17 @@ export const saveFile: NodeImplementation = {
         mimeType,
         delivery: result.delivery,
       },
+    };
+  },
+  // OQ-7: the write was verified after an interruption; the result is what
+  // execute() would have returned.
+  recoverOutput(intent, verified) {
+    if (typeof intent !== 'object' || intent === null || Array.isArray(intent)) return undefined;
+    const { bytes, mimeType } = intent;
+    if (typeof bytes !== 'number' || typeof mimeType !== 'string') return undefined;
+    return {
+      port: 'main',
+      value: { filename: verified.filename, bytes, mimeType, delivery: verified.delivery },
     };
   },
 };

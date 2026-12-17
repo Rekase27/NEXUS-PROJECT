@@ -2,15 +2,20 @@
   "name": "@nexus/storage",
   "version": "0.0.0",
   "private": true,
-  "description": "Storage-adapter contract and adapters (Phase 4).",
+  "description": "Storage-adapter contract, the in-memory adapter, and the Node worker's SQLite adapter and process lock.",
   "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
     }
   },
   "dependencies": {
-    "@nexus/schema": "workspace:*"
+    "@nexus/schema": "workspace:*",
+    "better-sqlite3": "13.2.0"
   }
 }

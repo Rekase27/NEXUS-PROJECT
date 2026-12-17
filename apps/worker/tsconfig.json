@@ -10,6 +10,7 @@
   "references": [
     { "path": "../../packages/schema" },
     { "path": "../../packages/engine" },
+    { "path": "../../packages/nodes" },
     { "path": "../../packages/storage" }
   ]
 }

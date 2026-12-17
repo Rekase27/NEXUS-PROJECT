@@ -1,7 +1,7 @@
 {
   "name": "nexus",
   "private": true,
-  "description": "NEXUS monorepo (Gate 2). Workflow definition, engine and nodes; durable storage comes in Phase 4.",
+  "description": "NEXUS monorepo (Gate 2). Workflow definition, engine and nodes, durable storage and recovery.",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {

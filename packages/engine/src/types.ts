@@ -93,6 +93,8 @@ export interface HttpAdapter {
 }
 
 export interface FileWrite {
+  /** The operation this write belongs to; adapters name temporary files by it. */
+  readonly opId: string;
   readonly filename: string;
   readonly bytes: Uint8Array;
   readonly mimeType: string;
@@ -109,8 +111,32 @@ export type FileResult =
       readonly message: string;
     };
 
+/** What an interrupted file write is checked against (execution spec §10.5: file identity and content). */
+export interface FileIntent {
+  readonly opId: string;
+  readonly filename: string;
+  readonly bytes: number;
+  readonly sha256: string;
+  readonly mimeType: string;
+  readonly ifExists: 'rename' | 'overwrite' | 'fail';
+}
+
+export type FileVerification =
+  /** The file is there with exactly the intended content. */
+  | {
+      readonly outcome: 'applied';
+      readonly filename: string;
+      readonly delivery: 'folder' | 'offered';
+      readonly evidence: { readonly [key: string]: JsonValue };
+    }
+  /** Proven not written: nothing of it is left. */
+  | { readonly outcome: 'not_applied'; readonly evidence: { readonly [key: string]: JsonValue } }
+  | { readonly outcome: 'unknown'; readonly evidence: { readonly [key: string]: JsonValue } };
+
 export interface FileOutputAdapter {
   save(file: FileWrite, signal: AbortSignalLike): Promise<FileResult>;
+  /** Checks an interrupted write. Without it, an interrupted write is uncertain. */
+  verify?(intent: FileIntent): Promise<FileVerification>;
 }
 
 export interface Adapters {
@@ -171,4 +197,12 @@ export interface NodeImplementation {
   readonly type: string;
   readonly typeVersion: number;
   execute(ctx: NodeContext, input: JsonValue, config: ResolvedConfig): Promise<NodeResult>;
+  /**
+   * OQ-7 (D-078): the node's result when recovery proved its effect happened
+   * but the result wasn't stored. Without it, such an effect goes to the user.
+   */
+  recoverOutput?(
+    intent: JsonValue,
+    verified: Extract<FileVerification, { outcome: 'applied' }>,
+  ): { readonly port: string; readonly value: JsonValue } | undefined;
 }

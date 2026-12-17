@@ -53,6 +53,39 @@ export type RunEvent =
       readonly at: number;
     }
   | { readonly type: 'node.skipped'; readonly nodeId: string }
+  /** The node runs again from the start, in a recovery (its earlier attempt had no effect). */
+  | {
+      readonly type: 'node.reset';
+      readonly nodeId: string;
+      readonly reason: string;
+      readonly at: number;
+    }
+  /** OQ-7: what inspection found, before any plan (execution spec §11.2 steps 1 and 2). */
+  | {
+      readonly type: 'recovery.inspected';
+      readonly attemptId: string | null;
+      readonly findings: JsonValue;
+      readonly at: number;
+    }
+  /** OQ-7: the plan put to the user; approval binds to its ID (T5). */
+  | {
+      readonly type: 'recovery.plan';
+      readonly planId: string;
+      readonly plan: JsonValue;
+      readonly at: number;
+    }
+  /** A user decision (§6.2: only through an auditable user decision). */
+  | {
+      readonly type: 'recovery.decision';
+      readonly decision: 'approve' | 'applied' | 'not_applied' | 'fail_run';
+      readonly planId?: string;
+      readonly opId?: string;
+      readonly by: 'user';
+      readonly note?: string;
+      readonly at: number;
+    }
+  /** OQ-10: storage got low; work paused (D-073). */
+  | { readonly type: 'storage.low'; readonly health: JsonValue; readonly at: number }
   | {
       readonly type: 'op.prepared';
       readonly opId: string;
@@ -106,6 +139,9 @@ export interface RunView {
   problems?: readonly Problem[];
   error?: NexusError;
   reason?: string;
+  /** The latest recovery plan, while one is waiting for approval. */
+  plan?: { planId: string; plan: JsonValue };
+  decisions: { decision: string; planId?: string; opId?: string; at: number }[];
 }
 
 export function project(events: readonly RunEvent[]): RunView {
@@ -123,6 +159,7 @@ export function project(events: readonly RunEvent[]): RunView {
     ops: {},
     handledErrors: false,
     cancelRequested: false,
+    decisions: [],
   };
   if (first.input !== undefined) view.input = first.input;
   for (const ev of events.slice(1)) {
@@ -131,6 +168,7 @@ export function project(events: readonly RunEvent[]): RunView {
         throw new Error('run.created appears twice.');
       case 'run.state':
         view.state = ev.to;
+        if (ev.to === 'recovering' || ev.to === 'running') delete view.plan;
         if (ev.handledErrors) view.handledErrors = true;
         if (ev.problems) view.problems = ev.problems;
         if (ev.error) view.error = ev.error;
@@ -171,6 +209,29 @@ export function project(events: readonly RunEvent[]): RunView {
           port: null,
           attempts: view.nodes[ev.nodeId]?.attempts ?? 0,
         };
+        break;
+      case 'node.reset': {
+        const node = view.nodes[ev.nodeId];
+        if (node) {
+          node.state = 'pending';
+          node.port = null;
+          delete node.output;
+        }
+        break;
+      }
+      case 'recovery.inspected':
+      case 'storage.low':
+        break;
+      case 'recovery.plan':
+        view.plan = { planId: ev.planId, plan: ev.plan };
+        break;
+      case 'recovery.decision':
+        view.decisions.push({
+          decision: ev.decision,
+          at: ev.at,
+          ...(ev.planId === undefined ? {} : { planId: ev.planId }),
+          ...(ev.opId === undefined ? {} : { opId: ev.opId }),
+        });
         break;
       case 'op.prepared':
         view.ops[ev.opId] = {

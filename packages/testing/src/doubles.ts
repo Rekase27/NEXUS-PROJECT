@@ -7,8 +7,10 @@ import type {
   AbortReason,
   AbortSignalLike,
   Clock,
+  FileIntent,
   FileOutputAdapter,
   FileResult,
+  FileVerification,
   FileWrite,
   HttpAdapter,
   HttpRequestSpec,
@@ -246,16 +248,24 @@ export function httpDouble(
 
 // ------------------------------------------------------------ files
 
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export interface SavedFile {
   readonly filename: string;
   readonly text: string;
   readonly bytes: number;
   readonly mimeType: string;
+  readonly sha256: string;
 }
 
 export interface FileDouble extends FileOutputAdapter {
   readonly capability: 'files.offer.download' | 'files.write.folder';
   readonly files: Map<string, SavedFile>;
+  /** Partly written files, by temporary name (folder only). */
+  readonly temp: Map<string, SavedFile>;
 }
 
 export interface FileDoubleOptions {
@@ -266,15 +276,21 @@ export interface FileDoubleOptions {
     readonly code: 'FILE_EXISTS' | 'FILE_WRITE_FAILED';
     readonly written: false | 'maybe';
   };
+  /**
+   * Crash simulation (testing standards §5.1 point 4): called with the stage
+   * the write reached. A hook that throws stops the save right there.
+   */
+  readonly onStage?: (stage: 'temp-written' | 'renamed', opId: string) => Promise<void> | void;
 }
 
-function keep(files: Map<string, SavedFile>, file: FileWrite, name: string): void {
-  files.set(name, {
+async function stored(file: FileWrite, name: string): Promise<SavedFile> {
+  return {
     filename: name,
     text: decoder.decode(file.bytes),
     bytes: file.bytes.length,
     mimeType: file.mimeType,
-  });
+    sha256: await sha256Hex(file.bytes),
+  };
 }
 
 /** The PWA: the file is kept with the run and offered for download (ESR-6). */
@@ -283,55 +299,109 @@ export function offeredFiles(options: FileDoubleOptions = {}): FileDouble {
   return {
     capability: 'files.offer.download',
     files,
-    save(file: FileWrite): Promise<FileResult> {
+    temp: new Map(),
+    async save(file: FileWrite): Promise<FileResult> {
       if (options.failWith)
-        return Promise.resolve({
+        return {
           kind: 'failed',
           ...options.failWith,
           message: 'The browser refused to keep the file.',
-        });
-      keep(files, file, file.filename);
-      return Promise.resolve({ kind: 'saved', filename: file.filename, delivery: 'offered' });
+        };
+      files.set(file.filename, await stored(file, file.filename));
+      await options.onStage?.('renamed', file.opId);
+      return { kind: 'saved', filename: file.filename, delivery: 'offered' };
     },
   };
 }
 
-/** The worker: the file goes into its output folder (D-038). */
+/** The temporary name of a write in progress: it carries the operation ID. */
+export const tempName = (opId: string): string => `.nexus-${opId}.part`;
+
+/** Candidate names a write could have ended under: the name, then `name (1).ext`, … */
+export function candidateNames(filename: string, limit = 1000): string[] {
+  const dot = filename.lastIndexOf('.');
+  const [stem, ext] = dot > 0 ? [filename.slice(0, dot), filename.slice(dot)] : [filename, ''];
+  const out = [filename];
+  for (let i = 1; i <= limit; i++) out.push(`${stem} (${i})${ext}`);
+  return out;
+}
+
+/**
+ * The worker: the file goes into its output folder (D-038), written to a
+ * temporary name and then renamed, so a crash leaves either no file or the
+ * whole file (OQ-7, D-078).
+ */
 export function folderFiles(options: FileDoubleOptions = {}): FileDouble {
   const files = new Map<string, SavedFile>();
+  const temp = new Map<string, SavedFile>();
   for (const name of options.existing ?? [])
-    files.set(name, { filename: name, text: '', bytes: 0, mimeType: 'application/octet-stream' });
+    files.set(name, {
+      filename: name,
+      text: '',
+      bytes: 0,
+      mimeType: 'application/octet-stream',
+      sha256: '',
+    });
   const renamed = (name: string): string => {
-    const dot = name.lastIndexOf('.');
-    const [stem, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
-    for (let i = 1; ; i++) {
-      const candidate = `${stem} (${i})${ext}`;
+    for (const candidate of candidateNames(name).slice(1))
       if (!files.has(candidate)) return candidate;
-    }
+    throw new Error('No free name.');
   };
   return {
     capability: 'files.write.folder',
     files,
-    save(file: FileWrite): Promise<FileResult> {
+    temp,
+    async save(file: FileWrite): Promise<FileResult> {
       if (options.failWith)
-        return Promise.resolve({
-          kind: 'failed',
-          ...options.failWith,
-          message: 'The disk refused the write.',
-        });
+        return { kind: 'failed', ...options.failWith, message: 'The disk refused the write.' };
       let name = file.filename;
       if (files.has(name)) {
         if (file.ifExists === 'fail')
-          return Promise.resolve({
+          return {
             kind: 'failed',
             code: 'FILE_EXISTS',
             written: false,
             message: `${name} already exists.`,
-          });
+          };
         if (file.ifExists === 'rename') name = renamed(name);
       }
-      keep(files, file, name);
-      return Promise.resolve({ kind: 'saved', filename: name, delivery: 'folder' });
+      const t = tempName(file.opId);
+      temp.set(t, await stored(file, t));
+      await options.onStage?.('temp-written', file.opId);
+      temp.delete(t);
+      files.set(name, await stored(file, name));
+      await options.onStage?.('renamed', file.opId);
+      return { kind: 'saved', filename: name, delivery: 'folder' };
+    },
+    verify(intent: FileIntent): Promise<FileVerification> {
+      const t = tempName(intent.opId);
+      // ASSUMPTION (D-078): a file with the intended name pattern and the same
+      // content counts as this write. An identical file that was already there
+      // is indistinguishable, and has the same effect.
+      for (const name of candidateNames(intent.filename)) {
+        const f = files.get(name);
+        if (!f) break;
+        if (f.sha256 === intent.sha256 && f.bytes === intent.bytes) {
+          temp.delete(t);
+          return Promise.resolve({
+            outcome: 'applied',
+            filename: name,
+            delivery: 'folder',
+            evidence: { check: 'name and sha256 match', sha256: intent.sha256 },
+          });
+        }
+      }
+      if (temp.has(t)) {
+        temp.delete(t);
+        return Promise.resolve({
+          outcome: 'not_applied',
+          evidence: { check: 'temporary file found and removed; never renamed', temp: t },
+        });
+      }
+      return Promise.resolve({
+        outcome: 'not_applied',
+        evidence: { check: 'no temporary file and no file with this content' },
+      });
     },
   };
 }

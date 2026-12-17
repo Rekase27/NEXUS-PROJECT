@@ -42,6 +42,11 @@ const refused: [string, string, string][] = [
     "import { describe } from '@nexus/worker';\nexport const x = describe;\n",
   ],
   [
+    'the storage contract imports node:fs',
+    'packages/storage/src/x.ts',
+    "import { statfsSync } from 'node:fs';\nexport const x = statfsSync;\n",
+  ],
+  [
     'testing imports the worker by path',
     'packages/testing/src/x.ts',
     "import { describe } from '../../../apps/worker/src/main.js';\nexport const x = describe;\n",
@@ -75,6 +80,14 @@ describe('package boundaries (ADR-0003 §1)', () => {
       await ruleIds(
         'apps/worker/src/x.ts',
         "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n",
+      ),
+    ).toEqual([]);
+  });
+  it('allows the SQLite adapter, under storage/src/node, to use Node APIs', async () => {
+    expect(
+      await ruleIds(
+        'packages/storage/src/node/x.ts',
+        "import { statfsSync } from 'node:fs';\nexport const x = statfsSync;\n",
       ),
     ).toEqual([]);
   });
