@@ -1,0 +1,32 @@
+{
+  "description": "Nothing can start the workflow.",
+  "expect": {
+    "valid": false,
+    "problems": [
+      {
+        "code": "TRIGGER_MISSING",
+        "path": "/nodes"
+      }
+    ]
+  },
+  "workflow": {
+    "format": "nexus.workflow",
+    "schemaVersion": "1.0",
+    "id": "wf_01JF3Q5V7W9XAB0CDEFGHJKMNP",
+    "version": 1,
+    "name": "Fixture",
+    "nodes": [
+      {
+        "id": "t",
+        "type": "core.transform-json",
+        "typeVersion": 1,
+        "name": "Build",
+        "config": {
+          "operation": "build",
+          "template": {}
+        }
+      }
+    ],
+    "edges": []
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "type": "core.transform-json",
+  "typeVersion": 1,
+  "displayName": "Transform/JSON",
+  "description": "Builds, parses or stringifies JSON.",
+  "category": "data",
+  "ports": {
+    "inputs": ["main"],
+    "outputs": ["main", "error"]
+  },
+  "configSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["operation"],
+    "additionalProperties": false,
+    "properties": {
+      "operation": {
+        "enum": ["build", "parse", "stringify"]
+      },
+      "template": {
+        "x-nexus-template": true
+      },
+      "source": {
+        "x-nexus-template": true
+      },
+      "pretty": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "operation": {
+              "const": "build"
+            }
+          }
+        },
+        "then": {
+          "required": ["template"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["source"]
+              },
+              {
+                "required": ["pretty"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "operation": {
+              "const": "parse"
+            }
+          }
+        },
+        "then": {
+          "required": ["source"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["template"]
+              },
+              {
+                "required": ["pretty"]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "operation": {
+              "const": "stringify"
+            }
+          }
+        },
+        "then": {
+          "required": ["source"],
+          "not": {
+            "required": ["template"]
+          }
+        }
+      }
+    ]
+  },
+  "outputSchema": {
+    "main": {},
+    "error": {
+      "type": "object",
+      "required": ["error", "input"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "category", "retryable", "outcome"],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "outcome": {
+              "enum": ["none", "uncertain", "applied"]
+            },
+            "nodeId": {
+              "type": "string"
+            },
+            "details": {}
+          }
+        },
+        "input": {}
+      }
+    }
+  },
+  "requires": {
+    "anyOf": [[]]
+  },
+  "permissions": [],
+  "sideEffects": "none",
+  "idempotency": "inherent",
+  "timeouts": {
+    "defaultMs": 5000,
+    "maxMs": 30000
+  },
+  "outputClassification": "derived-from-inputs",
+  "errors": [
+    "INVALID_JSON",
+    "TYPE_MISMATCH",
+    "VALUE_TOO_LARGE",
+    "REFERENCE_NOT_FOUND",
+    "TIMEOUT",
+    "CANCELLED"
+  ]
+}

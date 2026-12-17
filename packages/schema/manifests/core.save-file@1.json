@@ -1,0 +1,119 @@
+{
+  "type": "core.save-file",
+  "typeVersion": 1,
+  "displayName": "Save File",
+  "description": "Saves a file: into the worker's output folder, or offered as a download in the PWA.",
+  "category": "action",
+  "ports": {
+    "inputs": ["main"],
+    "outputs": ["main", "error"]
+  },
+  "configSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["filename", "content"],
+    "additionalProperties": false,
+    "properties": {
+      "filename": {
+        "type": "string",
+        "x-nexus-template": true,
+        "minLength": 1
+      },
+      "content": {
+        "x-nexus-template": true
+      },
+      "format": {
+        "enum": ["text", "json", "base64"],
+        "default": "text"
+      },
+      "mimeType": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "ifExists": {
+        "enum": ["rename", "overwrite", "fail"],
+        "default": "rename"
+      }
+    }
+  },
+  "outputSchema": {
+    "main": {
+      "type": "object",
+      "required": ["filename", "bytes", "mimeType", "delivery"],
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "delivery": {
+          "enum": ["folder", "offered"]
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["error", "input"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "category", "retryable", "outcome"],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "outcome": {
+              "enum": ["none", "uncertain", "applied"]
+            },
+            "nodeId": {
+              "type": "string"
+            },
+            "details": {}
+          }
+        },
+        "input": {}
+      }
+    }
+  },
+  "requires": {
+    "anyOf": [["files.write.folder"], ["files.offer.download"]]
+  },
+  "permissions": ["files.write"],
+  "sideEffects": "local",
+  "idempotency": "none",
+  "timeouts": {
+    "defaultMs": 30000,
+    "maxMs": 120000
+  },
+  "limits": {
+    "fileBytes": 10485760
+  },
+  "outputClassification": "derived",
+  "errors": [
+    "TYPE_MISMATCH",
+    "VALUE_TOO_LARGE",
+    "FILE_EXISTS",
+    "FILE_WRITE_FAILED",
+    "CAPABILITY_MISSING",
+    "REFERENCE_NOT_FOUND",
+    "TIMEOUT",
+    "CANCELLED"
+  ]
+}

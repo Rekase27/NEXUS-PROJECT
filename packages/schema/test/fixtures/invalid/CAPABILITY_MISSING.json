@@ -1,0 +1,171 @@
+{
+  "description": "Plain http works only in the worker (stage 3 with a PWA-like report).",
+  "capabilities": ["network.outbound.cors", "files.offer.download"],
+  "expect": {
+    "valid": false,
+    "problems": [
+      {
+        "code": "CAPABILITY_MISSING",
+        "path": "/nodes/1/config/url"
+      }
+    ]
+  },
+  "workflow": {
+    "format": "nexus.workflow",
+    "schemaVersion": "1.0",
+    "id": "wf_01JEXAMPLE0000000000000000",
+    "version": 3,
+    "name": "Daily order summary",
+    "description": "Fetch today's orders and save a summary file.",
+    "variables": {
+      "apiBase": "https://api.example.com"
+    },
+    "settings": {
+      "timeoutMs": 600000
+    },
+    "nodes": [
+      {
+        "id": "start",
+        "type": "core.manual-trigger",
+        "typeVersion": 1,
+        "name": "Start",
+        "config": {
+          "sampleInput": {
+            "day": "2026-12-08"
+          }
+        }
+      },
+      {
+        "id": "fetch_orders",
+        "type": "core.http-request",
+        "typeVersion": 1,
+        "name": "Fetch orders",
+        "config": {
+          "method": "GET",
+          "url": "http://api.example.com/orders",
+          "responseFormat": "json"
+        }
+      },
+      {
+        "id": "has_orders",
+        "type": "core.condition",
+        "typeVersion": 1,
+        "name": "Any orders?",
+        "config": {
+          "match": "all",
+          "rules": [
+            {
+              "left": "{{ input.body.count }}",
+              "operator": "greaterThan",
+              "right": 0
+            }
+          ]
+        }
+      },
+      {
+        "id": "summary",
+        "type": "core.transform-json",
+        "typeVersion": 1,
+        "name": "Build summary",
+        "config": {
+          "operation": "build",
+          "template": {
+            "day": "{{ nodes.start.output.day }}",
+            "orders": "{{ input.body.count }}"
+          }
+        }
+      },
+      {
+        "id": "save_summary",
+        "type": "core.save-file",
+        "typeVersion": 1,
+        "name": "Save summary",
+        "config": {
+          "filename": "orders-{{ nodes.start.output.day }}.json",
+          "content": "{{ input }}",
+          "format": "json"
+        }
+      },
+      {
+        "id": "save_error",
+        "type": "core.save-file",
+        "typeVersion": 1,
+        "name": "Save error",
+        "config": {
+          "filename": "orders-error.json",
+          "content": "{{ input.error }}",
+          "format": "json"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": {
+          "node": "start",
+          "port": "main"
+        },
+        "to": {
+          "node": "fetch_orders",
+          "port": "main"
+        }
+      },
+      {
+        "id": "e2",
+        "from": {
+          "node": "fetch_orders",
+          "port": "main"
+        },
+        "to": {
+          "node": "has_orders",
+          "port": "main"
+        }
+      },
+      {
+        "id": "e3",
+        "from": {
+          "node": "fetch_orders",
+          "port": "error"
+        },
+        "to": {
+          "node": "save_error",
+          "port": "main"
+        }
+      },
+      {
+        "id": "e4",
+        "from": {
+          "node": "has_orders",
+          "port": "true"
+        },
+        "to": {
+          "node": "summary",
+          "port": "main"
+        }
+      },
+      {
+        "id": "e5",
+        "from": {
+          "node": "summary",
+          "port": "main"
+        },
+        "to": {
+          "node": "save_summary",
+          "port": "main"
+        }
+      }
+    ],
+    "ui": {
+      "positions": {
+        "start": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    "meta": {
+      "createdAt": "2026-12-08T09:00:00Z",
+      "updatedAt": "2026-12-08T09:30:00Z"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 /**
- * @nexus/schema: the workflow JSON Schema and validator arrive in Gate 2 Phase 2.
- * Phase 1 holds only the shared package description type. Platform-neutral:
+ * @nexus/schema: the workflow JSON Schema, node manifests and validator
+ * (Gate 2 Phase 2). Platform-neutral:
  * no Node-only or browser-only APIs (ADR-0003 §1).
  */
 export interface PackageInfo {
@@ -18,3 +18,49 @@ export const packageInfo: PackageInfo = {
   purpose: 'Workflow JSON Schema and validator',
   platformNeutral: true,
 };
+
+export { canonicalize, CanonicalizationError, definitionHash, sha256Hex } from './canonical.js';
+export {
+  CURRENT_SCHEMA_VERSION,
+  migrateDocument,
+  MigrationError,
+  parseSchemaVersion,
+  schemaSupport,
+  SUPPORTED_SCHEMA,
+  upgradeNode,
+} from './migrate.js';
+export type {
+  DocumentMigration,
+  MigrationResult,
+  NodeMigration,
+  SchemaSupport,
+  SchemaVersion,
+} from './migrate.js';
+export { getAtPointer, pointer } from './pointer.js';
+export { problem } from './problems.js';
+export type { Problem, ValidationCode } from './problems.js';
+export { defaultRegistry, NodeRegistry, RegistryError } from './registry.js';
+export type { CompiledValidator, NodeManifest, RegisteredNode, SchemaError } from './registry.js';
+export {
+  checkCapabilities,
+  resolveSideEffects,
+  ruleApplies,
+  workflowRequirements,
+} from './requirements.js';
+export type { NodeRequirement, WorkflowRequirements } from './requirements.js';
+export { isForbiddenHeader, isSecretHeaderName, isSecretName } from './secrets.js';
+export {
+  evaluateTemplate,
+  hasTemplate,
+  MAX_PATH_DEPTH,
+  MAX_TEMPLATES_PER_STRING,
+  MISSING,
+  parseTemplate,
+  ReferenceNotFoundError,
+  resolveReference,
+  TemplateSyntaxError,
+} from './template.js';
+export type { ParsedTemplate, Reference, TemplateScope } from './template.js';
+export { MAX_ATTEMPTS } from './translate.js';
+export { LIMITS, validateWorkflow } from './validate.js';
+export type { ValidateOptions, ValidationResult } from './validate.js';

@@ -1,0 +1,249 @@
+{
+  "type": "core.http-request",
+  "typeVersion": 1,
+  "displayName": "HTTP Request",
+  "description": "Sends an HTTP request and returns the response.",
+  "category": "action",
+  "ports": {
+    "inputs": ["main"],
+    "outputs": ["main", "error"]
+  },
+  "configSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["url"],
+    "additionalProperties": false,
+    "properties": {
+      "method": {
+        "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+        "default": "GET"
+      },
+      "url": {
+        "type": "string",
+        "x-nexus-template": true,
+        "minLength": 1
+      },
+      "query": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "x-nexus-template": true
+        }
+      },
+      "headers": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "x-nexus-template": true
+        }
+      },
+      "body": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": ["none", "json", "text"]
+          },
+          "value": {
+            "x-nexus-template": true
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "none"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["value"]
+                  },
+                  {
+                    "required": ["contentType"]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "json"
+                }
+              }
+            },
+            "then": {
+              "required": ["value"],
+              "not": {
+                "required": ["contentType"]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "text"
+                }
+              }
+            },
+            "then": {
+              "required": ["value"],
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "responseFormat": {
+        "enum": ["auto", "json", "text", "base64"],
+        "default": "auto"
+      },
+      "failOnHttpError": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "if": {
+      "required": ["method"],
+      "properties": {
+        "method": {
+          "enum": ["POST", "PUT", "PATCH", "DELETE"]
+        }
+      }
+    },
+    "else": {
+      "properties": {
+        "body": {
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "main": {
+      "type": "object",
+      "required": ["status", "statusText", "headers", "body"],
+      "properties": {
+        "status": {
+          "type": "integer"
+        },
+        "statusText": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "body": {}
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["error", "input"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "category", "retryable", "outcome"],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "outcome": {
+              "enum": ["none", "uncertain", "applied"]
+            },
+            "nodeId": {
+              "type": "string"
+            },
+            "details": {}
+          }
+        },
+        "input": {}
+      }
+    }
+  },
+  "requires": {
+    "anyOf": [["network.outbound"], ["network.outbound.cors"]]
+  },
+  "requiresWhen": [
+    {
+      "when": {
+        "path": "/url",
+        "startsWith": "http:"
+      },
+      "anyOf": [["network.outbound"]],
+      "message": "Plain http:// addresses work only in the worker. The PWA can call https:// addresses only."
+    }
+  ],
+  "permissions": ["network.send"],
+  "sideEffects": "config-dependent",
+  "sideEffectRule": [
+    {
+      "when": {
+        "path": "/method",
+        "in": ["GET", "HEAD"],
+        "default": "GET"
+      },
+      "sideEffects": "none"
+    },
+    {
+      "when": {
+        "path": "/method",
+        "in": ["POST", "PUT", "PATCH", "DELETE"]
+      },
+      "sideEffects": "external"
+    }
+  ],
+  "idempotency": "none",
+  "timeouts": {
+    "defaultMs": 30000,
+    "maxMs": 120000
+  },
+  "limits": {
+    "responseBodyBytes": 10485760
+  },
+  "outputClassification": "external-untrusted",
+  "errors": [
+    "HTTP_STATUS",
+    "NETWORK_ERROR",
+    "NETWORK_BLOCKED_OR_UNREACHABLE",
+    "INVALID_JSON",
+    "VALUE_TOO_LARGE",
+    "TIMEOUT",
+    "CAPABILITY_MISSING",
+    "CANCELLED",
+    "REFERENCE_NOT_FOUND"
+  ]
+}
