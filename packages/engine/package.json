@@ -1,0 +1,16 @@
+{
+  "name": "@nexus/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Platform-neutral workflow engine (Phase 3).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@nexus/schema": "workspace:*"
+  }
+}
