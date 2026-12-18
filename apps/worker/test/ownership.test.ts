@@ -270,10 +270,14 @@ describe('a stale owner is stopped at its next write or dispatch (G1-5, D-056)',
           onStage: (stage) =>
             c.at === 'file-renamed' && stage === 'renamed' ? pause() : undefined,
         });
+        // Windows refuses to delete a lock file that is held open, so there the
+        // old owner runs without the lock: the fence, not the lock, is under test.
+        const lockCanBeDeleted = process.platform !== 'win32';
         const old = await openRuntime({
           dataDir,
           adapters: { http, files },
           faultHook: (p, at) => (p === c.at && at.nodeId === c.node ? pause() : undefined),
+          withoutLock: !lockCanBeDeleted,
         });
         const { runId } = await old.engine.submit({ workflow: MATRIX_WORKFLOW, submissionId: 's' });
         const oldRun = old.engine.execute(runId);
@@ -281,7 +285,7 @@ describe('a stale owner is stopped at its next write or dispatch (G1-5, D-056)',
         expect(paused).toBe(true);
 
         // The lock is lost while the old owner is paused: a new owner takes over.
-        rmSync(join(dataDir, 'store.lock'), { force: true });
+        if (lockCanBeDeleted) rmSync(join(dataDir, 'store.lock'), { force: true });
         rmSync(join(dataDir, 'store.lock.holder'), { force: true });
         const now = await openRuntime({ dataDir, adapters: { http, files } });
         expect(now.generation).toBe(2);
