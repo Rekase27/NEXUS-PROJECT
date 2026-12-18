@@ -14,7 +14,9 @@ import { packageInfo as storage, StorageError } from '@nexus/storage';
 import { openRuntime } from './runtime.js';
 import { copyToFolder, storagePrompt } from './storage.js';
 
-export { folderOutput, candidateNames, tempName } from './files.js';
+export { checkSafeFilename, folderOutput, candidateNames, tempName } from './files.js';
+export { addressAllowed, classifyAddress, nodeHttpAdapter } from './http.js';
+export type { AddressClass, BlockedRequest, NodeHttpOptions } from './http.js';
 export { openRuntime, randomIds, systemClock, WORKER_CAPABILITIES } from './runtime.js';
 export type { Runtime, RuntimeOptions } from './runtime.js';
 export { copyToFolder, DESTINATIONS, storagePrompt } from './storage.js';

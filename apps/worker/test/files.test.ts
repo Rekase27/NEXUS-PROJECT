@@ -1,9 +1,20 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { folderOutput, tempName } from '../src/files.js';
+import { checkSafeFilename, folderOutput, tempName } from '../src/files.js';
 
 const dirs: string[] = [];
 const fresh = () => {
@@ -86,5 +97,95 @@ describe('the worker output folder', () => {
     // A different file under the name doesn't count.
     writeFileSync(join(dir, 'b.json'), 'other');
     expect((await out.verify!(intent('op_3', 'b.json'))).outcome).toBe('not_applied');
+  });
+});
+
+describe('the output folder’s limits (security spec §8.3, Proposed)', () => {
+  it('checks the file name again, with what Windows refuses', async () => {
+    const dir = fresh();
+    const out = folderOutput(dir);
+    for (const name of [
+      '../escape.json',
+      'sub/a.json',
+      'a\\b.json',
+      '.hidden',
+      '..',
+      'CON',
+      'nul.txt',
+      'Com1.json',
+      'lpt9',
+      'trailing.',
+      'trailing ',
+      'a:b.json',
+      'what?.json',
+      'x'.repeat(201),
+      'tab\there',
+    ]) {
+      expect(checkSafeFilename(name), name).toBeTypeOf('string');
+      expect(
+        await out.save(write(`op_${name.length}`, 'rename', name), signal),
+        name,
+      ).toMatchObject({
+        kind: 'failed',
+        written: false,
+      });
+    }
+    expect(readdirSync(dir)).toEqual([]);
+    for (const name of ['report.json', 'console.log', 'CONTRACT.txt', 'a (1).json', 'naïve.txt'])
+      expect(checkSafeFilename(name), name).toBeUndefined();
+  });
+
+  it('never writes through a link at the target name', async () => {
+    const dir = fresh();
+    const outside = fresh();
+    const victim = join(outside, 'victim.txt');
+    writeFileSync(victim, 'keep');
+    symlinkSync(victim, join(dir, 'a.json'));
+    const out = folderOutput(dir);
+    // fail: the name is taken by the link; nothing is written.
+    expect(await out.save(write('op_1', 'fail'), signal)).toMatchObject({ code: 'FILE_EXISTS' });
+    // rename: another name is chosen.
+    expect(await out.save(write('op_2', 'rename'), signal)).toMatchObject({
+      filename: 'a (1).json',
+    });
+    // overwrite: the link itself is replaced by the file.
+    expect(await out.save(write('op_3', 'overwrite'), signal)).toMatchObject({
+      filename: 'a.json',
+    });
+    expect(readFileSync(victim, 'utf8')).toBe('keep');
+    expect(lstatSync(join(dir, 'a.json')).isSymbolicLink()).toBe(false);
+  });
+
+  it('never writes through a link planted at the temporary name', async () => {
+    const dir = fresh();
+    const outside = fresh();
+    const victim = join(outside, 'victim.txt');
+    writeFileSync(victim, 'keep');
+    symlinkSync(victim, join(dir, tempName('op_1')));
+    const out = folderOutput(dir);
+    expect(await out.save(write('op_1'), signal)).toMatchObject({ kind: 'failed', written: false });
+    expect(readFileSync(victim, 'utf8')).toBe('keep');
+  });
+
+  it('refuses to write once the folder has been swapped for a link to somewhere else', async () => {
+    const parent = fresh();
+    const dir = join(parent, 'out');
+    mkdirSync(dir);
+    const out = folderOutput(dir);
+    expect((await out.save(write('op_1'), signal)).kind).toBe('saved');
+    const elsewhere = fresh();
+    renameSync(dir, join(parent, 'moved'));
+    symlinkSync(elsewhere, dir);
+    expect(await out.save(write('op_2'), signal)).toMatchObject({ kind: 'failed', written: false });
+    expect(readdirSync(elsewhere)).toEqual([]);
+  });
+
+  it('a link with the same content is not taken as proof that the write happened', async () => {
+    const dir = fresh();
+    const outside = fresh();
+    writeFileSync(join(outside, 'same.json'), bytes);
+    symlinkSync(join(outside, 'same.json'), join(dir, 'a.json'));
+    const out = folderOutput(dir);
+    expect((await out.verify!(intent('op_1'))).outcome).toBe('not_applied');
   });
 });

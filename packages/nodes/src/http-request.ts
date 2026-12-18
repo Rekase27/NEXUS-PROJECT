@@ -70,6 +70,17 @@ function failure(
         hint: 'Ask the service for less data.',
       },
     );
+  } else if (result.reason === 'host-not-allowed') {
+    // Security spec §8.2 (controls Proposed): refused by the runtime's address check.
+    error = nexusError(
+      'HOST_NOT_ALLOWED',
+      `The request was refused: ${result.message}`,
+      'network',
+      {
+        outcome,
+        hint: 'NEXUS doesn’t send requests to local or private network addresses unless the private-network setting is on.',
+      },
+    );
   } else if (result.reason === 'blocked-or-unreachable') {
     // C-131: a browser reports a CORS refusal and an unreachable server the same way.
     error = nexusError(

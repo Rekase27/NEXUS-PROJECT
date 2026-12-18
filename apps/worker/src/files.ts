@@ -12,8 +12,10 @@ import {
   existsSync,
   fsyncSync,
   linkSync,
+  lstatSync,
   openSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeSync,
@@ -27,6 +29,7 @@ import type {
   FileVerification,
   FileWrite,
 } from '@nexus/engine';
+import { checkFilename } from '@nexus/nodes';
 
 export const tempName = (opId: string): string => `.nexus-${opId}.part`;
 
@@ -37,6 +40,42 @@ export function candidateNames(filename: string, limit = 1000): string[] {
   const out = [filename];
   for (let i = 1; i <= limit; i++) out.push(`${stem} (${i})${ext}`);
   return out;
+}
+
+/** Names Windows reserves in every folder, with any extension (ASSUMPTION: refused on every platform, so a workflow behaves the same everywhere). */
+const RESERVED = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$/i;
+
+/**
+ * Save File's name rules, checked again where the file is written (security
+ * spec §8.3, Proposed), plus what Windows refuses: reserved names and a
+ * trailing dot or space.
+ */
+export function checkSafeFilename(name: string): string | undefined {
+  const bad = checkFilename(name);
+  if (bad) return bad;
+  if (RESERVED.test(name)) return `${name} is a name Windows reserves.`;
+  if (/[. ]$/.test(name)) return 'The file name can’t end with a dot or a space.';
+  if (/[<>:"|?*]/.test(name)) return 'The file name can’t contain < > : " | ? or *.';
+  return undefined;
+}
+
+/** A regular file at this path, not a link or a folder. */
+function regularFile(path: string): boolean {
+  try {
+    return lstatSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** Something is at this name, a dangling link included. */
+function taken(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -60,7 +99,17 @@ export interface FolderOutputOptions {
   readonly onStage?: (stage: 'temp-written' | 'renamed', opId: string) => void | Promise<void>;
 }
 
-export function folderOutput(dir: string, options: FolderOutputOptions = {}): FileOutputAdapter {
+export function folderOutput(folder: string, options: FolderOutputOptions = {}): FileOutputAdapter {
+  // Files go only into the folder's real path (security spec §8.3). It is
+  // resolved on first use and must still resolve the same way at each write,
+  // so a folder swapped for a link to somewhere else is refused.
+  let real: string | undefined;
+  const realDir = (): string => {
+    const now = realpathSync(folder);
+    real ??= now;
+    if (now !== real) throw new Error('The output folder moved or became a link.');
+    return real;
+  };
   return {
     async save(file: FileWrite, signal: AbortSignalLike): Promise<FileResult> {
       if (signal.aborted)
@@ -70,8 +119,23 @@ export function folderOutput(dir: string, options: FolderOutputOptions = {}): Fi
           written: false,
           message: 'Stopped before writing.',
         };
+      const unsafe = checkSafeFilename(file.filename);
+      if (unsafe)
+        return { kind: 'failed', code: 'FILE_WRITE_FAILED', written: false, message: unsafe };
+      let dir: string;
+      try {
+        dir = realDir();
+      } catch (error) {
+        return {
+          kind: 'failed',
+          code: 'FILE_WRITE_FAILED',
+          written: false,
+          message: `The output folder can’t be used: ${(error as Error).message}`,
+        };
+      }
       const temp = join(dir, tempName(file.opId));
       try {
+        // 'wx' refuses an existing name, a link included: nothing is written through a link.
         const fd = openSync(temp, 'wx');
         try {
           writeSync(fd, file.bytes);
@@ -92,6 +156,7 @@ export function folderOutput(dir: string, options: FolderOutputOptions = {}): Fi
       try {
         let name = file.filename;
         if (file.ifExists === 'overwrite') {
+          // rename() replaces a link at the name; it never writes through it.
           renameSync(temp, join(dir, name));
         } else {
           // link() refuses an existing name, so no other file is ever replaced.
@@ -141,13 +206,15 @@ export function folderOutput(dir: string, options: FolderOutputOptions = {}): Fi
     },
 
     verify(intent: FileIntent): Promise<FileVerification> {
+      const dir = realDir();
       const temp = join(dir, tempName(intent.opId));
       // ASSUMPTION (D-078): a file under one of the names this write could
       // have used, with the same size and SHA-256, is this write. An identical
       // file that was already there can't be told apart, and has the same effect.
       for (const name of candidateNames(intent.filename)) {
         const path = join(dir, name);
-        if (!existsSync(path)) break; // names are taken in order
+        if (!taken(path)) break; // names are taken in order
+        if (!regularFile(path)) continue; // a link or a folder is never this write
         const bytes = readFileSync(path);
         if (bytes.length === intent.bytes && sha256(bytes) === intent.sha256) {
           rmSync(temp, { force: true });

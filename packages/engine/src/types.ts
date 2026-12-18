@@ -84,7 +84,13 @@ export type HttpResult =
        * `'maybe'` whenever the request may have reached the server.
        */
       readonly sent: false | 'maybe';
-      readonly reason: 'network' | 'blocked-or-unreachable' | 'aborted' | 'too-large';
+      readonly reason:
+        | 'network'
+        | 'blocked-or-unreachable'
+        | 'aborted'
+        | 'too-large'
+        /** The runtime refused the destination (security spec §8.2): `HOST_NOT_ALLOWED`. */
+        | 'host-not-allowed';
       readonly message: string;
     };
 
