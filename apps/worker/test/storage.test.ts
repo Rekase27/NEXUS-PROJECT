@@ -73,7 +73,7 @@ describe('the interruption matrix, on SQLite (testing standards §5.1)', () => {
     expect(
       results.filter((r) => !r.pass).map((r) => `${r.name}: ${r.failures.join('; ')}`),
     ).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('storage full (OQ-10, D-073)', () => {

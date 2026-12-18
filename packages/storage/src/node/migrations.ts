@@ -83,7 +83,8 @@ export function migrate(
     safetyCopy = `${file}.pre-v${target}-${stamp}`;
     if (existsSync(safetyCopy)) throw new Error(`${safetyCopy} already exists.`);
     db.exec(`VACUUM INTO ${sqlString(safetyCopy)}`);
-    const fd = openSync(safetyCopy, 'r');
+    // 'r+': Windows refuses to flush a file opened read-only (EPERM).
+    const fd = openSync(safetyCopy, 'r+');
     try {
       fsyncSync(fd);
     } finally {

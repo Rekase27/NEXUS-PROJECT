@@ -1,7 +1,8 @@
 /**
  * The interruption matrix (testing standards §5.1; Gate 2 plan §4.5): a
- * crash, and a failed write, at each fault point of a workflow that reads
- * (GET), acts (POST) and saves a file. After each, a new engine starts on the
+ * crash, and a failed write, at each fault point of a workflow that uses all
+ * five node types: it reads (GET), checks a condition, shapes the data, acts
+ * (POST) and saves a file, with a branch that is skipped. After each, a new engine starts on the
  * same store and a scripted user settles what NEXUS can't check and approves
  * the recovery plan. The run must end as a clean run does, with the POST made
  * once and the file saved once, and history only ever appended.
@@ -35,7 +36,12 @@ import { PROFILE_CAPABILITIES } from './fixtures.js';
 const API = 'https://api.example.test';
 const POST_KEY = `POST ${API}/orders`;
 
-/** start → get (GET, no effect) → post (POST, an effect) → save (a file). */
+/**
+ * All five first-release node types (Gate 2's exit criterion):
+ * start (Manual Trigger) → get (GET, no effect) → check (Condition) →
+ * true: shape (Transform/JSON) → post (POST, an effect) → save (Save File);
+ * false: skipped (Transform/JSON), which never runs.
+ */
 export const MATRIX_WORKFLOW: JsonValue = {
   format: 'nexus.workflow',
   schemaVersion: '1.0',
@@ -58,6 +64,30 @@ export const MATRIX_WORKFLOW: JsonValue = {
       config: { method: 'GET', url: `${API}/price`, responseFormat: 'json' },
     },
     {
+      id: 'check',
+      type: 'core.condition',
+      typeVersion: 1,
+      name: 'check',
+      config: { rules: [{ left: '{{ input.body.price }}', operator: 'greaterThan', right: 0 }] },
+    },
+    {
+      id: 'shape',
+      type: 'core.transform-json',
+      typeVersion: 1,
+      name: 'shape',
+      config: {
+        operation: 'build',
+        template: { day: '{{ nodes.start.output.day }}', total: '{{ input.body.price }}' },
+      },
+    },
+    {
+      id: 'skipped',
+      type: 'core.transform-json',
+      typeVersion: 1,
+      name: 'skipped',
+      config: { operation: 'build', template: { reason: 'no price' } },
+    },
+    {
       id: 'post',
       type: 'core.http-request',
       typeVersion: 1,
@@ -66,10 +96,7 @@ export const MATRIX_WORKFLOW: JsonValue = {
         method: 'POST',
         url: `${API}/orders`,
         responseFormat: 'json',
-        body: {
-          type: 'json',
-          value: { day: '{{ nodes.start.output.day }}', total: '{{ input.body.price }}' },
-        },
+        body: { type: 'json', value: { day: '{{ input.day }}', total: '{{ input.total }}' } },
       },
     },
     {
@@ -86,10 +113,16 @@ export const MATRIX_WORKFLOW: JsonValue = {
   ],
   edges: [
     { id: 'e1', from: { node: 'start', port: 'main' }, to: { node: 'get', port: 'main' } },
-    { id: 'e2', from: { node: 'get', port: 'main' }, to: { node: 'post', port: 'main' } },
-    { id: 'e3', from: { node: 'post', port: 'main' }, to: { node: 'save', port: 'main' } },
+    { id: 'e2', from: { node: 'get', port: 'main' }, to: { node: 'check', port: 'main' } },
+    { id: 'e3', from: { node: 'check', port: 'true' }, to: { node: 'shape', port: 'main' } },
+    { id: 'e4', from: { node: 'check', port: 'false' }, to: { node: 'skipped', port: 'main' } },
+    { id: 'e5', from: { node: 'shape', port: 'main' }, to: { node: 'post', port: 'main' } },
+    { id: 'e6', from: { node: 'post', port: 'main' }, to: { node: 'save', port: 'main' } },
   ],
 };
+
+/** Every node of the matrix workflow that runs. */
+export const MATRIX_NODES = ['start', 'get', 'check', 'shape', 'post', 'save'] as const;
 
 /** The matrix's recorded answers. */
 export const MATRIX_ROUTES = {
@@ -110,21 +143,16 @@ export interface FaultCase {
 export function matrixCases(): FaultCase[] {
   const at: [FaultCase['point'], string | undefined][] = [
     ['run-created', undefined],
-    ['node-started', 'start'],
-    ['node-started', 'get'],
-    ['node-started', 'post'],
-    ['node-started', 'save'],
+    ...MATRIX_NODES.map((n): [FaultCase['point'], string] => ['node-started', n]),
     ['op-intent', 'post'],
     ['op-intent', 'save'],
     ['op-dispatched', 'post'],
     ['op-dispatched', 'save'],
-    ['node-result', 'get'],
-    ['node-result', 'post'],
-    ['node-result', 'save'],
-    ['next-node', 'start'],
-    ['next-node', 'get'],
-    ['next-node', 'post'],
-    ['next-node', 'save'],
+    ...MATRIX_NODES.filter((n) => n !== 'start').map((n): [FaultCase['point'], string] => [
+      'node-result',
+      n,
+    ]),
+    ...MATRIX_NODES.map((n): [FaultCase['point'], string] => ['next-node', n]),
   ];
   const cases: FaultCase[] = [];
   for (const mode of ['crash', 'write-fails'] as const)
@@ -478,7 +506,7 @@ export async function runFaultCase(
     failures.push(`files: ${JSON.stringify(files)}`);
   if (world.files.temp.size)
     failures.push(`temporary files left: ${[...world.files.temp.keys()].join(', ')}`);
-  for (const id of ['start', 'get', 'post', 'save'])
+  for (const id of MATRIX_NODES)
     if (
       canonicalize(view.nodes[id]?.output ?? null) !== canonicalize(clean.nodes[id]?.output ?? null)
     )
@@ -486,6 +514,7 @@ export async function runFaultCase(
   if (JSON.stringify(events.slice(0, before.length)) !== JSON.stringify(before))
     failures.push('history was rewritten');
   checkJournal(events, failures);
+  if (view.nodes['skipped']?.state !== 'skipped') failures.push('the false branch wasn’t skipped');
   // Execution spec §7: a failed write is never reported as a node failure.
   if (events.some((e) => e.type === 'node.finished' && e.state === 'failed'))
     failures.push('a node was reported failed');

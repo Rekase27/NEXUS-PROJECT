@@ -19,6 +19,7 @@ import {
   cleanRun,
   httpDouble,
   MATRIX_ROUTES,
+  MATRIX_NODES,
   MATRIX_WORKFLOW,
   settleRun,
 } from '@nexus/testing';
@@ -150,7 +151,7 @@ async function cleanOutputs(): Promise<Record<string, JsonValue>> {
   );
 }
 
-/** Every crash point of the matrix, plus G1-5's four, each with a real SIGKILL. */
+/** Every crash point of the matrix, on all five node types, plus G1-5's four, each with a real SIGKILL. */
 const KILL_POINTS = [
   'run-created:',
   'node-started:start',
@@ -158,6 +159,12 @@ const KILL_POINTS = [
   'get-in-flight',
   'node-result:get',
   'next-node:get',
+  'node-started:check',
+  'node-result:check',
+  'next-node:check',
+  'node-started:shape',
+  'node-result:shape',
+  'next-node:shape',
   'node-started:post',
   'op-intent:post',
   'before-send:post',
@@ -212,8 +219,8 @@ describe('the worker killed mid-run (SIGKILL), at every crash point (G1-4, G1-5)
       expect(view.state).toBe('succeeded');
       expect(posts()).toBe(1);
       expect(readdirSync(outDir)).toEqual(['receipt-2026-12-08.json']);
-      for (const id of ['start', 'get', 'post', 'save'])
-        expect(view.nodes[id]?.output).toEqual(outputs[id]);
+      for (const id of MATRIX_NODES) expect(view.nodes[id]?.output).toEqual(outputs[id]);
+      expect(view.nodes['skipped']?.state).toBe('skipped');
       expect(view.attempts).toHaveLength(point === 'run-created:' ? 1 : 2);
     }, 30_000);
   }
@@ -263,10 +270,14 @@ describe('a stale owner is stopped at its next write or dispatch (G1-5, D-056)',
           onStage: (stage) =>
             c.at === 'file-renamed' && stage === 'renamed' ? pause() : undefined,
         });
+        // Windows refuses to delete a lock file that is held open, so there the
+        // old owner runs without the lock: the fence, not the lock, is under test.
+        const lockCanBeDeleted = process.platform !== 'win32';
         const old = await openRuntime({
           dataDir,
           adapters: { http, files },
           faultHook: (p, at) => (p === c.at && at.nodeId === c.node ? pause() : undefined),
+          withoutLock: !lockCanBeDeleted,
         });
         const { runId } = await old.engine.submit({ workflow: MATRIX_WORKFLOW, submissionId: 's' });
         const oldRun = old.engine.execute(runId);
@@ -274,7 +285,7 @@ describe('a stale owner is stopped at its next write or dispatch (G1-5, D-056)',
         expect(paused).toBe(true);
 
         // The lock is lost while the old owner is paused: a new owner takes over.
-        rmSync(join(dataDir, 'store.lock'), { force: true });
+        if (lockCanBeDeleted) rmSync(join(dataDir, 'store.lock'), { force: true });
         rmSync(join(dataDir, 'store.lock.holder'), { force: true });
         const now = await openRuntime({ dataDir, adapters: { http, files } });
         expect(now.generation).toBe(2);
