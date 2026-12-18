@@ -1,7 +1,8 @@
 /**
  * The interruption matrix (testing standards §5.1; Gate 2 plan §4.5): a
- * crash, and a failed write, at each fault point of a workflow that reads
- * (GET), acts (POST) and saves a file. After each, a new engine starts on the
+ * crash, and a failed write, at each fault point of a workflow that uses all
+ * five node types: it reads (GET), checks a condition, shapes the data, acts
+ * (POST) and saves a file, with a branch that is skipped. After each, a new engine starts on the
  * same store and a scripted user settles what NEXUS can't check and approves
  * the recovery plan. The run must end as a clean run does, with the POST made
  * once and the file saved once, and history only ever appended.
