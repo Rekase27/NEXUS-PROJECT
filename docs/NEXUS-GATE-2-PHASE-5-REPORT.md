@@ -228,7 +228,7 @@ Still, no command runs a workflow. The engine and `data.runWorkflow()` can.
 | Run fixtures (G1-3), unchanged | Node 24, Chromium 158 | **74 of 74**, digest `sha256:44b0d9d4…`, the same as Phases 3 and 4 |
 | Interruption matrix and storage suite | Node and Chromium 158 | **33 of 33** and **8 of 8**, the same as Node |
 | Export package across runtimes | Node and Chromium 158 | Chromium builds the same bytes as Node, reads Node's package and refuses a damaged one |
-| CI on the pull request (GitHub-hosted Linux) | `linux (24)`, `linux (22)`, `browsers` | Recorded in the pull request; see D-081 |
+| CI on pull request #73 (GitHub-hosted Linux) | `linux (24)`, `linux (22)`, `browsers` | **All passed.** In `browsers`: Chromium 153 and WebKit 26.6 each 74 of 74 fixtures with the same digest as Node, the interruption matrix 33 of 33 (the same as Node), the storage suite 8 of 8, and the export package the same bytes as Node, Node's package read, a damaged one refused |
 
 **The checks were themselves tested.** Eighteen deliberate breakages were each caught:
 
@@ -256,7 +256,7 @@ Still, no command runs a workflow. The engine and `data.runWorkflow()` can.
 Every breakage was reverted, and the tree was checked for leftovers.
 
 **Not run here:**
-- WebKit runs in CI (the `browsers` job).
+- WebKit ran in CI (the `browsers` job), not in this container.
 - macOS and Windows were not run in Phase 5. Windows-only behaviour (reserved names) is refused on every platform, so it is tested on Linux.
 
 ## 5. Known limitations
