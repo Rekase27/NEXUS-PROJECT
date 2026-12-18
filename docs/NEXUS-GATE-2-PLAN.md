@@ -1,6 +1,6 @@
 # NEXUS Gate 2 Plan: a reliable single-runtime engine
 
-**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). **Phase 3 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-3-REPORT.md), D-077). Phase 4's decisions (OQ-7, OQ-10) are in §4.5 (D-078). **Phase 4 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-4-REPORT.md), D-079). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
+**Status:** **Approved by the product owner, 17 December 2026 (D-073)**, with Phase 1 and its dependency list (§4.1). Phase 2 to 5 decisions made so far are recorded in §4.3. Phase 3's values were reviewed in §4.4 and approved (D-075). **Phase 2 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-2-REPORT.md), D-076). **Phase 3 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-3-REPORT.md), D-077). Phase 4's decisions (OQ-7, OQ-10) are in §4.5 (D-078). **Phase 4 built,** 17 December 2026 ([report](NEXUS-GATE-2-PHASE-4-REPORT.md), D-079). Phase 5's decisions are in §4.6 (D-080). **Phase 5 built,** 18 December 2026 ([report](NEXUS-GATE-2-PHASE-5-REPORT.md), D-081). Each later phase still starts only after the decisions it needs are made. Drafted 17 December 2026 (D-072).
 **Purpose:** The "before" step of engineering rules §11 for Gate 2. It covers:
 - the starting point in the repository;
 - the work in each of the five phases;
@@ -154,6 +154,10 @@ The candidate is ESLint's own import restrictions, which add no extra dependency
 **Needs before it starts:**
 - the retention defaults per category;
 - the export format version.
+
+**Decided (D-080):** keep everything by default, confirmed by the owner on 18 December 2026; the security spec's Proposed controls as built (§4.6).
+
+**Result (D-081):** built, 18 December 2026. Every security spec §15 item that applies to the Node runtime passes: SSRF, file limits, redaction, store migrations (with a real `SIGKILL` mid-migration), malicious and malformed imports, and the audit history. Deletion leaves no trace in the store's files, and with the default nothing is ever deleted ([report](NEXUS-GATE-2-PHASE-5-REPORT.md)).
 
 Backup is not in Gate 2's acceptance. Its encryption design waits on condition 3 (D-071) and a security review.
 
@@ -321,6 +325,29 @@ This is safer than G1-12, and it means more "did this happen?" questions for the
 - **Thresholds, ASSUMPTION, for review** (D-073 leaves them Open, to be measured): stop starting work below **256 MiB** free, and keep **64 MiB** for the records needed to settle unfinished actions. Measured in Phase 4: about 7 KB per run of the test workflow, so 64 MiB holds about 9,800 such runs' records. A single node output can be up to 10 MiB.
 - **The prompt:** it lists the destinations of D-073. In Gate 2 only the local folder works: a checked copy of the data, as protected as the data where it is now. iCloud Drive, Google and the user's own server are shown as coming in Gate 3. **For review:** the copy is not an encrypted backup. Encrypted backup still waits for D-071's condition 3 and a security review.
 - **Other limits stay Open:** how many runs may go at once, and memory use. Neither is limited in Gate 2, and this is disclosed. The worker starts no run on its own yet.
+
+### 4.6 Phase 5 decisions (D-080)
+
+**Owner, 18 December 2026:** "Start phase 5, keep everything by default". This confirms §4.3: every retention category defaults to "kept until you delete it", and NEXUS deletes nothing automatically by default.
+
+**Under the owner's standing instruction, for review:** the security spec's Proposed controls, built in the worker:
+- **§8.2:**
+  - the blocked ranges;
+  - every resolved address checked, and the checked address used;
+  - redirects checked again;
+  - `HOST_NOT_ALLOWED` before sending;
+  - a private-network setting, off by default and audited.
+- **§8.3:** names checked again, the folder's real path, no link followed.
+- **§10.3:** import review, and imported workflows switched off until their first run is confirmed.
+- **§11.3:** redaction before anything is stored.
+- **§12:** the audit events the worker has.
+
+**ASSUMPTIONS, for review:**
+- the private-network setting never opens link-local (cloud metadata) or the other special ranges;
+- the reserved ranges beyond the spec's list (OQ-S4) are IANA's special-purpose blocks;
+- Windows' reserved file names are refused everywhere;
+- packages up to 50 MB;
+- retention can be set for history and diagnostics only in Gate 2, and shortening it asks for a copy first.
 
 ## 5. Risks
 

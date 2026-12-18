@@ -24,6 +24,7 @@ import {
   type SchemaNode,
 } from '@nexus/schema';
 import { errorOutput, internalError, nexusError } from './errors.js';
+import { createRedactor, REDACTED, type Redactor } from './redact.js';
 import { project, type OperationView, type RunEvent, type RunView } from './journal.js';
 import { checkPolicy, DEFAULT_RETRY_POLICY, type RetryPolicy } from './policy.js';
 import { canTransition, IllegalTransitionError, type RunState } from './states.js';
@@ -75,6 +76,8 @@ export interface EngineOptions {
   ) => void | Promise<void>;
   /** Check storage health before a run starts and before each node (OQ-10, D-073). Default true. */
   readonly checkStorage?: boolean;
+  /** Registered secrets and the header names that are never stored (security spec §11.3). */
+  readonly redactor?: Redactor;
   /** Where node logs go. Values under secret-looking keys are redacted first. */
   readonly logSink?: (entry: {
     level: 'info' | 'warn';
@@ -263,9 +266,16 @@ export function createEngine(options: EngineOptions): Engine {
 
   const active = new Map<string, ActiveRun>();
 
+  const redactor = options.redactor ?? createRedactor();
+
   async function persist(runId: string, events: RunEvent[]): Promise<void> {
     try {
-      await store.append(runId, events);
+      // Security spec §11.3: outputs, errors and operation records are stored
+      // redacted. Downstream nodes read the stored value, so they see the same.
+      await store.append(
+        runId,
+        events.map((e) => redactor.redact(e)),
+      );
     } catch (error) {
       throw new PersistenceError(
         `The run store refused a write for ${runId}; execution stopped.`,
@@ -617,7 +627,9 @@ export function createEngine(options: EngineOptions): Engine {
     const redact = (data?: Record<string, unknown>): unknown =>
       data &&
       JSON.parse(
-        JSON.stringify(data, (k, v: unknown) => (k && isSecretHeaderName(k) ? '[redacted]' : v)),
+        JSON.stringify(redactor.redact(data), (k, v: unknown) =>
+          k && isSecretHeaderName(k) ? REDACTED : v,
+        ),
       );
     const write = (level: 'info' | 'warn', message: string, data?: Record<string, unknown>) =>
       options.logSink?.({ level, nodeId, message, ...(data ? { data: redact(data) } : {}) });

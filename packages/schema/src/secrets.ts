@@ -35,6 +35,16 @@ export function isSecretHeaderName(name: string): boolean {
   return SECRET_HEADERS.has(lower) || SECRET_PARTS.some((p) => lower.includes(p));
 }
 
+/**
+ * Headers whose values are never stored, logged or exported (security spec
+ * §11.3, Proposed): replaced with `[redacted]` wherever they appear by name.
+ */
+const REDACTED_HEADERS = new Set(['authorization', 'proxy-authorization', 'cookie', 'set-cookie']);
+
+export function isRedactedHeaderName(name: string): boolean {
+  return REDACTED_HEADERS.has(name.toLowerCase());
+}
+
 /** True when a query parameter or variable name suggests a secret. */
 export function isSecretName(name: string): boolean {
   const lower = name.toLowerCase();

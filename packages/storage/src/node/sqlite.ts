@@ -18,10 +18,17 @@ import {
   type StoredEvent,
 } from '../contract.js';
 import { openDatabase, sqliteCode, type Database } from './driver.js';
+import {
+  LATEST_SCHEMA,
+  migrate,
+  schemaVersion,
+  type MigrationResult,
+  type MigrationStage,
+} from './migrations.js';
 
 export const STORE_FILE = 'nexus.db';
-/** The journal's schema version (database spec §10: migrations come with the first change). */
-export const SCHEMA_VERSION = 1;
+/** The store's schema version (database spec §8; migrations in ./migrations.ts). */
+export const SCHEMA_VERSION = LATEST_SCHEMA;
 
 export interface SqliteStoreOptions {
   /** The data folder. */
@@ -32,6 +39,39 @@ export interface SqliteStoreOptions {
   readonly reserveBytes?: number;
   /** Replaces the measured free space, for tests. */
   readonly freeBytes?: () => number | undefined;
+  /** Test-only: migrate no further than this version, to make an older store. */
+  readonly upTo?: number;
+  /** Test-only: called at each migration stage (the interrupted-migration test). */
+  readonly migrationHook?: (stage: MigrationStage) => void;
+}
+
+/** One audit event (security spec §12). Never holds a secret: details are redacted by the caller. */
+export interface AuditEntry {
+  readonly seq: number;
+  readonly at: string;
+  readonly type: string;
+  readonly detail: Record<string, unknown>;
+}
+
+/** A saved workflow definition (database spec §10 "workflow definitions"). */
+export interface WorkflowRecord {
+  readonly id: string;
+  readonly version: number;
+  readonly hash: string;
+  readonly definition: unknown;
+  /** Imported workflows start switched off until the user confirms the first run (security spec §10.3). */
+  readonly enabled: boolean;
+  /** Where it came from, e.g. `import:<package id>`. */
+  readonly source: string;
+  readonly added: string;
+}
+
+/** Run history brought in by an import: for reading only, never run (G1-11). */
+export interface ImportedRun {
+  readonly runId: string;
+  readonly packageId: string;
+  readonly events: readonly unknown[];
+  readonly imported: string;
 }
 
 export interface SqliteStore<E extends StoredEvent = StoredEvent> extends RunStore<E> {
@@ -44,6 +84,28 @@ export interface SqliteStore<E extends StoredEvent = StoredEvent> extends RunSto
    * protection as the live store; nothing is deleted here.
    */
   copyTo(targetDir: string): Promise<StoreCopy>;
+  /** The schema migration done when this store was opened, if any. */
+  readonly migration: MigrationResult;
+  audit(type: string, detail: Record<string, unknown>): AuditEntry;
+  auditLog(): AuditEntry[];
+  getSetting(key: string): string | undefined;
+  setSetting(key: string, value: string): void;
+  /**
+   * Deletes a run's records for good (database spec §10): its journal rows
+   * and run row, with SQLite's secure_delete on, then a checkpoint that
+   * empties the write-ahead log. The caller decides whether the run may go.
+   */
+  deleteRun(runId: string): void;
+  /** Deletes refused-write records older than `before` (ISO time): diagnostics. Returns how many. */
+  deleteDiagnostics(before: string): number;
+  putWorkflow(record: WorkflowRecord): void;
+  listWorkflows(): WorkflowRecord[];
+  setWorkflowEnabled(id: string, version: number, enabled: boolean): void;
+  deleteWorkflow(id: string, version: number): void;
+  putImportedRun(run: ImportedRun): void;
+  listImportedRuns(): ImportedRun[];
+  /** Runs `body` as one fenced transaction: all of it is stored, or none (import, G1-11). */
+  atomically<T>(what: string, body: () => T): T;
 }
 
 export interface StoreCopy {
@@ -81,14 +143,6 @@ function journalDigest(db: Database): { runs: number; events: number; digest: st
   return { runs, events, digest: `sha256:${hash.digest('hex')}` };
 }
 
-const SCHEMA = `
-  CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS owner (id INTEGER PRIMARY KEY CHECK (id = 1), generation INTEGER NOT NULL, name TEXT NOT NULL, at TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS runs (run_id TEXT PRIMARY KEY, submission_id TEXT NOT NULL UNIQUE, created INTEGER NOT NULL);
-  CREATE TABLE IF NOT EXISTS journal (run_id TEXT NOT NULL REFERENCES runs (run_id), seq INTEGER NOT NULL, gen INTEGER NOT NULL, event TEXT NOT NULL, PRIMARY KEY (run_id, seq));
-  CREATE TABLE IF NOT EXISTS rejected (generation INTEGER NOT NULL, current INTEGER NOT NULL, what TEXT NOT NULL, at TEXT NOT NULL);
-`;
-
 /**
  * Opens (or creates) the store in `dir` and takes ownership: the owner
  * generation goes up by one, durably. Hold the process lock first
@@ -105,25 +159,39 @@ export function openSqliteStore<E extends StoredEvent = StoredEvent>(
     db.pragma('journal_mode = WAL');
     db.pragma('synchronous = FULL');
     db.pragma('foreign_keys = ON');
-    db.exec(SCHEMA);
+    // Deleted content is overwritten, not just unlinked (G1-11).
+    db.pragma('secure_delete = ON');
   } catch (error) {
     throw translate(error, 'the store');
   }
-  const version = db.prepare("SELECT value FROM meta WHERE key = 'schema'").get() as
-    { value: string } | undefined;
-  if (version && Number(version.value) > SCHEMA_VERSION) {
+  const found = schemaVersion(db);
+  if (found > SCHEMA_VERSION) {
     db.close();
     throw new StorageError(
       'IO',
-      `This store was written by a newer NEXUS (schema ${version.value}); this version reads ${SCHEMA_VERSION}.`,
+      `This store was written by a newer NEXUS (schema ${found}); this version reads up to ${SCHEMA_VERSION}. Nothing was changed.`,
+    );
+  }
+  let migration: MigrationResult;
+  try {
+    migration = migrate(
+      db,
+      file,
+      options.upTo ?? SCHEMA_VERSION,
+      () => journalDigest(db).digest,
+      options.migrationHook,
+    );
+  } catch (error) {
+    db.close();
+    throw new StorageError(
+      'IO',
+      `The store couldn’t be upgraded and was left as it was: ${(error as Error).message}`,
+      error,
     );
   }
   let generation: number;
   try {
     db.exec('BEGIN IMMEDIATE');
-    db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', ?)").run(
-      String(SCHEMA_VERSION),
-    );
     const current = db.prepare('SELECT generation FROM owner WHERE id = 1').get() as
       { generation: number } | undefined;
     generation = (current?.generation ?? 0) + 1;
@@ -151,10 +219,20 @@ export function openSqliteStore<E extends StoredEvent = StoredEvent>(
   const select = db.prepare('SELECT event FROM journal WHERE run_id = ? ORDER BY seq');
   const list = db.prepare('SELECT run_id FROM runs ORDER BY created');
   let closed = false;
+  /** Moves the write-ahead log into the database and empties it, so deleted rows don't linger there (G1-11). */
+  const checkpoint = () => {
+    try {
+      db.pragma('wal_checkpoint(TRUNCATE)');
+    } catch (error) {
+      throw translate(error, 'the checkpoint after deleting');
+    }
+  };
 
   /** Runs `body` in one write transaction, after checking the generation inside it. */
   function fenced<T>(what: string, body: () => T): T {
     if (closed) throw new StorageError('IO', 'The store is closed.');
+    // Inside atomically(): already fenced, one transaction.
+    if (db.inTransaction) return body();
     try {
       db.exec('BEGIN IMMEDIATE');
       const current = (currentGen.get() as { generation: number }).generation;
@@ -289,6 +367,132 @@ export function openSqliteStore<E extends StoredEvent = StoredEvent>(
       } finally {
         copy.close();
       }
+    },
+    migration,
+    audit(type, detail) {
+      const at = new Date().toISOString();
+      const seq = fenced(`audit ${type}`, () =>
+        Number(
+          db
+            .prepare('INSERT INTO audit (at, type, detail) VALUES (?, ?, ?)')
+            .run(at, type, JSON.stringify(detail)).lastInsertRowid,
+        ),
+      );
+      return { seq, at, type, detail };
+    },
+    auditLog() {
+      return (
+        db.prepare('SELECT seq, at, type, detail FROM audit ORDER BY seq').all() as {
+          seq: number;
+          at: string;
+          type: string;
+          detail: string;
+        }[]
+      ).map((r) => ({ ...r, detail: JSON.parse(r.detail) as Record<string, unknown> }));
+    },
+    getSetting(key) {
+      const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
+        { value: string } | undefined;
+      return row?.value;
+    },
+    setSetting(key, value) {
+      fenced(`setting ${key}`, () =>
+        db
+          .prepare(
+            'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+          )
+          .run(key, value),
+      );
+    },
+    deleteRun(runId) {
+      fenced(`deleting ${runId}`, () => {
+        db.prepare('DELETE FROM journal WHERE run_id = ?').run(runId);
+        db.prepare('DELETE FROM runs WHERE run_id = ?').run(runId);
+      });
+      checkpoint();
+    },
+    deleteDiagnostics(before) {
+      const n = fenced('deleting diagnostics', () =>
+        Number(db.prepare('DELETE FROM rejected WHERE at < ?').run(before).changes),
+      );
+      if (n > 0) checkpoint();
+      return n;
+    },
+    putWorkflow(r) {
+      fenced(`saving workflow ${r.id}`, () =>
+        db
+          .prepare(
+            'INSERT INTO workflows (id, version, hash, definition, enabled, source, added) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          )
+          .run(
+            r.id,
+            r.version,
+            r.hash,
+            JSON.stringify(r.definition),
+            r.enabled ? 1 : 0,
+            r.source,
+            r.added,
+          ),
+      );
+    },
+    listWorkflows() {
+      return (
+        db
+          .prepare(
+            'SELECT id, version, hash, definition, enabled, source, added FROM workflows ORDER BY id, version',
+          )
+          .all() as {
+          id: string;
+          version: number;
+          hash: string;
+          definition: string;
+          enabled: number;
+          source: string;
+          added: string;
+        }[]
+      ).map((r) => ({
+        ...r,
+        definition: JSON.parse(r.definition) as unknown,
+        enabled: r.enabled === 1,
+      }));
+    },
+    setWorkflowEnabled(id, version, enabled) {
+      fenced(`workflow ${id}`, () => {
+        const changed = db
+          .prepare('UPDATE workflows SET enabled = ? WHERE id = ? AND version = ?')
+          .run(enabled ? 1 : 0, id, version).changes;
+        if (changed === 0) throw new StorageError('IO', `No workflow ${id} version ${version}.`);
+      });
+    },
+    deleteWorkflow(id, version) {
+      fenced(`deleting workflow ${id}`, () =>
+        db.prepare('DELETE FROM workflows WHERE id = ? AND version = ?').run(id, version),
+      );
+      checkpoint();
+    },
+    putImportedRun(r) {
+      fenced(`importing ${r.runId}`, () =>
+        db
+          .prepare(
+            'INSERT INTO imported_runs (run_id, package, events, imported) VALUES (?, ?, ?, ?)',
+          )
+          .run(r.runId, r.packageId, JSON.stringify(r.events), r.imported),
+      );
+    },
+    listImportedRuns() {
+      return (
+        db
+          .prepare('SELECT run_id, package, events, imported FROM imported_runs ORDER BY run_id')
+          .all() as { run_id: string; package: string; events: string; imported: string }[]
+      ).map((r) => ({
+        runId: r.run_id,
+        packageId: r.package,
+        events: JSON.parse(r.events) as unknown[],
+        imported: r.imported,
+      }));
+    },
+    atomically(what, body) {
+      return fenced(what, body);
     },
     close() {
       if (!closed) {
