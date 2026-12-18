@@ -16,9 +16,9 @@ describe('workspace packages', () => {
   it('each package names itself and the phase that fills it', () => {
     expect([schema, engine, nodes, storage, testing].map((p) => [p.name, p.phase])).toEqual([
       ['@nexus/schema', 2],
-      ['@nexus/engine', 4],
+      ['@nexus/engine', 5],
       ['@nexus/nodes', 3],
-      ['@nexus/storage', 4],
+      ['@nexus/storage', 5],
       ['@nexus/testing', 4],
     ]);
   });
@@ -29,6 +29,8 @@ describe('workspace packages', () => {
     const out = execFileSync(process.execPath, [path.join(root, 'apps/worker/dist/main.js')], {
       encoding: 'utf8',
     });
-    expect(out).toMatch(/durable runs and recovery; no command runs workflows yet/);
+    expect(out).toMatch(
+      /durable runs and recovery, network protections and the data lifecycle; no command runs workflows yet/,
+    );
   });
 });

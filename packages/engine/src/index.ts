@@ -6,7 +6,7 @@ import type { PackageInfo } from '@nexus/schema';
 
 export const packageInfo: PackageInfo = {
   name: '@nexus/engine',
-  phase: 4,
+  phase: 5,
   purpose: 'Platform-neutral workflow engine',
   platformNeutral: true,
 };
@@ -53,3 +53,5 @@ export type { NodeState, OperationState, RunState } from './states.js';
 export { createMemoryStore } from './store.js';
 export type { RunStore } from './store.js';
 export type * from './types.js';
+export { createRedactor, isRedactedKey, REDACTED } from './redact.js';
+export type { Redactor } from './redact.js';

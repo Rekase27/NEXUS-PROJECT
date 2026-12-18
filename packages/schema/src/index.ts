@@ -50,7 +50,12 @@ export {
   workflowRequirements,
 } from './requirements.js';
 export type { NodeRequirement, WorkflowRequirements } from './requirements.js';
-export { isForbiddenHeader, isSecretHeaderName, isSecretName } from './secrets.js';
+export {
+  isForbiddenHeader,
+  isRedactedHeaderName,
+  isSecretHeaderName,
+  isSecretName,
+} from './secrets.js';
 export {
   evaluateTemplate,
   hasTemplate,
@@ -66,3 +71,5 @@ export type { ParsedTemplate, Reference, TemplateScope } from './template.js';
 export { MAX_ATTEMPTS } from './translate.js';
 export { LIMITS, validateWorkflow } from './validate.js';
 export type { ValidateOptions, ValidationResult } from './validate.js';
+export { reviewWorkflow } from './review.js';
+export type { WorkflowReview } from './review.js';

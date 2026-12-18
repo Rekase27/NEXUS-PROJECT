@@ -16,6 +16,7 @@ import process from 'node:process';
 import { chromium, firefox, webkit } from 'playwright';
 import { createMemoryStore } from '@nexus/engine';
 import { runConformance, runFaultMatrix, runStorageConformance } from '@nexus/testing';
+import { buildPackage } from '@nexus/storage';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const ORIGIN = 'https://nexus-conformance.test';
@@ -91,6 +92,14 @@ const nodeRecovery = recoveryOf(
   }),
   await runStorageConformance({ name: 'memory', open: async () => createMemoryStore() }),
 );
+// The export package (D-073) is platform-neutral: the same content must give
+// the same bytes, and each side must read the other's package.
+const PACKAGE_CONTENT = {
+  workflows: [],
+  runs: [{ runId: 'run_pkg', events: [{ type: 'run.created', note: 'é ✓ "quoted"' }] }],
+};
+const PACKAGE_META = { packageId: 'pkg_conformance', createdAt: '2026-12-18T00:00:00.000Z' };
+const nodePackage = await buildPackage(PACKAGE_CONTENT, PACKAGE_META);
 const node = await runConformance(`node ${process.version}`);
 const report = {
   node: { runtime: node.runtime, total: node.total, passed: node.passed, digest: node.digest },
@@ -161,6 +170,22 @@ for (const name of browsers) {
       );
     }, hashCases);
     const badHashes = hashes.filter((h) => h.hash !== h.expected);
+    const pkg = await page.evaluate(
+      async ({ content, meta, text }) => {
+        const storage = await import('@nexus/storage');
+        const built = await storage.buildPackage(content, meta);
+        const read = await storage.readPackage(text);
+        const damaged = await storage.readPackage(text.replace('run_pkg', 'run_pkx'));
+        return {
+          same: built === text,
+          readOk: read.ok,
+          damaged: damaged.ok ? 'read' : damaged.reason,
+        };
+      },
+      { content: PACKAGE_CONTENT, meta: PACKAGE_META, text: nodePackage },
+    );
+    const packageOk = pkg.same && pkg.readOk && pkg.damaged === 'damaged';
+    if (!packageOk) ok = false;
     const same = summary.digest === node.digest;
     if (summary.failed > 0 || !same || errors.length > 0 || badHashes.length > 0) ok = false;
     console.log(
@@ -176,6 +201,9 @@ for (const name of browsers) {
     console.log(
       `  interruption matrix: ${recovery.passed}/${recovery.cases} cases passed${sameRecovery ? ' (same as Node)' : ' (DIFFERENT from Node)'}; storage suite ${recovery.storage.filter(([, p]) => p).length}/${recovery.storage.length}`,
     );
+    console.log(
+      `  export package: ${packageOk ? 'same bytes as Node, reads Node’s package, refuses a damaged one' : `FAILED ${JSON.stringify(pkg)}`}`,
+    );
     for (const f of recoveryFailures) console.log(`  FAIL ${f}`);
     for (const e of errors) console.log(`  page error: ${e}`);
     report.browsers.push({
@@ -189,6 +217,7 @@ for (const name of browsers) {
       recoveryCases: recovery.cases,
       recoveryPassed: recovery.passed,
       recoverySameAsNode: sameRecovery,
+      exportPackage: packageOk,
     });
   } finally {
     await browser.close();

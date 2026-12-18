@@ -7,8 +7,8 @@ import type { PackageInfo } from '@nexus/schema';
 
 export const packageInfo: PackageInfo = {
   name: '@nexus/storage',
-  phase: 4,
-  purpose: 'Storage-adapter contract and adapters',
+  phase: 5,
+  purpose: 'Storage-adapter contract, adapters, migrations and the export package',
   platformNeutral: false,
 };
 
@@ -21,3 +21,21 @@ export {
 export type { RunStore, StorageErrorCode, StorageHealth, StoredEvent } from './contract.js';
 export { createMemoryStore } from './memory.js';
 export type { MemoryStoreOptions } from './memory.js';
+export {
+  buildPackage,
+  EXCLUDED_FROM_EXPORT,
+  EXPORT_FORMAT,
+  EXPORT_FORMAT_VERSION,
+  findSecret,
+  MAX_PACKAGE_BYTES,
+  readPackage,
+} from './package.js';
+export type {
+  ExportContent,
+  ExportManifest,
+  ExportPart,
+  ExportRun,
+  ExportWorkflow,
+  PackageRefusal,
+  ReadPackageResult,
+} from './package.js';
