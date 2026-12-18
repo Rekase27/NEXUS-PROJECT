@@ -38,6 +38,7 @@ export type { StorageCheck, StoreFactory } from './storage-conformance.js';
 export {
   checkJournal,
   cleanRun,
+  MATRIX_NODES,
   MATRIX_WORKFLOW,
   MATRIX_ROUTES,
   matrixCases,

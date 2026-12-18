@@ -19,6 +19,7 @@ import {
   cleanRun,
   httpDouble,
   MATRIX_ROUTES,
+  MATRIX_NODES,
   MATRIX_WORKFLOW,
   settleRun,
 } from '@nexus/testing';
@@ -150,7 +151,7 @@ async function cleanOutputs(): Promise<Record<string, JsonValue>> {
   );
 }
 
-/** Every crash point of the matrix, plus G1-5's four, each with a real SIGKILL. */
+/** Every crash point of the matrix, on all five node types, plus G1-5's four, each with a real SIGKILL. */
 const KILL_POINTS = [
   'run-created:',
   'node-started:start',
@@ -158,6 +159,12 @@ const KILL_POINTS = [
   'get-in-flight',
   'node-result:get',
   'next-node:get',
+  'node-started:check',
+  'node-result:check',
+  'next-node:check',
+  'node-started:shape',
+  'node-result:shape',
+  'next-node:shape',
   'node-started:post',
   'op-intent:post',
   'before-send:post',
@@ -212,8 +219,8 @@ describe('the worker killed mid-run (SIGKILL), at every crash point (G1-4, G1-5)
       expect(view.state).toBe('succeeded');
       expect(posts()).toBe(1);
       expect(readdirSync(outDir)).toEqual(['receipt-2026-12-08.json']);
-      for (const id of ['start', 'get', 'post', 'save'])
-        expect(view.nodes[id]?.output).toEqual(outputs[id]);
+      for (const id of MATRIX_NODES) expect(view.nodes[id]?.output).toEqual(outputs[id]);
+      expect(view.nodes['skipped']?.state).toBe('skipped');
       expect(view.attempts).toHaveLength(point === 'run-created:' ? 1 : 2);
     }, 30_000);
   }
