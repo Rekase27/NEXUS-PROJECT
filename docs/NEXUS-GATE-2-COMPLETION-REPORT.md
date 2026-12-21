@@ -124,7 +124,7 @@ All three breakages were caught and reverted.
 | 50275698143, review commit c393999 | **Failed:** 11 of 456 tests, explained in §2 | Queued; never started |
 | 50276314071, with the fix (514bacc) | **Passed:** typecheck, lint, format and 456 of 456 tests | Queued; no runner assigned |
 
-The weekly scheduled run includes macOS, and so will any later run by hand. The Windows result is a reminder that the platforms job runs only on a schedule or by hand, never on a pull request. **For review:** add Windows to the pull-request checks. It costs nothing on a public repository, but it is a change to CI, and so the owner's call.
+The weekly scheduled run includes macOS, and so will any later run by hand. The Windows result was a reminder that the platforms job ran only on a schedule or by hand, never on a pull request. **Since then (D-083):** at the owner's request, Windows on Node 24 and 22 now runs on every pull request and every push to main. macOS stays weekly and by hand.
 
 **Pull request #74 CI** (run 50277206721): `linux (24)`, `linux (22)` and `browsers` passed. Chromium 153 and WebKit 26.6 passed 74 of 74 fixtures with the same digest as Node, and the matrix 45 of 45, the same as Node. Each read Node's export package byte for byte and refused a damaged one.
 
