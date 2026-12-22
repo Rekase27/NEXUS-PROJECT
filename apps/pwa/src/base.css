@@ -13,6 +13,7 @@ body {
   color: var(--text);
   background: var(--canvas);
   font: var(--size-body) / 1.5 var(--font);
+  overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
 h1,

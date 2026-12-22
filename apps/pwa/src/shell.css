@@ -73,7 +73,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    padding: var(--s1) var(--s1) env(safe-area-inset-bottom);
+    padding: var(--s1) 0 env(safe-area-inset-bottom);
     border-top: 1px solid var(--border);
   }
   .nav li {
@@ -92,9 +92,16 @@
   }
 }
 
+@media (width < 360px) {
+  .nav-item {
+    font-size: 10px; /* The system tab bar's own size. */
+    letter-spacing: -0.02em;
+  }
+}
+
 @media (width >= 768px) {
   .shell {
-    --nav-width: calc(88px + env(safe-area-inset-left));
+    --nav-width: calc(96px + env(safe-area-inset-left));
     padding-left: var(--nav-width);
   }
   .nav {
@@ -102,8 +109,8 @@
     bottom: 0;
     left: 0;
     width: var(--nav-width);
-    padding: calc(var(--s4) + env(safe-area-inset-top)) var(--s2) var(--s4)
-      calc(var(--s2) + env(safe-area-inset-left));
+    padding: calc(var(--s4) + env(safe-area-inset-top)) var(--s1) var(--s4)
+      calc(var(--s1) + env(safe-area-inset-left));
     overflow-y: auto;
     border-right: 1px solid var(--border);
   }

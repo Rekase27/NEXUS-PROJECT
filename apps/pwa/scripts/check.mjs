@@ -74,6 +74,10 @@ const SCREENS = {
 };
 const AREAS = ['home', 'workspace', 'executions', 'ai', 'integrations', 'settings'];
 
+/** A font wider than Apple's: the app uses the device's own font, whatever it is. */
+const useWideFont = () =>
+  document.documentElement.style.setProperty('--font', "'DejaVu Sans', Verdana, sans-serif");
+
 /** In the page: text below WCAG AA, controls below 44 points, content wider than the screen. */
 function audit() {
   const parse = (c) => {
@@ -164,10 +168,18 @@ async function checkBrowser(name) {
           const found = await page.evaluate(audit);
           if (found.texts < 5) problems.push(`${area}: only ${found.texts} texts seen`);
           problems.push(...found.problems.map((p) => `${screen} ${colorScheme} ${area}: ${p}`));
-          if (shots && screen !== 'iphone-small')
-            await page.screenshot({
-              path: join(shots, `${name}-${screen}-${colorScheme}-${area}.png`),
-            });
+          const shot =
+            shots &&
+            screen !== 'iphone-small' &&
+            join(shots, `${name}-${screen}-${colorScheme}-${area}.png`);
+          if (shot) await page.screenshot({ path: shot });
+          await page.evaluate(useWideFont);
+          problems.push(
+            ...(await page.evaluate(audit)).problems.map(
+              (p) => `${screen} wide font ${area}: ${p}`,
+            ),
+          );
+          await page.evaluate(() => document.documentElement.removeAttribute('style'));
         }
         await context.close();
       }
@@ -209,6 +221,7 @@ async function checkBrowser(name) {
     for (const area of AREAS) {
       await page.goto(`${app.url}#/${area}`);
       await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+      await page.evaluate(useWideFont);
       await page.waitForSelector('h1');
       problems.push(...(await page.evaluate(audit)).problems.map((p) => `${area}: ${p}`));
     }

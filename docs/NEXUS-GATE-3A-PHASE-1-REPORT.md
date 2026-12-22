@@ -38,6 +38,7 @@
 - `pnpm run check`: 468 tests in 25 files, 12 of them new.
 - `pnpm run test:pwa`: nine checks per browser engine, on the built app. Five screen sizes, two themes, every area and every component; text at twice the size; keyboard; the phone sheet; offline and update; storage; the content policy; no console errors. The CI `browsers` job runs it in Chromium and WebKit.
 - **Deliberate breakages, all caught:** an update that doesn't wait; a loosened content policy; links the keyboard can't reach; the Handover's original grey text; data written to session storage; a file missing from the offline list.
+- **Found by CI:** its default font is wider than the one used while building, and cut off three navigation labels. The labels got more room, and every area is now also checked with a wide font, because the app uses each device's own font.
 
 CI on this change: CI_RESULT
 
