@@ -7,9 +7,8 @@ import {
   useId,
   useRef,
   type ButtonHTMLAttributes,
-  type InputHTMLAttributes,
+  type ComponentPropsWithRef,
   type ReactNode,
-  type SelectHTMLAttributes,
 } from 'react';
 import { Icon, type IconName } from './Icon.js';
 import './ui.css';
@@ -63,6 +62,8 @@ interface FieldProps {
   readonly hint?: string;
   /** What is wrong and how to fix it. */
   readonly error?: string;
+  /** What is still to fill in: said calmly, because nothing went wrong. */
+  readonly todo?: string;
 }
 
 function Field({
@@ -70,6 +71,7 @@ function Field({
   label,
   hint,
   error,
+  todo,
   children,
 }: FieldProps & { readonly id: string; readonly children: ReactNode }) {
   return (
@@ -89,24 +91,41 @@ function Field({
           {error}
         </p>
       )}
+      {todo && !error && (
+        <p className="field-todo" id={`${id}-todo`}>
+          {todo}
+        </p>
+      )}
     </div>
   );
 }
 
-const describedBy = (id: string, { hint, error }: FieldProps) => ({
+const describedBy = (id: string, { hint, error, todo }: FieldProps) => ({
   'aria-describedby':
-    [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
+    [hint && `${id}-hint`, error ? `${id}-error` : todo && `${id}-todo`]
+      .filter(Boolean)
+      .join(' ') || undefined,
   'aria-invalid': error ? true : undefined,
 });
 
-export function TextField({
-  label,
-  hint,
-  error,
-  ...rest
-}: FieldProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id'>) {
+/** Splits what the field says from what the control gets. */
+function fieldOf<T extends FieldProps>({ label, hint, error, todo, ...rest }: T) {
+  return {
+    rest,
+    field: {
+      label,
+      ...(hint ? { hint } : {}),
+      ...(error ? { error } : {}),
+      ...(todo ? { todo } : {}),
+    },
+  };
+}
+
+export function TextField(
+  props: FieldProps & Omit<ComponentPropsWithRef<'input'>, 'className' | 'id'>,
+) {
   const id = useId();
-  const field = { label, ...(hint ? { hint } : {}), ...(error ? { error } : {}) };
+  const { field, rest } = fieldOf(props);
   return (
     <Field id={id} {...field}>
       <input id={id} className="input" {...describedBy(id, field)} {...rest} />
@@ -114,20 +133,26 @@ export function TextField({
   );
 }
 
-export function SelectField({
-  label,
-  hint,
-  error,
-  children,
-  ...rest
-}: FieldProps & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className' | 'id'>) {
+export function TextArea(
+  props: FieldProps & Omit<ComponentPropsWithRef<'textarea'>, 'className' | 'id'>,
+) {
   const id = useId();
-  const field = { label, ...(hint ? { hint } : {}), ...(error ? { error } : {}) };
+  const { field, rest } = fieldOf(props);
   return (
     <Field id={id} {...field}>
-      <select id={id} className="input" {...describedBy(id, field)} {...rest}>
-        {children}
-      </select>
+      <textarea id={id} className="input" rows={3} {...describedBy(id, field)} {...rest} />
+    </Field>
+  );
+}
+
+export function SelectField(
+  props: FieldProps & Omit<ComponentPropsWithRef<'select'>, 'className' | 'id'>,
+) {
+  const id = useId();
+  const { field, rest } = fieldOf(props);
+  return (
+    <Field id={id} {...field}>
+      <select id={id} className="input" {...describedBy(id, field)} {...rest} />
     </Field>
   );
 }
@@ -173,9 +198,11 @@ export function Segmented<T extends string>({
   label,
   value,
   options,
+  hideLabel = false,
   onChange,
 }: {
   readonly label: string;
+  readonly hideLabel?: boolean;
   readonly value: T;
   readonly options: readonly { readonly value: T; readonly label: string }[];
   onChange(value: T): void;
@@ -183,7 +210,7 @@ export function Segmented<T extends string>({
   const name = useId();
   return (
     <fieldset className="segmented">
-      <legend>{label}</legend>
+      <legend className={hideLabel ? 'visually-hidden' : undefined}>{label}</legend>
       <div className="segmented-options">
         {options.map((o) => (
           <label key={o.value}>
@@ -248,10 +275,13 @@ export function Dialog({
   open,
   onClose,
   actions,
+  tall = false,
   children,
 }: {
   readonly title: string;
   readonly open: boolean;
+  /** Fills a phone's height, for content that is long or changes. */
+  readonly tall?: boolean;
   onClose(): void;
   readonly actions?: ReactNode;
   readonly children: ReactNode;
@@ -269,8 +299,11 @@ export function Dialog({
     <dialog
       ref={ref}
       className="dialog"
+      data-tall={tall ? '' : undefined}
       aria-labelledby={id}
-      onClose={onClose}
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose(); // Not a dialog opened from this one.
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // A tap outside the sheet.
       }}

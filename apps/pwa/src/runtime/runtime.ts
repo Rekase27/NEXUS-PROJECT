@@ -14,12 +14,10 @@ import {
 import { coreNodes } from '@nexus/nodes';
 import { defaultRegistry } from '@nexus/schema';
 import { DATABASE_NAME, openIndexedDbStore, type IndexedDbStore } from '@nexus/storage/browser';
+import { APP_CAPABILITIES } from './capabilities.js';
 import { offeredFiles } from './files.js';
 import { browserHttp } from './http.js';
 import { tryLock, whenUnlocked } from './window-lock.js';
-
-/** What the app can do (connector spec §5). */
-export const APP_CAPABILITIES = ['network.outbound.cors', 'files.offer.download'] as const;
 
 export const systemClock: Clock = {
   now: () => Date.now(),

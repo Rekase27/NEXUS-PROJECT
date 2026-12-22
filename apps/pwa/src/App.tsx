@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { AREAS, useArea, type Area, type AreaId } from './areas/index.js';
+import { useEffect, useState } from 'react';
+import { AREAS, useRoute, type Area, type AreaId } from './areas/index.js';
 import { Dialog, Icon, IconButton } from './ui/index.js';
+import { PageTitle } from './ui/PageTitle.js';
 import './shell.css';
 
 /** A phone's tab bar holds five items; these two move into More. */
@@ -16,20 +17,13 @@ function NavLink({ area, current }: { readonly area: Area; readonly current: boo
 }
 
 export function App() {
-  const areaId = useArea();
-  const area = AREAS.find((a) => a.id === areaId) as Area;
+  const { area, item } = useRoute();
+  const areaId = area.id;
   const [navOpen, setNavOpen] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const shown = useRef(areaId);
 
   useEffect(() => {
     document.title = areaId === 'home' ? 'NEXUS' : `${area.name}, NEXUS`;
-    if (shown.current === areaId) return;
-    shown.current = areaId;
-    // After a move, start reading and tabbing from the new area.
-    scrollTo(0, 0);
-    heading.current?.focus();
   }, [areaId, area]);
 
   useEffect(() => {
@@ -51,7 +45,11 @@ export function App() {
 
   return (
     <div className="shell" data-nav={navOpen ? 'open' : 'rail'}>
-      <button type="button" className="button skip" onClick={() => heading.current?.focus()}>
+      <button
+        type="button"
+        className="button skip"
+        onClick={() => document.querySelector('h1')?.focus()}
+      >
         Skip to content
       </button>
       <nav className="nav" aria-label="Areas">
@@ -97,10 +95,8 @@ export function App() {
       </Dialog>
       <main className="main">
         <div className="main-inner">
-          <h1 ref={heading} tabIndex={-1}>
-            {area.name}
-          </h1>
-          <area.View key={areaId} />
+          {!(area.ownTitle && item) && <PageTitle key={areaId}>{area.name}</PageTitle>}
+          <area.View key={`${areaId}/${item ?? ''}`} item={item} />
         </div>
       </main>
     </div>

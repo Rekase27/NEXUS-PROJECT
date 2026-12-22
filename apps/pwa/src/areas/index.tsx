@@ -1,14 +1,14 @@
 /** The product's areas (Handover §3). An area that isn't built yet says so. */
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useSyncExternalStore, type ReactNode } from 'react';
 import { isInstalled, useOffline, type OfflineState } from '../device.js';
-import { retry, useSession, type Session } from '../runtime/session.js';
+import { useSession, type Session } from '../runtime/session.js';
+import { StoreNotice } from '../runtime/StoreNotice.js';
 import { useTheme } from '../theme.js';
+import { Workspace } from '../workflows/Workspace.js';
 import {
   Badge,
-  Button,
   CapabilityLabel,
   EmptyState,
-  Icon,
   Loading,
   Notice,
   Panel,
@@ -16,7 +16,6 @@ import {
   Segmented,
   type IconName,
 } from '../ui/index.js';
-import './areas.css';
 
 export type AreaId = 'home' | 'workspace' | 'executions' | 'ai' | 'integrations' | 'settings';
 
@@ -43,22 +42,9 @@ const OFFLINE: Record<OfflineState, ReactNode> = {
   ),
 };
 
-/** Whether this window can save, and what the user can do when it can't. */
-function StoreNotice({ session }: { readonly session: Session }) {
-  if (session.kind === 'failed')
-    return (
-      <Notice tone="error" title="NEXUS couldn’t open its data">
-        <p>{session.message}</p>
-        <Button onClick={retry}>Try again</Button>
-      </Notice>
-    );
-  if (session.kind !== 'open') return null;
-  if (session.runtime.role === 'reader')
-    return (
-      <Notice tone="warning" title="NEXUS is running in another window">
-        <p>This window can only look. Close the other one, and this one takes over by itself.</p>
-      </Notice>
-    );
+/** Runs that NEXUS found unfinished when it opened. */
+function FoundNotice({ session }: { readonly session: Session }) {
+  if (session.kind !== 'open' || session.runtime.role !== 'owner') return null;
   const { length } = session.runtime.found;
   if (length === 0) return null;
   return (
@@ -105,6 +91,7 @@ function Home() {
   return (
     <>
       <StoreNotice session={session} />
+      <FoundNotice session={session} />
       {!installed && (
         <Notice tone="info" title="Add NEXUS to your Home Screen">
           <p>
@@ -156,7 +143,7 @@ function Home() {
             <CapabilityLabel is="available" />
           </Row>
           <Row title="Build workflows" detail="Step by step, by touch or keyboard">
-            <CapabilityLabel is="planned" />
+            <CapabilityLabel is="available" />
           </Row>
           <Row title="Run workflows and see what happened">
             <CapabilityLabel is="planned" />
@@ -169,69 +156,6 @@ function Home() {
           </Row>
         </ul>
       </Panel>
-    </>
-  );
-}
-
-/** The first release's five steps (T3). test/shell.test.ts checks them against the engine's own list. */
-export const FIRST_STEPS: readonly {
-  readonly type: string;
-  readonly icon: IconName;
-  readonly name: string;
-  readonly does: string;
-}[] = [
-  {
-    type: 'core.manual-trigger',
-    icon: 'trigger',
-    name: 'Manual Trigger',
-    does: 'Starts the workflow when you tap Run.',
-  },
-  {
-    type: 'core.http-request',
-    icon: 'http',
-    name: 'HTTP Request',
-    does: 'Fetches from a web address, or sends to it.',
-  },
-  {
-    type: 'core.condition',
-    icon: 'condition',
-    name: 'Condition',
-    does: 'Checks a value and takes the true or the false branch.',
-  },
-  {
-    type: 'core.transform-json',
-    icon: 'transform',
-    name: 'Transform/JSON',
-    does: 'Reshapes data for the next step.',
-  },
-  {
-    type: 'core.save-file',
-    icon: 'file',
-    name: 'Save File',
-    does: 'Offers the result as a file you can keep.',
-  },
-];
-
-function Workspace() {
-  return (
-    <>
-      <EmptyState title="Workflows will be built here">
-        <CapabilityLabel is="planned" />
-        <p>The first ones are made of five kinds of step. This is how one could fit together.</p>
-      </EmptyState>
-      <ol className="path" aria-label="Example of a workflow">
-        {FIRST_STEPS.map((s) => (
-          <li key={s.type} className="path-step">
-            <span className="path-port">
-              <Icon name={s.icon} />
-            </span>
-            <div>
-              <h3 className="path-name">{s.name}</h3>
-              <p className="row-detail">{s.does}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
     </>
   );
 }
@@ -300,6 +224,8 @@ function Settings() {
       <Panel title="Keyboard">
         <ul>
           <Row title="Go to an area">Option 1 to 6</Row>
+          <Row title="Undo, in a workflow">Command Z</Row>
+          <Row title="Redo">Shift Command Z</Row>
         </ul>
       </Panel>
       <Panel title="Device check">
@@ -318,7 +244,7 @@ function Settings() {
           <Row title="Version">{__APP_VERSION__}</Row>
           <Row
             title="Data on this device"
-            detail="NEXUS keeps its own files, so that it opens offline, your theme choice, and a store for your workflows and runs. You can’t make any yet, so it is empty. A device check leaves one small test record."
+            detail="NEXUS keeps its own files, so that it opens offline, your theme choice, and your workflows. They stay on this device only: nothing is sent anywhere, and there is no backup yet. A device check leaves one small test record."
           />
         </ul>
       </Panel>
@@ -330,30 +256,39 @@ export interface Area {
   readonly id: AreaId;
   readonly name: string;
   readonly icon: IconName;
-  readonly View: () => ReactNode;
+  /** `item` is what the address names inside the area, such as one workflow. */
+  readonly View: (props: { readonly item: string | undefined }) => ReactNode;
+  /** Shows its own heading for an item. */
+  readonly ownTitle?: true;
 }
 
 export const AREAS: readonly Area[] = [
   { id: 'home', name: 'Home', icon: 'home', View: Home },
-  { id: 'workspace', name: 'Workspace', icon: 'workspace', View: Workspace },
+  { id: 'workspace', name: 'Workspace', icon: 'workspace', View: Workspace, ownTitle: true },
   { id: 'executions', name: 'Executions', icon: 'executions', View: Executions },
   { id: 'ai', name: 'AI', icon: 'ai', View: Ai },
   { id: 'integrations', name: 'Integrations', icon: 'integrations', View: Integrations },
   { id: 'settings', name: 'Settings', icon: 'settings', View: Settings },
 ];
 
-const fromHash = (): AreaId => {
-  const id = location.hash.replace(/^#\/?/, '');
-  return AREAS.find((a) => a.id === id)?.id ?? 'home';
+export interface Route {
+  readonly area: Area;
+  readonly item: string | undefined;
+}
+
+/** `#/workspace/wf_…` is an item in an area. */
+function parse(hash: string): Route {
+  const [id, item] = hash.replace(/^#\/?/, '').split('/');
+  const area = AREAS.find((a) => a.id === id);
+  return { area: area ?? (AREAS[0] as Area), item: area && item ? item : undefined };
+}
+
+const onHash = (listener: () => void) => {
+  addEventListener('hashchange', listener);
+  return () => removeEventListener('hashchange', listener);
 };
 
-/** The open area lives in the address, so Back works and no router is needed. */
-export function useArea(): AreaId {
-  const [area, setArea] = useState(fromHash);
-  useEffect(() => {
-    const follow = () => setArea(fromHash());
-    addEventListener('hashchange', follow);
-    return () => removeEventListener('hashchange', follow);
-  }, []);
-  return area;
+/** The open page lives in the address, so Back works and no router is needed. */
+export function useRoute(): Route {
+  return parse(useSyncExternalStore(onHash, () => location.hash));
 }
