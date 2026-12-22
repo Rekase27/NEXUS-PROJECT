@@ -9,10 +9,10 @@ The app can now store, run and recover workflows with the same engine as the wor
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
-| The storage suite and all 45 interruption cases pass on IndexedDB in Chromium and WebKit | CI_RESULT | `test:pwa`, "the store suite and all interruption cases on IndexedDB" |
-| Two windows on one store: one owner, the other can't write | CI_RESULT | Two real windows: the second opens read-only, its write is refused, and it takes over when the first closes. Separately, a window whose ownership is taken in the middle of a run sends nothing |
-| A request that fails after it may have been sent is uncertain, and never sent twice | CI_RESULT | The connection is cut after the POST arrives, and the app is closed in the middle of a POST. The service counts one POST each time |
-| An interrupted upgrade loses nothing | CI_RESULT | An upgrade that deletes data and then fails: the old data is all there afterwards. The browser undoes the whole step |
+| The storage suite and all 45 interruption cases pass on IndexedDB in Chromium and WebKit | **Met** in both engines | `test:pwa`, "the store suite and all interruption cases on IndexedDB" |
+| Two windows on one store: one owner, the other can't write | **Met** in both engines | Two real windows: the second opens read-only, its write is refused, and it takes over when the first closes. Separately, a window whose ownership is taken in the middle of a run sends nothing |
+| A request that fails after it may have been sent is uncertain, and never sent twice | **Met** in both engines | The connection is cut after the POST arrives, and the app is closed in the middle of a POST. The service counts one POST each time |
+| An interrupted upgrade loses nothing | **Met** in both engines | An upgrade that deletes data and then fails: the old data is all there afterwards. The browser undoes the whole step |
 | The worker's tests still pass | **Met** | No worker test was changed |
 
 ## 2. What was built
@@ -48,7 +48,7 @@ ASSUMPTIONS in the build: the lock is named after the database, and taking it is
 - `pnpm run test:pwa`: 22 checks in Chromium and 21 in WebKit, 13 of them new. Only Chromium lets a test set a storage limit.
 - **Nine deliberate breakages, all caught:** no ownership check on writes; every window an owner; a failed POST reported as never sent; no pause on leaving; "full" ignored; a failed upgrade kept; a deleted run's file left behind; no limit on answers; wrong record numbering. Two checks had to be sharpened first: one breakage crashed the checker, and one was hidden by the engine's own size limit.
 
-CI on this change: CI_LINE
+CI on this change (pull request #78): Linux and Windows on Node 24 and 22 passed. On the built app, 22 of 22 checks passed in Chromium and 21 of 21 in WebKit.
 
 ## 6. Limits and risks
 
