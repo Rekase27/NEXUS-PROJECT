@@ -1,6 +1,6 @@
 /**
  * Builds the app into `dist/`. `--mode gallery` instead builds the component
- * gallery, which is for tests and is never part of the app.
+ * gallery and the runtime test page, which are never part of the app.
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -12,15 +12,15 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 
 /**
  * Security spec §10.2. Pages can't send headers (C-503), so the policy is in
- * the page. `connect-src` stays at 'self' until the HTTP Request node arrives
- * in Phase 2, when it becomes `https:`.
+ * the page. A workflow's HTTP Request may call any https address the user
+ * chooses, so `connect-src` allows them; scripts still come only from the app.
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
@@ -92,7 +92,11 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       assetsInlineLimit: 0,
       modulePreload: { polyfill: false },
-      rolldownOptions: { input: join(here, gallery ? 'gallery.html' : 'index.html') },
+      rolldownOptions: {
+        input: gallery
+          ? [join(here, 'gallery.html'), join(here, 'runtime.html')]
+          : join(here, 'index.html'),
+      },
     },
   };
 });

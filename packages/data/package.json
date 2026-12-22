@@ -1,0 +1,18 @@
+{
+  "name": "@nexus/data",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The data lifecycle, one set of rules for every runtime: settings, retention, deletion, audit, export and import with review.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@nexus/engine": "workspace:*",
+    "@nexus/schema": "workspace:*",
+    "@nexus/storage": "workspace:*"
+  }
+}

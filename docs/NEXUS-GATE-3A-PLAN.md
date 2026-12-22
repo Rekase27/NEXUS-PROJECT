@@ -1,6 +1,6 @@
 # NEXUS Gate 3a Plan: the iPad and iPhone app (PWA)
 
-**Status:** **Approved by the product owner, 22 December 2026 (D-085)**, with the four recommendations in §4.1. Drafted the same day (D-084). Later decisions (§4.2 on) stay open until their phase. Publishing needs its own approval each time. **Phase 1 is built** ([report](NEXUS-GATE-3A-PHASE-1-REPORT.md), D-086); its device check is open.
+**Status:** **Approved by the product owner, 22 December 2026 (D-085)**, with the four recommendations in §4.1. Drafted the same day (D-084). Later decisions (§4.2 on) stay open until their phase. Publishing needs its own approval each time. **Phase 1 is built** ([report](NEXUS-GATE-3A-PHASE-1-REPORT.md), D-086); its device check is open. **Phase 2 is built** ([report](NEXUS-GATE-3A-PHASE-2-REPORT.md), D-087).
 **Purpose:** The "before" step of engineering rules §11 for Gate 3a. It covers:
 - the starting point in the repository;
 - the work in each of five phases;

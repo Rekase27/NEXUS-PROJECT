@@ -188,6 +188,9 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0)
+      '@nexus/data':
+        specifier: workspace:*
+        version: link:packages/data
       '@nexus/engine':
         specifier: workspace:*
         version: link:packages/engine
@@ -230,6 +233,24 @@ importers:
 
   apps/pwa:
     dependencies:
+      '@nexus/data':
+        specifier: workspace:*
+        version: link:../../packages/data
+      '@nexus/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@nexus/nodes':
+        specifier: workspace:*
+        version: link:../../packages/nodes
+      '@nexus/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@nexus/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
+      '@nexus/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -249,6 +270,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@nexus/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@nexus/engine':
         specifier: workspace:*
         version: link:../../packages/engine
@@ -265,6 +289,18 @@ importers:
       '@nexus/testing':
         specifier: workspace:*
         version: link:../../packages/testing
+
+  packages/data:
+    dependencies:
+      '@nexus/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@nexus/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@nexus/storage':
+        specifier: workspace:*
+        version: link:../storage
 
   packages/engine:
     dependencies:

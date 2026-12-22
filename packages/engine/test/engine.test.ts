@@ -450,3 +450,23 @@ describe('the engine', () => {
     });
   });
 });
+
+describe('a host that may stop at any moment (Gate 3a plan §4.2)', () => {
+  it('pauses before the next node, and continues after approval', async () => {
+    let away = true;
+    const engine = engineWith(createMemoryStore(), {
+      pauseReason: () => (away ? 'you left.' : undefined),
+    });
+    const { runId } = await engine.submit({
+      workflow: workflow([start, build({ b: 1 })], [edge]),
+      submissionId: 's1',
+    });
+    const paused = await engine.execute(runId);
+    expect(paused).toMatchObject({ state: 'on_hold', reason: 'Paused before "Start": you left.' });
+    expect(Object.values(paused.nodes).filter((n) => n.state !== 'pending')).toEqual([]);
+    away = false;
+    const plan = await engine.inspect(runId);
+    if (plan.state !== 'awaiting_approval') throw new Error(plan.state);
+    expect((await engine.approve(runId, plan.planId)).state).toBe('succeeded');
+  });
+});

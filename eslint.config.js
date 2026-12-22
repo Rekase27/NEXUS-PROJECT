@@ -68,15 +68,21 @@ export default tseslint.config(
       'packages/schema/src/**/*.ts',
       'packages/engine/src/**/*.ts',
       'packages/nodes/src/**/*.ts',
+      'packages/data/src/**/*.ts',
       'packages/testing/src/**/*.ts',
       // The storage contract and memory adapter; the SQLite adapter is Node-only.
       'packages/storage/src/**/*.ts',
     ],
-    ignores: ['packages/storage/src/node/**'],
+    ignores: ['packages/storage/src/node/**', 'packages/storage/src/browser/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [noApps, noNode] }],
       'no-restricted-globals': ['error', ...platformGlobals],
     },
+  },
+  {
+    // The IndexedDB adapter: browser APIs, never Node's.
+    files: ['packages/storage/src/browser/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [noApps, noNode] }] },
   },
   {
     files: ['packages/schema/src/**/*.ts'],
@@ -170,7 +176,7 @@ export default tseslint.config(
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
   },
   {
-    files: ['apps/pwa/scripts/check.mjs'],
+    files: ['apps/pwa/scripts/check.mjs', 'apps/pwa/scripts/runtime-checks.mjs'],
     languageOptions: {
       globals: Object.fromEntries(
         [
