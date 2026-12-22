@@ -60,4 +60,4 @@ Every saved version is kept for now. How many to keep is still Open (W-6).
 - `pnpm run test:pwa`: 37 checks in Chromium and 36 in WebKit, 15 of them new. Every new screen is checked for contrast, touch targets and width at five sizes, in both themes, with a wide font and with text at twice the size.
 - **Nine deliberate breakages, all caught:** a sheet closed by the picker; late saving; wrong version numbers; typing in a second window; a missing upgrade step; no device check; the picker opened by arrow keys; a failed save forgotten; the focus lost after deleting.
 
-CI on this change: see the pull request.
+CI on this change (pull request #80): Linux and Windows on Node 24 and 22 passed. On the built app, 37 of 37 checks passed in Chromium and 36 of 36 in WebKit. The first CI run failed on Windows, because two files differed only in a capital letter; they were renamed.

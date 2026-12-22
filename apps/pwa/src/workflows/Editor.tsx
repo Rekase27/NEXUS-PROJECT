@@ -18,7 +18,7 @@ import { Diagram } from './Diagram.js';
 import { DraftEditor, type EditorState } from './draft-editor.js';
 import { Inspector, InspectorHead } from './Inspector.js';
 import { PORT_LABEL } from './layout.js';
-import { StepLibrary } from './Library.js';
+import { StepLibrary } from './StepLibrary.js';
 import {
   addStep,
   changeStep,

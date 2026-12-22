@@ -5,7 +5,7 @@ import { useSession } from '../runtime/session.js';
 import { StoreNotice } from '../runtime/StoreNotice.js';
 import { Badge, Button, Dialog, EmptyState, IconButton, Loading, Notice } from '../ui/index.js';
 import { Editor } from './Editor.js';
-import { copyWorkflow, deleteWorkflow, keepDraft, listEntries, type Entry } from './library.js';
+import { copyWorkflow, deleteWorkflow, keepDraft, listEntries, type Entry } from './entries.js';
 import { freeName, MAX_NAME, newWorkflow, sampleWorkflow } from './model.js';
 import { NameDialog } from './NameDialog.js';
 
