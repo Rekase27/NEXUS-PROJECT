@@ -56,12 +56,37 @@ const refused: [string, string, string][] = [
     'packages/schema/src/x.ts',
     "import { packageInfo } from '@nexus/engine';\nexport const x = packageInfo;\n",
   ],
+  [
+    'the app imports node:fs',
+    'apps/pwa/src/x.ts',
+    "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;\n",
+  ],
+  [
+    'the app imports the SQLite store',
+    'apps/pwa/src/x.ts',
+    "import { openSqliteStore } from '@nexus/storage/node';\nexport const x = openSqliteStore;\n",
+  ],
+  [
+    'the app imports the worker by path',
+    'apps/pwa/src/x.ts',
+    "import { openRuntime } from '../../worker/src/runtime.js';\nexport const x = openRuntime;\n",
+  ],
+  [
+    'the engine imports the app',
+    'packages/engine/src/x.ts',
+    "import { App } from '@nexus/pwa';\nexport const x = App;\n",
+  ],
 ];
 const restrictedGlobals: [string, string, string][] = [
   ['engine reads process.env', 'packages/engine/src/x.ts', 'export const x = process.env;\n'],
   ['engine uses Buffer', 'packages/engine/src/x.ts', "export const x = Buffer.from('a');\n"],
   ['schema uses window', 'packages/schema/src/x.ts', 'export const x = window.location;\n'],
   ['engine uses indexedDB', 'packages/engine/src/x.ts', "export const x = indexedDB.open('a');\n"],
+  [
+    'the app uses localStorage',
+    'apps/pwa/src/x.ts',
+    "export const x = localStorage.getItem('a');\n",
+  ],
 ];
 
 describe('package boundaries (ADR-0003 §1)', () => {
@@ -75,6 +100,14 @@ describe('package boundaries (ADR-0003 §1)', () => {
       expect(await ruleIds(file, code)).toContain('no-restricted-globals');
     });
   }
+  it('refuses content shown as HTML, and text run as code, in the app (security spec §10.2)', async () => {
+    for (const code of [
+      'export const X = () => <p dangerouslySetInnerHTML={{ __html: "a" }} />;\n',
+      'export const x = (e: Element) => { e.innerHTML = "a"; };\n',
+      'export const x = new Function("return 1");\n',
+    ])
+      expect(await ruleIds('apps/pwa/src/x.tsx', code)).toContain('no-restricted-syntax');
+  });
   it('allows the worker app to use Node APIs', async () => {
     expect(
       await ruleIds(

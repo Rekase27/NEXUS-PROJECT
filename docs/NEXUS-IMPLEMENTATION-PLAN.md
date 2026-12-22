@@ -118,9 +118,9 @@ Each platform is its own stage with its own evidence. The **order is Open** (OQ-
 | **3b** | User-owned server runtime | The only always-on runtime the owner can use without a desktop; first home for scheduled triggers (Q1) | A server the owner chooses and pays for (BYOI, T9); deployment approval |
 | **3c, 3d** | macOS, Windows | First-class targets (T2), staged; which comes first is Open | Desktop hardware or runners (OQ-T2); G1-7 passed; packaging, signing and update designs |
 
-**The UI** for 3a is the Simple Builder over the engine's contracts. React is Proposed, not approved (D-005; D-030), so the UI stack needs approval (OQ-P4).
+**The UI** for 3a is the Simple Builder over the engine's contracts. React and Vite are approved for it (D-085, OQ-P4).
 
-**Detailed plan for 3a:** [`NEXUS-GATE-3A-PLAN.md`](NEXUS-GATE-3A-PLAN.md) (Draft, 22 Dec 2026, D-084; for the owner's approval).
+**Detailed plan for 3a:** [`NEXUS-GATE-3A-PLAN.md`](NEXUS-GATE-3A-PLAN.md) (Approved 22 Dec 2026, D-085). **Phase 1 built**, 22 Dec 2026 ([report](NEXUS-GATE-3A-PHASE-1-REPORT.md), D-086); the device check is open.
 
 **Scheduled triggers** (Q1 B) ship only on a runtime that passed duplicate-safe scheduling (G1-13). The PWA never runs scheduled work in the background.
 
@@ -186,9 +186,9 @@ Each item needs its own approval, and some need money or hardware. Order follows
 |---|---|---|
 | OQ-P1 | ~~How Gate 1 tests engine conformance before Gate 2 builds the engine~~ **Decided (D-054):** G1-3, G1-4 and G1-12 run against a throwaway proof engine in `proofs/`, then are repeated as Phase 3 and 4 acceptance tests. | — |
 | OQ-P2 | The exact Phase 1 dependency list and versions (tools already chosen in ADR-0003) | Phase 1 |
-| OQ-P3 | The platform order in Gate 3 (recommendation in §6) | Gate 3 |
-| OQ-P4 | The UI stack (React and Vite are Proposed, D-005) | Frontend track |
-| OQ-P5 | Whether Gate 3a can start while Gate 4 designs are still open (recommendation: yes; the first release must work with one runtime) | Gate 3 |
+| OQ-P3 | **Settled (D-085): the iPad and iPhone app first.** The platform order in Gate 3 (recommendation in §6) | Gate 3 |
+| OQ-P4 | **Settled (D-085): React and Vite.** The UI stack | Frontend track |
+| OQ-P5 | **Settled (D-085): yes.** Whether Gate 3a can start while Gate 4 designs are still open (recommendation: yes; the first release must work with one runtime) | Gate 3 |
 | OQ-T1, OQ-T2, OQ-T3 | Browser test tools; desktop test hardware; independent security review (testing standards §13) | Gates 1 and 5 |
 | OQ-S1, OQ-S7 | Workflow credentials; the PWA's web address (security spec) | Gate 0 |
 
@@ -224,5 +224,5 @@ A box is ticked only when the product owner approves that gate's completion repo
 | Ownership | Lease and fencing token | Mechanism Open; chosen by proof G1-5 |
 | PWA credentials | Session-only credentials | Removed: no node accepts credentials (EX-16); OQ-S1 open |
 | Preview | Not covered | A separate track with D-045 labels; never acceptance evidence |
-| React | Treated as decided | Proposed (D-005; D-030), OQ-P4 |
+| React | Treated as decided | Proposed when this was reviewed (D-005; D-030); approved since (D-085) |
 | Gate checklists | Called approved | Section N proof areas Approved; audit checklists Proposed |
