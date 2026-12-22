@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { chromium, webkit } from 'playwright';
 import { build } from 'vite';
+import { checkEditor } from './editor-checks.mjs';
 import { checkRuntime } from './runtime-checks.mjs';
 import { here, serve } from './serve.mjs';
 
@@ -69,7 +70,7 @@ function audit() {
   for (const el of document.querySelectorAll('body *')) {
     if (!visible(el)) continue;
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (own || el.matches('input:not([type=checkbox]):not([type=radio]), select')) {
+    if (own || el.matches('input:not([type=checkbox]):not([type=radio]), select, textarea')) {
       texts++;
       const [a, b] = [lum(parse(getComputedStyle(el).color)), lum(behind(el))].sort(
         (x, y) => y - x,
@@ -79,7 +80,7 @@ function audit() {
         problems.push(`contrast ${ratio.toFixed(2)}: ${el.textContent.slice(0, 40)}`);
     }
   }
-  for (const el of document.querySelectorAll('a, button, input, select')) {
+  for (const el of document.querySelectorAll('a, button, input, select, textarea, summary')) {
     if (!visible(el)) continue;
     const box = (el.closest('label') ?? el).getBoundingClientRect();
     if (box.width < 44 || box.height < 44)
@@ -89,8 +90,14 @@ function audit() {
     if (!el.closest('label') && !el.labels?.length && !el.textContent && !el.ariaLabel)
       problems.push(`no name: ${el.outerHTML.slice(0, 60)}`);
   }
-  if (document.documentElement.scrollWidth > innerWidth)
-    problems.push(`content is ${document.documentElement.scrollWidth} wide on ${innerWidth}`);
+  if (document.documentElement.scrollWidth > innerWidth) {
+    const wide = [...document.querySelectorAll('main *')].filter(
+      (el) => el.getBoundingClientRect().right > innerWidth && !el.closest('.diagram-inner'),
+    );
+    problems.push(
+      `content is ${document.documentElement.scrollWidth} wide on ${innerWidth}: ${wide.at(-1)?.outerHTML.slice(0, 90)}`,
+    );
+  }
   // Nothing in the navigation may be cut off or overlap its neighbour.
   for (const el of document.querySelectorAll('.nav-item'))
     if (visible(el) && el.scrollWidth > el.clientWidth + 1)
@@ -106,7 +113,15 @@ async function checkBrowser(name) {
       const problems = (await fn()) ?? [];
       results.push([label, problems]);
     } catch (error) {
-      results.push([label, [String(error?.message ?? error).split('\n')[0]]]);
+      results.push([
+        label,
+        [
+          String(error?.message ?? error)
+            .split('\n')
+            .slice(0, 5)
+            .join(' | '),
+        ],
+      ]);
     }
   };
   const browser = await { chromium, webkit }[name].launch();
@@ -398,6 +413,19 @@ async function checkBrowser(name) {
     });
     await context.close();
     return [...(ran ? ['a blocked script ran'] : []), ...(outside ? ['a request left'] : [])];
+  });
+
+  await checkEditor({
+    browser,
+    name,
+    url: app.url,
+    runtimeUrl: `${gallery.url}runtime.html`,
+    check,
+    watch,
+    audit,
+    SCREENS,
+    useWideFont,
+    shots,
   });
 
   await checkRuntime({ browser, name, url: `${gallery.url}runtime.html`, check, watch });

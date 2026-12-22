@@ -184,7 +184,7 @@ Publishing is a separate step with its own approval each time, at least until Ga
 | --- | --- | --- |
 | Phase 2 | What a second window does | It opens read-only and says where the app is running. It takes over only when the first window has closed or let go. |
 | Phase 2 | How a run behaves when the user leaves the app | It stops at the next safe point, and the app offers recovery on return. Nothing promises a background run. |
-| Phase 3 | Starter workflows (PRD v1.0 Q4) | One small sample that needs no account |
+| Phase 3 | Starter workflows (PRD v1.0 Q4) | One small sample that needs no account. **Approved and built (D-089).** |
 | Phase 5 | When to remind the user to export | After the first workflow, then when 7 days have passed with unexported changes |
 
 ### 4.3 Still open from earlier gates

@@ -45,6 +45,7 @@
   background: var(--danger-pressed);
 }
 .button[data-icon-only] {
+  flex: none;
   width: var(--target);
   padding: 0;
 }
@@ -317,6 +318,10 @@
   background: var(--scrim);
 }
 .dialog-head {
+  position: sticky; /* Close stays in reach in a long sheet. */
+  z-index: 1;
+  top: 0;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -344,5 +349,25 @@
     padding-bottom: env(safe-area-inset-bottom);
     border-width: 1px 0 0;
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  }
+}
+.field:has(> [data-hide-label]) > .field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.field-todo {
+  color: var(--warning-text);
+  font-size: var(--size-small);
+}
+textarea.input {
+  resize: vertical;
+}
+@media (width < 768px) {
+  .dialog[data-tall] {
+    height: calc(100dvh - var(--s12));
   }
 }

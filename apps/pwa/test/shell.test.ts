@@ -9,7 +9,7 @@ const read = (f: string) =>
 
 describe('the app shell', () => {
   it('shows exactly the five steps the engine has (T3)', () => {
-    const shown = [...read('src/areas/index.tsx').matchAll(/type: '(core\.[\w-]+)'/g)].map(
+    const shown = [...read('src/workflows/steps.ts').matchAll(/type: '(core\.[\w-]+)'/g)].map(
       (m) => m[1],
     );
     const engine = defaultRegistry()

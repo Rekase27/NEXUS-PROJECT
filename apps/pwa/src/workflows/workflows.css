@@ -1,0 +1,367 @@
+/* The list of workflows, and the editor. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.workflow {
+  display: flex;
+  align-items: center;
+  padding-right: var(--s2);
+}
+.workflow + .workflow {
+  border-top: 1px solid var(--border);
+}
+.workflow a {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: var(--s1);
+  min-width: 0;
+  padding: var(--s4);
+  color: var(--text);
+  text-decoration: none;
+}
+.workflow-name {
+  max-width: 100%;
+  font-weight: 600;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--s1);
+  min-height: var(--target);
+  margin-bottom: calc(-1 * var(--s4));
+  color: var(--primary-text);
+  text-decoration: none;
+}
+
+/* Beside the steps where there is room, a sheet where there isn't. */
+.main-inner:has(.editor) {
+  max-width: 1080px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+}
+.editor[data-inspecting] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  align-items: start;
+}
+.editor-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  min-width: 0;
+  max-width: 720px;
+}
+.inspector-panel {
+  position: sticky;
+  top: calc(var(--s4) + env(safe-area-inset-top));
+  max-height: calc(100dvh - var(--s8));
+  overflow: auto;
+}
+.toolbar,
+.kept {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.kept {
+  gap: var(--s1) var(--s4);
+  font-size: var(--size-small);
+}
+.kept p:empty {
+  display: none;
+}
+.toolbar [data-kind='primary'] {
+  margin-left: auto;
+}
+
+/* Steps: one line runs down through them, and each branch gets its own. */
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--s2) var(--s3);
+  text-align: left;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  cursor: pointer;
+}
+.step:active {
+  background: var(--elevated);
+}
+.step:disabled {
+  border-color: var(--border);
+  background: var(--elevated);
+  cursor: not-allowed;
+}
+.step[aria-current='true'] {
+  border-color: var(--primary-text);
+  box-shadow: inset 0 0 0 1px var(--primary-text);
+}
+.step-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--primary-text);
+  border-radius: var(--radius-control);
+  background: var(--elevated);
+}
+.step-text {
+  overflow-wrap: anywhere;
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+.step-name {
+  max-width: 100%;
+  font-weight: 600;
+}
+.add-here {
+  position: relative;
+  display: flex;
+  width: 44px;
+  margin-left: 10px;
+}
+.add-here::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 21px;
+  width: 2px;
+  background: var(--control);
+}
+li:last-child > .add-here::before {
+  bottom: 50%; /* Nothing comes after it. */
+}
+.add-here .button {
+  position: relative;
+  background: radial-gradient(circle, var(--canvas) 14px, transparent 14.5px);
+}
+.branch {
+  margin-top: var(--s3);
+  padding-left: var(--s3);
+  border-left: 2px solid var(--control);
+}
+.branch-title {
+  color: var(--text-secondary);
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+.todo {
+  display: grid;
+  width: 100%;
+}
+.todo-item {
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s1) 0;
+  text-align: left;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bullets {
+  padding-left: var(--s5);
+  list-style: disc;
+}
+
+/* Diagram */
+.diagram {
+  padding: var(--s4);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.diagram-inner {
+  position: relative;
+  margin: 0 auto;
+}
+.diagram svg:not(.icon) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--control);
+  stroke-width: 2;
+}
+.diagram-box {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s2);
+  overflow: hidden;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  font-size: var(--size-small);
+  font-weight: 550;
+  line-height: 1.25;
+}
+.diagram-box span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.diagram-label {
+  position: absolute;
+  padding: 0 var(--s1);
+  color: var(--text-secondary);
+  background: var(--surface);
+  font-size: 0.75rem;
+  transform: translate(-50%, -50%);
+}
+
+/* The settings of a step */
+.inspector {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.inspector-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+.inspector-title:focus-visible {
+  outline: none;
+}
+.inspector-panel .inspector {
+  padding: 0 var(--s4) var(--s4);
+}
+.section {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+.section summary {
+  min-height: var(--target);
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.section-body {
+  display: grid;
+  gap: var(--s4);
+  min-width: 0;
+  padding-bottom: var(--s4);
+}
+.section .row {
+  padding: var(--s2) 0;
+}
+.inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding-top: var(--s4);
+}
+.value-field,
+.value-text,
+.fields {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+.fields-row {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.fields-name {
+  display: flex;
+  align-items: start;
+  gap: var(--s1);
+}
+.fields-name .field {
+  flex: 1;
+  min-width: 0;
+}
+.fields-name .button {
+  margin-top: calc(1.5rem + var(--s1)); /* Beside the box, below its label. */
+}
+.reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+}
+.reference > span {
+  flex: 1 1 10ch;
+  min-width: 0;
+}
+.value-chip {
+  padding: 2px var(--s2);
+  color: var(--primary-text);
+  border-radius: 6px;
+  background: var(--elevated);
+  font-weight: 550;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.value-chip[data-missing] {
+  color: var(--error-text);
+}
+.value-preview {
+  color: var(--text-secondary);
+  font-size: var(--size-small);
+  line-height: 1.8;
+}
+
+/* Choosing a value, and choosing a step */
+.picker-step,
+.picker-other,
+.library-group ul {
+  display: grid;
+  gap: var(--s2);
+}
+.picker-step h3,
+.library-group h3 {
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+.library-group h3 {
+  padding-bottom: var(--s1);
+  color: var(--text-secondary);
+}
+.picker-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.picker-other {
+  justify-items: start;
+}
+.picker-other .field {
+  width: 100%;
+}
+/* A quiet button's words line up with the text around them. */
+.value-field > div > .button[data-kind='quiet'],
+.value-text > div > .button[data-kind='quiet'] {
+  margin-left: calc(-1 * var(--s3));
+}
+/* With large text, a state may take two lines. */
+.workflow .badge,
+.step .badge,
+.kept .badge {
+  white-space: normal;
+  text-align: left;
+}

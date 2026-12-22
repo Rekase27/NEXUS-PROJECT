@@ -43,6 +43,10 @@ export const UPGRADES: readonly Upgrade[] = [
     db.createObjectStore('importedRuns', { keyPath: 'runId' });
     db.createObjectStore('files', { keyPath: 'opId' });
   },
+  // 2: workflows being edited (Gate 3a Phase 3).
+  (db) => {
+    db.createObjectStore('drafts', { keyPath: 'id' });
+  },
 ];
 export const LATEST_SCHEMA = UPGRADES.length;
 
@@ -54,6 +58,14 @@ export interface OfferedFile {
   readonly bytes: Uint8Array;
   readonly sha256: string;
   readonly offered: string;
+}
+
+/** A workflow being edited. It may be unfinished; only a saved version can run. */
+export interface Draft {
+  readonly id: string;
+  readonly definition: Readonly<Record<string, unknown>>;
+  /** When it last changed (ISO time). */
+  readonly updated: string;
 }
 
 export interface RejectedWrite {
@@ -87,11 +99,21 @@ export interface IndexedDbStore<E extends StoredEvent = StoredEvent>
   readonly readOnly: boolean;
   /** Writes refused because this store was no longer the owner (D-056: they are recorded). */
   rejectedWrites(): Promise<RejectedWrite[]>;
+  putDraft(draft: Draft): Promise<void>;
+  getDraft(id: string): Promise<Draft | undefined>;
+  listDrafts(): Promise<Draft[]>;
+  deleteDraft(id: string): Promise<void>;
   putFile(file: OfferedFile): Promise<void>;
   getFile(opId: string): Promise<OfferedFile | undefined>;
   listFiles(): Promise<OfferedFile[]>;
   deleteFile(opId: string): Promise<void>;
 }
+
+type DraftRow = Omit<Draft, 'definition'> & { readonly definition: string };
+const toDraft = (row: DraftRow): Draft => ({
+  ...row,
+  definition: JSON.parse(row.definition) as Draft['definition'],
+});
 
 const nameOf = (error: unknown) => (error as { name?: string } | null)?.name ?? '';
 
@@ -502,6 +524,26 @@ export async function openIndexedDbStore<E extends StoredEvent = StoredEvent>(
       'copies kept outside NEXUS: device backups',
       'traces the browser or the device may keep for a while; NEXUS can’t reach those',
     ],
+    async putDraft(draft) {
+      const row = { ...draft, definition: JSON.stringify(draft.definition) };
+      await fenced('a change to a workflow', ['drafts'], (tx) =>
+        result(tx.objectStore('drafts').put(row)),
+      );
+    },
+    getDraft: (id) =>
+      readFrom('drafts', async (tx) => {
+        const row = (await result(tx.objectStore('drafts').get(id))) as DraftRow | undefined;
+        return row && toDraft(row);
+      }),
+    listDrafts: () =>
+      readFrom('drafts', async (tx) =>
+        ((await result(tx.objectStore('drafts').getAll())) as DraftRow[]).map(toDraft),
+      ),
+    async deleteDraft(id) {
+      await fenced('deleting a draft', ['drafts'], (tx) =>
+        result(tx.objectStore('drafts').delete(id)),
+      );
+    },
     async putFile(file) {
       await fenced(`offering ${file.filename}`, ['files'], (tx) =>
         result(tx.objectStore('files').put(file)),

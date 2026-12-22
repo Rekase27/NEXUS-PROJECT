@@ -59,7 +59,7 @@ describe('design tokens', () => {
   });
 
   it('components name tokens, never a colour of their own', () => {
-    for (const file of ['base.css', 'shell.css', 'ui/ui.css', 'areas/areas.css']) {
+    for (const file of ['base.css', 'shell.css', 'ui/ui.css', 'workflows/workflows.css']) {
       const text = readFileSync(fileURLToPath(new URL(`../src/${file}`, import.meta.url)), 'utf8');
       expect(text.match(/#[0-9a-f]{3,8}\b(?=[^{]*;)|\b(rgb|hsl)a?\(/gi) ?? []).toEqual([]);
     }

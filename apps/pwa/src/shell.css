@@ -149,7 +149,7 @@
     display: none;
   }
   .shell[data-nav='open'] {
-    --nav-width: calc(240px + env(safe-area-inset-left));
+    --nav-width: calc(min(15rem, 30vw) + env(safe-area-inset-left));
   }
   .shell[data-nav='open'] .nav-head {
     justify-content: space-between;

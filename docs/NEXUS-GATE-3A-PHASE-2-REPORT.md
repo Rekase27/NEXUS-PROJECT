@@ -61,4 +61,4 @@ CI on this change (pull request #78): Linux and Windows on Node 24 and 22 passed
 
 ## 7. Publishing
 
-Version 0.2.0 was published on 22 December 2026 with the owner's approval (D-087, D-088), at `https://nexus-conductor.github.io/Nexus-app/`. Every live file matches a separate build of the same commit. The owner's device check is open. Later publishes each need their own approval.
+Version 0.2.0 was published on 22 December 2026 with the owner's approval (D-087, D-088), at `https://nexus-conductor.github.io/Nexus-app/`. Every live file matches a separate build of the same commit. The owner's device checks passed on 22 December 2026, all five on each device: an iPad (Safari 27.2) and an iPhone (Safari 27.3), both from the Home Screen, both with the promise to keep the data. The iPad's report names the device "Macintosh", as iPads do; that it was the iPad is an ASSUMPTION. Still open: the same check days later and after a restart, opening in Airplane Mode, and VoiceOver. Later publishes each need their own approval.
