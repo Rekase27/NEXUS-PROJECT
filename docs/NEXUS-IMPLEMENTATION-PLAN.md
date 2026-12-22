@@ -120,6 +120,8 @@ Each platform is its own stage with its own evidence. The **order is Open** (OQ-
 
 **The UI** for 3a is the Simple Builder over the engine's contracts. React is Proposed, not approved (D-005; D-030), so the UI stack needs approval (OQ-P4).
 
+**Detailed plan for 3a:** [`NEXUS-GATE-3A-PLAN.md`](NEXUS-GATE-3A-PLAN.md) (Draft, 22 Dec 2026, D-084; for the owner's approval).
+
 **Scheduled triggers** (Q1 B) ship only on a runtime that passed duplicate-safe scheduling (G1-13). The PWA never runs scheduled work in the background.
 
 ## 7. Gate 4: basic runtime network
