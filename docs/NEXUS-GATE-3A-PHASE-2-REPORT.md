@@ -61,4 +61,4 @@ CI on this change (pull request #78): Linux and Windows on Node 24 and 22 passed
 
 ## 7. Publishing
 
-The owner approved publishing this first version once the publishing repository is ready (D-087). It hasn't been published: the repository and this session's access to it are still needed. Later publishes each need their own approval.
+Version 0.2.0 was published on 22 December 2026 with the owner's approval (D-087, D-088), at `https://nexus-conductor.github.io/Nexus-app/`. Every live file matches a separate build of the same commit. The owner's device check is open. Later publishes each need their own approval.
