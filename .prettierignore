@@ -5,3 +5,4 @@ pnpm-lock.yaml
 README.md
 CLAUDE.md
 packages/schema/src/generated/
+**/dist-gallery/

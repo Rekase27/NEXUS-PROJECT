@@ -1,21 +1,23 @@
 {
   "name": "nexus",
   "private": true,
-  "description": "NEXUS monorepo (Gate 2). Workflow definition, engine and nodes, durable storage and recovery.",
+  "description": "NEXUS monorepo. Workflow definition, engine and nodes, durable storage and recovery, and the iPad and iPhone app.",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "typecheck": "tsc -b && tsc -p tsconfig.test.json",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json && tsc -p apps/pwa",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "tsc -b && vitest run",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test",
     "build": "tsc -b",
-    "test:browsers": "tsc -b && node packages/testing/scripts/browser-conformance.mjs"
+    "test:browsers": "tsc -b && node packages/testing/scripts/browser-conformance.mjs",
+    "build:pwa": "vite build apps/pwa -c apps/pwa/vite.config.ts",
+    "test:pwa": "node apps/pwa/scripts/check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -26,6 +28,7 @@
     "@nexus/testing": "workspace:*",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "playwright": "1.63.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",

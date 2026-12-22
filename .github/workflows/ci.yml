@@ -52,11 +52,11 @@ jobs:
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
-      - name: Run the fixtures in Chromium and WebKit and compare with Node
+      - name: Run the fixtures and the iPad and iPhone app in Chromium and WebKit
         shell: bash
         run: |
           npx -y -p node@24 -p pnpm@12.29.0 -c \
-            'node -v && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium webkit && pnpm run test:browsers --browsers chromium,webkit'
+            'node -v && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium webkit && pnpm run test:browsers --browsers chromium,webkit && pnpm run test:pwa --browsers chromium,webkit'
 
   windows:
     strategy:

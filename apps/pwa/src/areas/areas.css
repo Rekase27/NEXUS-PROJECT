@@ -1,0 +1,40 @@
+/* A workflow drawn as one line through its steps. */
+.path {
+  position: relative;
+  max-width: 560px;
+}
+.path-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: start;
+  gap: var(--s4);
+  padding-bottom: var(--s6);
+}
+.path-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  left: 21px;
+  width: 2px;
+  background: var(--control);
+}
+.path-port {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--control);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.path-step:first-child .path-port {
+  color: var(--on-primary);
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.path-name {
+  font-size: var(--size-body);
+  font-weight: 600;
+}

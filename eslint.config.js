@@ -2,12 +2,13 @@
 // checked by tests/boundaries.test.ts, which must fail if they stop working.
 import { builtinModules } from 'node:module';
 import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 const nodeBuiltins = [...new Set(builtinModules.map((m) => m.replace(/^node:/, '')))];
 
 const noApps = {
-  group: ['**/apps/**', '@nexus/worker', '@nexus/worker/*'],
+  group: ['**/apps/**', '@nexus/worker', '@nexus/worker/*', '@nexus/pwa', '@nexus/pwa/*'],
   message: 'packages/* may not depend on apps/* (ADR-0003 §1).',
 };
 const noNode = {
@@ -33,6 +34,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '**/dist-gallery/**',
       '**/node_modules/**',
       'docs/**',
       'proofs/**',
@@ -95,8 +97,94 @@ export default tseslint.config(
     },
   },
   {
-    // Build-time scripts run in Node.
-    files: ['packages/*/scripts/**/*.mjs'],
+    // The iPad and iPhone app runs in a browser (Gate 3a plan, Phase 1).
+    files: ['apps/pwa/src/**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      ...reactHooks.configs['recommended-latest'].rules,
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { ...noNode, message: 'The app runs in a browser: no Node-only APIs.' },
+            {
+              group: ['@nexus/storage/node', '@nexus/worker', '@nexus/worker/*', '**/worker/**'],
+              message: 'The app may not use the worker or its SQLite store.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        ...['localStorage', 'sessionStorage'].map((name) => ({
+          name,
+          message: 'Nothing the app needs is kept here (database spec §6.1). Use the store.',
+        })),
+        { name: 'eval', message: 'Never evaluate text as code (security spec §10.2).' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
+          message: 'Content is shown as text, never as HTML (security spec §10.2).',
+        },
+        {
+          selector: 'MemberExpression[property.name=/^(innerHTML|outerHTML|insertAdjacentHTML)$/]',
+          message: 'Content is shown as text, never as HTML (security spec §10.2).',
+        },
+        {
+          selector: 'NewExpression[callee.name="Function"]',
+          message: 'Never evaluate text as code (security spec §10.2).',
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/pwa/public/theme.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        localStorage: 'readonly',
+        matchMedia: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['apps/pwa/sw.template.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        fetch: 'readonly',
+        Request: 'readonly',
+        URL: 'readonly',
+      },
+    },
+  },
+  {
+    // Build-time scripts run in Node; the browser checks also run code in a page.
+    files: ['packages/*/scripts/**/*.mjs', 'apps/pwa/scripts/**/*.mjs'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
+  },
+  {
+    files: ['apps/pwa/scripts/check.mjs'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          'document',
+          'window',
+          'getComputedStyle',
+          'localStorage',
+          'sessionStorage',
+          'indexedDB',
+          'caches',
+          'navigator',
+          'innerWidth',
+        ].map((g) => [g, 'readonly']),
+      ),
+    },
   },
 );

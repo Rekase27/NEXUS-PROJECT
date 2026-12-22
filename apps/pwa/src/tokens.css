@@ -1,0 +1,75 @@
+/*
+ * Quiet Precision tokens (Handover §5). Components use these names only,
+ * never a colour of their own.
+ *
+ * The Handover's palette was provisional, "validate before finalizing". Its
+ * surfaces, main text, borders and accent are used as given. Where a colour is
+ * too faint for text (WCAG AA), the hue is kept and the shade changed; those
+ * lines say what the Handover proposed. test/tokens.test.ts checks every pair.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f7f7f5;
+  --surface: #ffffff;
+  --elevated: #f0f0ee;
+  --border: #e5e5e1; /* Decoration only: dividers and panel edges. */
+  --control: #82848a; /* Added: the edge of anything you can operate, 3:1. */
+  --text: #202124;
+  --text-secondary: #62646a; /* Handover #73757a: 4.0 to 4.6 */
+  --primary: #6558d3;
+  --primary-pressed: #5246b8;
+  --on-primary: #ffffff;
+  --primary-text: #5a4dc9; /* Accent as text and focus ring. */
+  --success-text: #17705f; /* Handover #269b88: 3.0 to 3.4 */
+  --warning-text: #865708; /* Handover #d69a36: 2.2 to 2.5 */
+  --error-text: #b23a41; /* Handover #d85d63: 3.3 to 3.7 */
+  --danger: #b23a41;
+  --danger-pressed: #96292f;
+  --on-danger: #ffffff;
+  --scrim: rgb(21 22 25 / 0.4);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #151619;
+  --surface: #1d1f23;
+  --elevated: #26292f;
+  --border: #34373e;
+  --control: #7d818b;
+  --text: #f3f3f4;
+  --text-secondary: #a4a6ad;
+  --primary: #6558d3;
+  --primary-pressed: #5246b8;
+  --on-primary: #ffffff;
+  --primary-text: #a9a1f2; /* Handover #6558d3: 2.7 to 3.4 */
+  --success-text: #4fbfac;
+  --warning-text: #dda648;
+  --error-text: #ef9095; /* Handover #d85d63: 3.9 to 4.9 */
+  --danger: #b23a41;
+  --danger-pressed: #c74c53;
+  --on-danger: #ffffff;
+  --scrim: rgb(0 0 0 / 0.6);
+}
+
+:root {
+  /* The 4-point scale. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-sheet: 16px;
+  --target: 44px; /* The smallest touch target. */
+  /* The device's own font. Inter stays a proposal (Gate 3a plan §4.1). */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --size-title: 1.75rem;
+  --size-heading: 1.125rem;
+  --size-body: 1rem;
+  --size-small: 0.875rem;
+  --size-tab: min(0.6875rem, 12.5px); /* Like the system tab bar, it stops growing. */
+}
