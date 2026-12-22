@@ -40,7 +40,7 @@
 - **Deliberate breakages, all caught:** an update that doesn't wait; a loosened content policy; links the keyboard can't reach; the Handover's original grey text; data written to session storage; a file missing from the offline list.
 - **Found by CI:** its default font is wider than the one used while building, and cut off three navigation labels. The labels got more room, and every area is now also checked with a wide font, because the app uses each device's own font.
 
-CI on this change: CI_RESULT
+CI on this change (pull request #77): Linux and Windows on Node 24 and 22 passed, and all nine app checks passed in Chromium 153 and WebKit 26.6.
 
 ## 5. Limits
 
