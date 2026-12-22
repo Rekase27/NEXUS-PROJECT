@@ -16,11 +16,12 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test",
     "build": "tsc -b",
     "test:browsers": "tsc -b && node packages/testing/scripts/browser-conformance.mjs",
-    "build:pwa": "vite build apps/pwa -c apps/pwa/vite.config.ts",
-    "test:pwa": "node apps/pwa/scripts/check.mjs"
+    "build:pwa": "tsc -b && vite build apps/pwa -c apps/pwa/vite.config.ts",
+    "test:pwa": "tsc -b && node apps/pwa/scripts/check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@nexus/data": "workspace:*",
     "@nexus/engine": "workspace:*",
     "@nexus/nodes": "workspace:*",
     "@nexus/schema": "workspace:*",

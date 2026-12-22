@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageInfo as data } from '@nexus/data';
 import { packageInfo as engine } from '@nexus/engine';
 import { packageInfo as nodes } from '@nexus/nodes';
 import { packageInfo as schema } from '@nexus/schema';
@@ -14,11 +15,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('workspace packages', () => {
   it('each package names itself and the phase that fills it', () => {
-    expect([schema, engine, nodes, storage, testing].map((p) => [p.name, p.phase])).toEqual([
+    expect([schema, engine, nodes, storage, data, testing].map((p) => [p.name, p.phase])).toEqual([
       ['@nexus/schema', 2],
       ['@nexus/engine', 5],
       ['@nexus/nodes', 3],
       ['@nexus/storage', 5],
+      ['@nexus/data', 2],
       ['@nexus/testing', 4],
     ]);
   });

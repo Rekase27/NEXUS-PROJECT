@@ -2,7 +2,7 @@
   "name": "@nexus/storage",
   "version": "0.0.0",
   "private": true,
-  "description": "Storage-adapter contract, the in-memory adapter, and the Node worker's SQLite adapter and process lock.",
+  "description": "Storage-adapter contract, the in-memory adapter, the Node worker's SQLite adapter and process lock, and the app's IndexedDB adapter.",
   "type": "module",
   "exports": {
     ".": {
@@ -12,6 +12,10 @@
     "./node": {
       "types": "./dist/node/index.d.ts",
       "default": "./dist/node/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "default": "./dist/browser/index.js"
     }
   },
   "dependencies": {

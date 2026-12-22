@@ -8,6 +8,7 @@
     "nexus-worker": "./dist/main.js"
   },
   "dependencies": {
+    "@nexus/data": "workspace:*",
     "@nexus/engine": "workspace:*",
     "@nexus/nodes": "workspace:*",
     "@nexus/schema": "workspace:*",

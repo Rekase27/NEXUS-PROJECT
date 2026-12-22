@@ -1,7 +1,8 @@
 /**
  * @nexus/storage: the storage-adapter contract and the in-memory adapter
  * (platform-neutral). The SQLite adapter and the process lock are Node-only,
- * at `@nexus/storage/node`.
+ * at `@nexus/storage/node`; the app's IndexedDB adapter is browser-only, at
+ * `@nexus/storage/browser`.
  */
 import type { PackageInfo } from '@nexus/schema';
 
@@ -18,7 +19,18 @@ export {
   healthFrom,
   StorageError,
 } from './contract.js';
-export type { RunStore, StorageErrorCode, StorageHealth, StoredEvent } from './contract.js';
+export type {
+  AuditEntry,
+  DataStore,
+  DataWrite,
+  ImportedRun,
+  Maybe,
+  RunStore,
+  StorageErrorCode,
+  StorageHealth,
+  StoredEvent,
+  WorkflowRecord,
+} from './contract.js';
 export { createMemoryStore } from './memory.js';
 export type { MemoryStoreOptions } from './memory.js';
 export {

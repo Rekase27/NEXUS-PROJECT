@@ -13,9 +13,12 @@ import {
   DEFAULT_RESERVE_BYTES,
   healthFrom,
   StorageError,
+  type AuditEntry,
+  type ImportedRun,
   type RunStore,
   type StorageHealth,
   type StoredEvent,
+  type WorkflowRecord,
 } from '../contract.js';
 import { openDatabase, sqliteCode, type Database } from './driver.js';
 import {
@@ -43,35 +46,6 @@ export interface SqliteStoreOptions {
   readonly upTo?: number;
   /** Test-only: called at each migration stage (the interrupted-migration test). */
   readonly migrationHook?: (stage: MigrationStage) => void;
-}
-
-/** One audit event (security spec §12). Never holds a secret: details are redacted by the caller. */
-export interface AuditEntry {
-  readonly seq: number;
-  readonly at: string;
-  readonly type: string;
-  readonly detail: Record<string, unknown>;
-}
-
-/** A saved workflow definition (database spec §10 "workflow definitions"). */
-export interface WorkflowRecord {
-  readonly id: string;
-  readonly version: number;
-  readonly hash: string;
-  readonly definition: unknown;
-  /** Imported workflows start switched off until the user confirms the first run (security spec §10.3). */
-  readonly enabled: boolean;
-  /** Where it came from, e.g. `import:<package id>`. */
-  readonly source: string;
-  readonly added: string;
-}
-
-/** Run history brought in by an import: for reading only, never run (G1-11). */
-export interface ImportedRun {
-  readonly runId: string;
-  readonly packageId: string;
-  readonly events: readonly unknown[];
-  readonly imported: string;
 }
 
 export interface SqliteStore<E extends StoredEvent = StoredEvent> extends RunStore<E> {
@@ -220,7 +194,13 @@ export function openSqliteStore<E extends StoredEvent = StoredEvent>(
   const list = db.prepare('SELECT run_id FROM runs ORDER BY created');
   let closed = false;
   /** Moves the write-ahead log into the database and empties it, so deleted rows don't linger there (G1-11). */
+  let checkpointDue = false;
   const checkpoint = () => {
+    if (db.inTransaction) {
+      checkpointDue = true; // Not possible inside a transaction: done once it commits.
+      return;
+    }
+    checkpointDue = false;
     try {
       db.pragma('wal_checkpoint(TRUNCATE)');
     } catch (error) {
@@ -249,8 +229,10 @@ export function openSqliteStore<E extends StoredEvent = StoredEvent>(
       }
       const result = body();
       db.exec('COMMIT');
+      if (checkpointDue) checkpoint();
       return result;
     } catch (error) {
+      checkpointDue = false;
       if (db.inTransaction) {
         try {
           db.exec('ROLLBACK');

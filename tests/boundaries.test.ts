@@ -136,8 +136,8 @@ describe('package boundaries (ADR-0003 §1)', () => {
 
 describe('declared dependencies', () => {
   const pkgs = readdirSync(path.join(root, 'packages'));
-  it('has the five packages ADR-0003 names', () => {
-    expect([...pkgs].sort()).toEqual(['engine', 'nodes', 'schema', 'storage', 'testing']);
+  it('has the five packages ADR-0003 names, and the shared data rules (D-087)', () => {
+    expect([...pkgs].sort()).toEqual(['data', 'engine', 'nodes', 'schema', 'storage', 'testing']);
   });
   for (const name of pkgs) {
     it(`packages/${name} declares no dependency on an app`, () => {

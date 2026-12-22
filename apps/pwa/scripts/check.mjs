@@ -1,18 +1,17 @@
 // Opens the built app in real browser engines and checks what Phase 1 promises
 // (Gate 3a plan §3): layout, contrast, keyboard, offline, updates, storage and
-// the content policy. The app is served from this machine only.
+// the content policy; and what Phase 2 promises, in runtime-checks.mjs. The app is served from this machine only.
 //
 // Usage: node apps/pwa/scripts/check.mjs [--browsers chromium,webkit] [--shots folder]
 // Run `pnpm run build` first. This builds the app and the component gallery.
-import { mkdir, readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from 'playwright';
 import { build } from 'vite';
+import { checkRuntime } from './runtime-checks.mjs';
+import { here, serve } from './serve.mjs';
 
-const here = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -20,50 +19,13 @@ const option = (name, fallback) => {
 };
 const browsers = option('browsers', 'chromium,webkit').split(',').filter(Boolean);
 const shots = option('shots');
+/** Run only the checks whose name contains this. For work on one of them; CI runs all. */
+const only = option('only', '');
 if (shots) await mkdir(shots, { recursive: true });
 
 const configFile = join(here, 'vite.config.ts');
 await build({ configFile, logLevel: 'error' });
 await build({ configFile, mode: 'gallery', logLevel: 'error' });
-
-const TYPES = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.webmanifest': 'application/manifest+json',
-};
-
-/** A static server, like Pages. `patch` lets a test publish a new version. */
-async function serve(folder, port = 0) {
-  const root = join(here, folder);
-  const state = { patch: (_name, body) => body, requests: 0 };
-  const server = createServer(async (req, res) => {
-    state.requests++;
-    const path = new URL(req.url, 'http://x').pathname;
-    const file = normalize(join(root, path === '/' ? 'index.html' : decodeURIComponent(path)));
-    try {
-      if (!file.startsWith(root + sep)) throw new Error('outside');
-      const body = await readFile(file);
-      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'text/plain' });
-      res.end(state.patch(path, body));
-    } catch {
-      res.writeHead(404).end('not found');
-    }
-  });
-  await new Promise((r) => server.listen(port, '127.0.0.1', r));
-  return {
-    state,
-    port: server.address().port,
-    url: `http://127.0.0.1:${server.address().port}/`,
-    stop: () =>
-      new Promise((r) => {
-        server.close(r);
-        server.closeAllConnections();
-      }),
-  };
-}
 
 const SCREENS = {
   iphone: { width: 390, height: 844 },
@@ -139,6 +101,7 @@ function audit() {
 async function checkBrowser(name) {
   const results = [];
   const check = async (label, fn) => {
+    if (!label.includes(only)) return;
     try {
       const problems = (await fn()) ?? [];
       results.push([label, problems]);
@@ -301,7 +264,11 @@ async function checkBrowser(name) {
     const context = await browser.newContext({ viewport: SCREENS.iphone });
     let page = watch(await context.newPage());
     await page.goto(site.url);
-    await page.getByText('Ready', { exact: true }).waitFor();
+    await page
+      .getByRole('listitem')
+      .filter({ hasText: 'without internet' })
+      .getByText('Ready', { exact: true })
+      .waitFor();
     const keys = () => page.evaluate(() => caches.keys());
     const [first] = await keys();
 
@@ -336,20 +303,76 @@ async function checkBrowser(name) {
     return problems;
   });
 
-  await check('keeps no user data', async () => {
+  await check('a new app holds no user data', async () => {
     const context = await browser.newContext({ viewport: SCREENS.iphone });
     const page = watch(await context.newPage());
+    await page.goto(app.url);
+    await page
+      .getByRole('listitem')
+      .filter({ hasText: 'Saves on' })
+      .getByText('Ready', { exact: true })
+      .waitFor();
     await page.goto(`${app.url}#/settings`);
     await page.getByText('Dark', { exact: true }).click();
     const kept = await page.evaluate(async () => ({
       local: Object.keys(localStorage),
       session: Object.keys(sessionStorage),
-      databases: (await indexedDB.databases()).length,
+      databases: (await indexedDB.databases()).map((d) => d.name),
       cookies: document.cookie,
+      records: await new Promise((resolve) => {
+        const open = indexedDB.open('nexus');
+        open.onsuccess = () => {
+          const names = [...open.result.objectStoreNames].filter((n) => n !== 'owner');
+          const tx = open.result.transaction(names);
+          let records = 0;
+          for (const n of names)
+            tx.objectStore(n).count().onsuccess = (e) => (records += e.target.result);
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve(records);
+          };
+        };
+      }),
     }));
     await context.close();
-    const expected = { local: ['nexus.theme'], session: [], databases: 0, cookies: '' };
+    const expected = {
+      local: ['nexus.theme'],
+      session: [],
+      databases: ['nexus'],
+      cookies: '',
+      records: 0,
+    };
     return JSON.stringify(kept) === JSON.stringify(expected) ? [] : [JSON.stringify(kept)];
+  });
+
+  await check('a second window only looks, and takes over when the first closes', async () => {
+    const context = await browser.newContext({ viewport: SCREENS.iphone });
+    const first = watch(await context.newPage());
+    await first.goto(app.url);
+    const saves = (p) => p.getByRole('listitem').filter({ hasText: 'Saves on' });
+    await saves(first).getByText('Ready', { exact: true }).waitFor();
+    const second = watch(await context.newPage());
+    await second.goto(app.url);
+    await second.getByText('NEXUS is running in another window').waitFor();
+    if (shots) await second.screenshot({ path: join(shots, `${name}-second-window.png`) });
+    await first.close();
+    await saves(second).getByText('Ready', { exact: true }).waitFor();
+    await context.close();
+  });
+
+  await check('the device check runs and reports, in the app', async () => {
+    const context = await browser.newContext({ viewport: SCREENS.iphone });
+    const page = watch(await context.newPage());
+    await page.goto(`${app.url}#/settings`);
+    await page.getByRole('button', { name: 'Check this device' }).click();
+    await page.getByText(/All checks passed|checks failed/).waitFor({ timeout: 60_000 });
+    if (shots)
+      await page.screenshot({ fullPage: true, path: join(shots, `${name}-device-check.png`) });
+    const problems = (await page.evaluate(audit)).problems;
+    if (!(await page.getByText('All checks passed').isVisible()))
+      problems.push(await page.locator('main').innerText());
+    await context.close();
+    return problems;
   });
 
   await check('the policy blocks inline scripts and other sites', async () => {
@@ -376,6 +399,8 @@ async function checkBrowser(name) {
     await context.close();
     return [...(ran ? ['a blocked script ran'] : []), ...(outside ? ['a request left'] : [])];
   });
+
+  await checkRuntime({ browser, name, url: `${gallery.url}runtime.html`, check, watch });
 
   await check('no errors in the console', async () => [...new Set(complaints)]);
 

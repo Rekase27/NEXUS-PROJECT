@@ -5,6 +5,8 @@
     { "path": "packages/engine" },
     { "path": "packages/nodes" },
     { "path": "packages/storage" },
+    { "path": "packages/storage/tsconfig.browser.json" },
+    { "path": "packages/data" },
     { "path": "packages/testing" },
     { "path": "apps/worker" }
   ]

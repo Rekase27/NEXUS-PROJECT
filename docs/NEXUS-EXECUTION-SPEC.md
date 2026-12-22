@@ -209,7 +209,7 @@ Each adapter must offer the equivalent of: create a run with an immutable workfl
 
 ### 9.2 Open
 
-- Lock scope and naming, tab and suspension behaviour, and reacquisition in the PWA.
+- Lock scope and naming, tab and suspension behaviour, and reacquisition in the PWA. *Built in Gate 3a Phase 2 from the plan's recommendations, for the owner's review (D-087; [report](NEXUS-GATE-3A-PHASE-2-REPORT.md) §3).*
 - ~~How fencing is implemented for the worker~~ Decided (D-056); only the lock-retry window and the exact schema remain (database spec).
 - Coordinator lease, fencing, election and split-brain prevention for multi-runtime assignment (architecture §15; decision log open technical decisions).
 - How quickly runtime loss is detected and when `running` becomes `interrupted`.

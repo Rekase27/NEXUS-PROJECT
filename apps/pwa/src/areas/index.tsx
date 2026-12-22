@@ -1,12 +1,15 @@
 /** The product's areas (Handover §3). An area that isn't built yet says so. */
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { isInstalled, useOffline, type OfflineState } from '../device.js';
+import { retry, useSession, type Session } from '../runtime/session.js';
 import { useTheme } from '../theme.js';
 import {
   Badge,
+  Button,
   CapabilityLabel,
   EmptyState,
   Icon,
+  Loading,
   Notice,
   Panel,
   Row,
@@ -40,11 +43,68 @@ const OFFLINE: Record<OfflineState, ReactNode> = {
   ),
 };
 
+/** Whether this window can save, and what the user can do when it can't. */
+function StoreNotice({ session }: { readonly session: Session }) {
+  if (session.kind === 'failed')
+    return (
+      <Notice tone="error" title="NEXUS couldn’t open its data">
+        <p>{session.message}</p>
+        <Button onClick={retry}>Try again</Button>
+      </Notice>
+    );
+  if (session.kind !== 'open') return null;
+  if (session.runtime.role === 'reader')
+    return (
+      <Notice tone="warning" title="NEXUS is running in another window">
+        <p>This window can only look. Close the other one, and this one takes over by itself.</p>
+      </Notice>
+    );
+  const { length } = session.runtime.found;
+  if (length === 0) return null;
+  return (
+    <Notice
+      tone="warning"
+      title={length === 1 ? 'A run needs your attention' : `${length} runs need your attention`}
+    >
+      <p>
+        NEXUS closed before {length === 1 ? 'it' : 'they'} finished. Everything recorded so far is
+        kept, and nothing runs again without your approval.
+      </p>
+    </Notice>
+  );
+}
+
+function StoreBadge({ session }: { readonly session: Session }) {
+  if (session.kind === 'failed')
+    return (
+      <Badge tone="error" icon="error">
+        Not working
+      </Badge>
+    );
+  if (session.kind !== 'open')
+    return (
+      <Badge tone="neutral" icon="clock">
+        Getting ready
+      </Badge>
+    );
+  return session.runtime.role === 'owner' ? (
+    <Badge tone="success" icon="check">
+      Ready
+    </Badge>
+  ) : (
+    <Badge tone="warning" icon="limited">
+      Read only
+    </Badge>
+  );
+}
+
 function Home() {
+  const session = useSession();
   const offline = useOffline();
   const installed = isInstalled();
   return (
     <>
+      <StoreNotice session={session} />
       {!installed && (
         <Notice tone="info" title="Add NEXUS to your Home Screen">
           <p>
@@ -67,6 +127,27 @@ function Home() {
             )}
           </Row>
           <Row title="Opens without internet">{OFFLINE[offline]}</Row>
+          <Row title="Saves on this device">
+            <StoreBadge session={session} />
+          </Row>
+          {session.kind === 'open' && session.runtime.role === 'owner' && (
+            <Row
+              title="Kept when space runs low"
+              {...(session.runtime.persistent
+                ? {}
+                : { detail: 'The browser may clear NEXUS’s data to make room.' })}
+            >
+              {session.runtime.persistent ? (
+                <Badge tone="success" icon="check">
+                  Yes
+                </Badge>
+              ) : (
+                <Badge tone="warning" icon="limited">
+                  Not promised
+                </Badge>
+              )}
+            </Row>
+          )}
         </ul>
       </Panel>
       <Panel title="What NEXUS can do so far">
@@ -190,6 +271,8 @@ function Integrations() {
   );
 }
 
+const DeviceCheck = lazy(() => import('../check/DeviceCheck.js'));
+
 function Settings() {
   const [theme, setTheme] = useTheme();
   const offline = useOffline();
@@ -219,12 +302,23 @@ function Settings() {
           <Row title="Go to an area">Option 1 to 6</Row>
         </ul>
       </Panel>
+      <Panel title="Device check">
+        <Suspense
+          fallback={
+            <div className="panel-body">
+              <Loading>Opening</Loading>
+            </div>
+          }
+        >
+          <DeviceCheck />
+        </Suspense>
+      </Panel>
       <Panel title="About">
         <ul>
           <Row title="Version">{__APP_VERSION__}</Row>
           <Row
             title="Data on this device"
-            detail="This version keeps its own files, so that it opens offline, and your theme choice. Nothing else."
+            detail="NEXUS keeps its own files, so that it opens offline, your theme choice, and a store for your workflows and runs. You can’t make any yet, so it is empty. A device check leaves one small test record."
           />
         </ul>
       </Panel>

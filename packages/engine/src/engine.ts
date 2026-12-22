@@ -76,6 +76,12 @@ export interface EngineOptions {
   ) => void | Promise<void>;
   /** Check storage health before a run starts and before each node (OQ-10, D-073). Default true. */
   readonly checkStorage?: boolean;
+  /**
+   * Asked before each node. A reason pauses the run there, at a safe point; it
+   * continues through recovery. For a host that may stop at any moment, such as
+   * the app when the user leaves it (Gate 3a plan §4.2).
+   */
+  readonly pauseReason?: () => string | undefined;
   /** Registered secrets and the header names that are never stored (security spec §11.3). */
   readonly redactor?: Redactor;
   /** Where node logs go. Values under secret-looking keys are redacted first. */
@@ -491,6 +497,13 @@ export function createEngine(options: EngineOptions): Engine {
           });
           return;
         }
+      }
+      const pause = options.pauseReason?.();
+      if (pause !== undefined) {
+        await setState(runId, 'on_hold', {
+          reason: `Paused before "${ready.node.name}": ${pause}`,
+        });
+        return;
       }
       const outcome = await runNode(
         runId,
