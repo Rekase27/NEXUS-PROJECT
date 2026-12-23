@@ -2,7 +2,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TERMINAL_STATES } from '@nexus/engine';
 import type { AppRuntime } from '../runtime/runtime.js';
-import { detailOf, runMark, WAITING, type Mark, type RunDetail } from './model.js';
+import {
+  detailOf,
+  importedDetail,
+  importedMark,
+  runMark,
+  WAITING,
+  type Mark,
+  type RunDetail,
+} from './model.js';
 
 export interface RunSummary {
   readonly runId: string;
@@ -11,6 +19,8 @@ export interface RunSummary {
   readonly mark: Mark;
   /** Stopped until the user decides. */
   readonly waiting: boolean;
+  /** Came with an import: only for reading. */
+  readonly imported: boolean;
 }
 
 /** A finished run never changes, so it is read once. */
@@ -33,10 +43,22 @@ async function summaries(runtime: AppRuntime): Promise<RunSummary[]> {
         created,
         mark: runMark(view),
         waiting: WAITING.has(view.state) && !active,
+        imported: false,
       };
       if (TERMINAL_STATES.has(view.state)) known.set(runId, summary);
     }
     out.push(summary);
+  }
+  for (const { runId, events } of await runtime.store.listImportedRuns()) {
+    const run = importedDetail(events);
+    out.push({
+      runId,
+      name: run?.workflow.name ?? 'A run that can’t be read',
+      created: run?.created ?? 0,
+      mark: importedMark(run),
+      waiting: false,
+      imported: true,
+    });
   }
   return out.toSorted((a, b) => b.created - a.created);
 }
@@ -48,7 +70,7 @@ const LOOK_MS = 2000;
  * Reads now and again after every change. Changes that arrive while reading
  * are read once more, together.
  */
-function useStored<T>(
+export function useStored<T>(
   runtime: AppRuntime | undefined,
   read: (runtime: AppRuntime) => Promise<T>,
   about?: string,
@@ -103,7 +125,9 @@ export function useRun(runtime: AppRuntime | undefined, runId: string) {
   const read = useCallback(
     async (from: AppRuntime): Promise<RunDetail | null> => {
       const events = await from.store.read(runId);
-      return events.length ? detailOf(events) : null;
+      if (events.length) return detailOf(events);
+      const imported = (await from.store.listImportedRuns()).find((r) => r.runId === runId);
+      return (imported && importedDetail(imported.events)) ?? null;
     },
     [runId],
   );

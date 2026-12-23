@@ -144,8 +144,8 @@ function Library() {
       )}
       {entries && (
         <p className="row-detail">
-          This is an early version. Workflows are kept only on this device, with no backup yet, so
-          don’t rely on it for anything important.
+          This is an early version, so don’t rely on it for anything important. Workflows are kept
+          only on this device. To keep a copy elsewhere, export your data in Settings.
         </p>
       )}
       {asking?.what === 'new' && (

@@ -11,6 +11,7 @@ import { chromium, webkit } from 'playwright';
 import { build } from 'vite';
 import { checkEditor } from './editor-checks.mjs';
 import { checkRuns } from './run-checks.mjs';
+import { checkData } from './data-checks.mjs';
 import { checkRuntime } from './runtime-checks.mjs';
 import { here, serve } from './serve.mjs';
 
@@ -109,7 +110,7 @@ function audit() {
 async function checkBrowser(name) {
   const results = [];
   const check = async (label, fn) => {
-    if (!label.includes(only)) return;
+    if (!only.split('|').some((part) => label.includes(part))) return;
     try {
       const problems = (await fn()) ?? [];
       results.push([label, problems]);
@@ -430,6 +431,18 @@ async function checkBrowser(name) {
   });
 
   await checkRuns({
+    browser,
+    name,
+    url: app.url,
+    check,
+    watch,
+    audit,
+    SCREENS,
+    useWideFont,
+    shots,
+  });
+
+  await checkData({
     browser,
     name,
     url: app.url,

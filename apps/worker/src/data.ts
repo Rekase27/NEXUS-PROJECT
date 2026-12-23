@@ -9,6 +9,7 @@ import {
   runLater,
   runNow,
   type DeleteResult,
+  type ExportStatus,
   type ImportPreview,
   type ImportResult,
   type Retention,
@@ -55,6 +56,8 @@ export interface Workspace {
   ): { ok: true } | { ok: false; needsCopy: boolean; message: string };
   /** Deletes what the user's retention settings say has expired. With the default, nothing. */
   applyRetention(now?: number): Promise<RetentionResult>;
+  /** What a history limit would delete now. */
+  previewRetention(days: number, now?: number): Promise<{ runs: number; kept: number }>;
   deleteRun(runId: string): Promise<DeleteResult>;
   deleteWorkflow(id: string, version: number): DeleteResult;
   auditLog(): AuditEntry[];
@@ -70,7 +73,11 @@ export interface Workspace {
   exportData(meta?: {
     packageId?: string;
     now?: number;
+    runs?: boolean;
   }): Promise<{ text: string; manifest: ExportManifest }>;
+  /** When data was last exported, and whether it is time to remind the user. */
+  exportStatus(now?: number): ExportStatus;
+  remindLater(now?: number): void;
   previewImport(text: string): Promise<ImportPreview>;
   applyImport(text: string): Promise<ImportResult>;
 }
@@ -98,6 +105,8 @@ function apply(store: SqliteStore<RunEvent>, change: DataWrite): void {
       return store.deleteWorkflow(change.id, change.version);
     case 'putImportedRun':
       return store.putImportedRun(change.run);
+    case 'deleteImportedRun':
+      return store.deleteImportedRun(change.runId);
     case 'deleteRun':
       return store.deleteRun(change.runId);
   }
@@ -146,6 +155,7 @@ export function createWorkspace(options: WorkspaceOptions): Workspace {
     setRetention: (category, value, confirm) =>
       runNow(rules.setRetention(category, value, confirm)),
     applyRetention: (now) => runLater(rules.applyRetention(now)),
+    previewRetention: (days, now) => runLater(rules.previewRetention(days, now)),
     deleteRun: (runId) => runLater(rules.deleteRun(runId)),
     deleteWorkflow: (id, version) => runNow(rules.deleteWorkflow(id, version)),
     auditLog: () => runNow(rules.auditLog()),
@@ -158,6 +168,8 @@ export function createWorkspace(options: WorkspaceOptions): Workspace {
     confirmFirstRun: (id, version) => runNow(rules.confirmFirstRun(id, version)),
     resolve: (runId, resolution) => runLater(rules.resolve(runId, resolution)),
     exportData: (meta) => runLater(rules.exportData(meta)),
+    exportStatus: (now) => runNow(rules.exportStatus(now)),
+    remindLater: (now) => runNow(rules.remindLater(now)),
     previewImport: (text) => runLater(rules.previewImport(text)),
     applyImport: (text) => runLater(rules.applyImport(text)),
   };

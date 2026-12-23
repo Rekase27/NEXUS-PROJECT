@@ -1,3 +1,4 @@
+import { FullNotice } from '../data/FullNotice.js';
 import { Button, Notice } from '../ui/index.js';
 import { retry, type Session } from './session.js';
 
@@ -10,7 +11,8 @@ export function StoreNotice({ session }: { readonly session: Session }) {
         <Button onClick={retry}>Try again</Button>
       </Notice>
     );
-  if (session.kind !== 'open' || session.runtime.role === 'owner') return null;
+  if (session.kind !== 'open') return null;
+  if (session.runtime.role === 'owner') return <FullNotice runtime={session.runtime} />;
   return (
     <Notice tone="warning" title="NEXUS is running in another window">
       <p>This window can only look. Close the other one, and this one takes over by itself.</p>

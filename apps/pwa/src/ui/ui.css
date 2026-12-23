@@ -219,6 +219,9 @@
 .row-end {
   display: flex;
 }
+.row .badge {
+  white-space: normal; /* Very large text on a small iPhone. */
+}
 .row > :first-child {
   flex: 1 1 12ch;
   min-width: 0;
