@@ -1,6 +1,6 @@
 # NEXUS Gate 3a Phase 3 Report: building workflows
 
-**Status:** Built 22 December 2026 (D-089), under the approved plan (D-085). Four behaviours are flagged for the owner's review (§3). **Not published:** that needs its own approval.
+**Status:** Built 22 December 2026 (D-089), under the approved plan (D-085). Four behaviours are flagged for the owner's review (§3). Published as version 0.3.0 on 23 December 2026 with the owner's approval (D-090).
 **Plan:** [`NEXUS-GATE-3A-PLAN.md`](NEXUS-GATE-3A-PLAN.md) §3, Phase 3.
 
 The app can now build, change and save workflows. It can't run one from its screens yet; that is Phase 4.
@@ -9,7 +9,7 @@ The app can now build, change and save workflows. It can't run one from its scre
 
 | Criterion | Result | Evidence |
 | --- | --- | --- |
-| A workflow with all five nodes is built from nothing on the iPad and the iPhone, by touch alone and by keyboard alone | **Met in browser tests** at both sizes. **Open on the real devices** until this version is published | `test:pwa`, "five kinds of step from nothing": touch at three sizes, keyboard at two |
+| A workflow with all five nodes is built from nothing on the iPad and the iPhone, by touch alone and by keyboard alone | **Met in browser tests** at both sizes. **Open on the real devices** until the owner has tried it there | `test:pwa`, "five kinds of step from nothing": touch at three sizes, keyboard at two |
 | What the editor saves is exactly what the engine validates and runs | **Met** | The saved document is taken from the app's database and run on the engine unchanged. The sample runs both of its branches. 2,000 random edits always leave a tree the validator accepts |
 | A workflow the app can't run says why before it is run | **Met** | An `http://` address is reported beside the field and above the steps |
 | Closing the app mid-edit loses at most the last change | **Met at typing speed** (§5) | The page is closed while typing at 25 characters a second; at most the last character is missing |
