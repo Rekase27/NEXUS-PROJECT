@@ -17,6 +17,7 @@ import { DATABASE_NAME, openIndexedDbStore, type IndexedDbStore } from '@nexus/s
 import { APP_CAPABILITIES } from './capabilities.js';
 import { offeredFiles } from './files.js';
 import { browserHttp } from './http.js';
+import { Changes, RunControl } from './run-control.js';
 import { tryLock, whenUnlocked } from './window-lock.js';
 
 export const systemClock: Clock = {
@@ -39,7 +40,8 @@ export interface OwnerRuntime {
   readonly store: IndexedDbStore<RunEvent>;
   readonly engine: Engine;
   readonly data: Data;
-  /** Runs that need the user after opening: interrupted, paused or waiting. */
+  readonly runs: RunControl;
+  /** Runs that needed the user when this window opened: interrupted, paused or waiting. */
   readonly found: readonly { runId: string; from: string }[];
   /** Whether the browser agreed not to clear this data when the device runs low (C-112). */
   readonly persistent: boolean;
@@ -103,8 +105,9 @@ export async function openAppRuntime(options: AppRuntimeOptions = {}): Promise<A
     store = await openIndexedDbStore<RunEvent>({ ...settings, owner: 'app window' });
     const opened = store;
     const redactor = createRedactor();
+    const changed = new Changes();
     const engine = createEngine({
-      store,
+      store: changed.watch(opened),
       redactor,
       registry: defaultRegistry(),
       implementations: coreNodes,
@@ -127,6 +130,7 @@ export async function openAppRuntime(options: AppRuntimeOptions = {}): Promise<A
       engine,
       data,
       found,
+      runs: new RunControl(engine, data, changed),
       persistent,
       async close() {
         await opened.close();

@@ -10,6 +10,7 @@ import process from 'node:process';
 import { chromium, webkit } from 'playwright';
 import { build } from 'vite';
 import { checkEditor } from './editor-checks.mjs';
+import { checkRuns } from './run-checks.mjs';
 import { checkRuntime } from './runtime-checks.mjs';
 import { here, serve } from './serve.mjs';
 
@@ -420,6 +421,18 @@ async function checkBrowser(name) {
     name,
     url: app.url,
     runtimeUrl: `${gallery.url}runtime.html`,
+    check,
+    watch,
+    audit,
+    SCREENS,
+    useWideFont,
+    shots,
+  });
+
+  await checkRuns({
+    browser,
+    name,
+    url: app.url,
     check,
     watch,
     audit,

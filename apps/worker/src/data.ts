@@ -14,6 +14,7 @@ import {
   type Retention,
   type RetentionCategory,
   type RetentionResult,
+  type RunReview,
 } from '@nexus/data';
 import type { Engine, Redactor, Resolution, RunEvent, RunView } from '@nexus/engine';
 import type {
@@ -62,6 +63,8 @@ export interface Workspace {
   workflows(): WorkflowRecord[];
   /** Runs a saved workflow. An imported one runs only after its first run is confirmed. */
   runWorkflow(id: string, version: number, submissionId: string): Promise<RunView>;
+  /** What running this version would do, and whether the user has agreed to all of it. */
+  reviewRun(id: string, version: number): RunReview;
   confirmFirstRun(id: string, version: number): void;
   resolve(runId: string, resolution: Resolution): Promise<RunView>;
   exportData(meta?: {
@@ -151,6 +154,7 @@ export function createWorkspace(options: WorkspaceOptions): Workspace {
     workflows: () => runNow(rules.workflows()),
     runWorkflow: (id, version, submissionId) =>
       runLater(rules.runWorkflow(id, version, submissionId)),
+    reviewRun: (id, version) => runNow(rules.reviewRun(id, version)),
     confirmFirstRun: (id, version) => runNow(rules.confirmFirstRun(id, version)),
     resolve: (runId, resolution) => runLater(rules.resolve(runId, resolution)),
     exportData: (meta) => runLater(rules.exportData(meta)),

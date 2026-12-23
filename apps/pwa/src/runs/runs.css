@@ -1,0 +1,43 @@
+/* Runs: the pages reuse the workflow list and the editor's layout. */
+.run-group {
+  display: grid;
+  gap: var(--s3);
+}
+.review {
+  display: grid;
+  gap: var(--s2);
+  padding-left: var(--s5);
+  list-style: disc;
+}
+.review .badge {
+  margin-left: var(--s2);
+  vertical-align: bottom;
+}
+.any-text {
+  overflow-wrap: anywhere;
+}
+.step-facts {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--border);
+}
+.dialog .step-facts {
+  padding-top: 0;
+}
+/* Text from a server may be any length, in any shape. */
+.value {
+  max-height: 24rem;
+  margin: 0;
+  padding: var(--s3);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--canvas);
+  font:
+    var(--size-small) / 1.5 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

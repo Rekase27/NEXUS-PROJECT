@@ -120,6 +120,31 @@ export type ImportResult =
     }
   | { readonly ok: false; readonly reason: PackageRefusal; readonly message: string };
 
+/**
+ * Each thing a workflow may do that the user agrees to: contact a host, change
+ * something there, use a permission. Agreement is per workflow, and lasts
+ * until a version adds something new (connector spec §11).
+ */
+export function reviewKeys(review: WorkflowReview): string[] {
+  const keys = new Set<string>(review.permissions.map((p) => `permission:${p}`));
+  for (const host of review.hosts) keys.add(`host:${host}`);
+  if (review.hostsDecidedAtRunTime.length > 0) keys.add('host:*');
+  for (const e of review.effects) keys.add(effectKey(e));
+  return [...keys].sort();
+}
+export const effectKey = (e: WorkflowReview['effects'][number]): string =>
+  `effect:${e.type}:${e.effect}${e.effect === 'external' ? `:${e.host ?? '*'}` : ''}`;
+
+export interface RunReview {
+  readonly review: WorkflowReview;
+  /** The user hasn't agreed to any version of this workflow yet. */
+  readonly first: boolean;
+  /** What the user hasn't agreed to yet, as `reviewKeys` names it. */
+  readonly added: readonly string[];
+  /** Show the review, and run only after the user agrees. */
+  readonly needed: boolean;
+}
+
 export class WorkflowNotConfirmedError extends Error {
   override readonly name = 'WorkflowNotConfirmedError';
 }
@@ -132,6 +157,8 @@ export interface DataRulesOptions {
   readonly ids?: () => string;
 }
 
+/** The user agreed to what a version does (security spec §10.3 and §12). */
+const CONFIRMED = 'workflow.first-run-confirmed';
 const SETTING_PRIVATE = 'network.privateNetwork';
 const SETTING_DEBUG = 'logging.debug';
 const retentionKey = (c: RetentionCategory) => `retention.${c}`;
@@ -188,6 +215,25 @@ export function dataRules(options: DataRulesOptions) {
       return `operation ${open.opId} is ${open.state}; delete it yourself if you no longer need it`;
     return undefined;
   };
+
+  function* workflowOf(id: string, version: number): Steps<WorkflowRecord> {
+    const all = yield* get(store.listWorkflows());
+    const w = all.find((x) => x.id === id && x.version === version);
+    if (!w) throw new Error(`No workflow ${id} version ${version}.`);
+    return w;
+  }
+
+  /** Stores the run, queued. The same submission ID always gives the same run (D-075, OQ-9). */
+  function* submitWorkflow(id: string, version: number, submissionId: string): Steps<string> {
+    const w = yield* workflowOf(id, version);
+    if (!w.enabled) {
+      yield* audit('workflow.run-refused', { workflowId: id, version, reason: 'not confirmed' });
+      throw new WorkflowNotConfirmedError(
+        `${id} was imported and hasn’t been confirmed. Review it and confirm its first run.`,
+      );
+    }
+    return (yield* get(engine.submit({ workflow: w.definition, submissionId }))).runId;
+  }
 
   const runEvents = (runId: string) => get(store.read(runId));
 
@@ -498,25 +544,35 @@ export function dataRules(options: DataRulesOptions) {
       return record;
     },
     workflows: () => get(store.listWorkflows()),
-    *runWorkflow(id: string, version: number, submissionId: string): Steps<RunView> {
-      const w = (yield* get(store.listWorkflows())).find(
-        (x) => x.id === id && x.version === version,
-      );
-      if (!w) throw new Error(`No workflow ${id} version ${version}.`);
-      if (!w.enabled) {
-        yield* audit('workflow.run-refused', { workflowId: id, version, reason: 'not confirmed' });
-        throw new WorkflowNotConfirmedError(
-          `${id} was imported and hasn’t been confirmed. Review it and confirm its first run.`,
-        );
+    /** What running this version would do, and whether the user has agreed to all of it. */
+    *reviewRun(id: string, version: number): Steps<RunReview> {
+      const w = yield* workflowOf(id, version);
+      const review = reviewWorkflow(w.definition, registry);
+      const agreed = new Set<unknown>();
+      let first = true;
+      for (const e of yield* get(store.auditLog())) {
+        if (e.type !== CONFIRMED || e.detail['workflowId'] !== id) continue;
+        first = false;
+        const keys = e.detail['agreed'];
+        if (Array.isArray(keys)) for (const key of keys) agreed.add(key);
       }
-      const { runId } = yield* get(engine.submit({ workflow: w.definition, submissionId }));
-      return yield* get(engine.execute(runId));
+      const added = reviewKeys(review).filter((key) => !agreed.has(key));
+      return { review, first, added, needed: first || added.length > 0 || !w.enabled };
+    },
+    submitWorkflow,
+    *runWorkflow(id: string, version: number, submissionId: string): Steps<RunView> {
+      return yield* get(engine.execute(yield* submitWorkflow(id, version, submissionId)));
     },
     *confirmFirstRun(id: string, version: number): Steps<void> {
+      const w = yield* workflowOf(id, version);
       yield* get(
         store.write(`workflow ${id}`, [
           { op: 'setWorkflowEnabled', id, version, enabled: true },
-          entry('workflow.first-run-confirmed', { workflowId: id, version }),
+          entry(CONFIRMED, {
+            workflowId: id,
+            version,
+            agreed: reviewKeys(reviewWorkflow(w.definition, registry)),
+          }),
         ]),
       );
     },

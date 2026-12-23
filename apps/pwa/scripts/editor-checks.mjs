@@ -39,7 +39,7 @@ export const definitions = async (page) => {
 };
 
 /** Ways of doing the same things: with a finger, or with keys only. */
-function byTouch() {
+export function byTouch() {
   return {
     press: (target) => target.tap(),
     async type(target, text) {
@@ -50,7 +50,7 @@ function byTouch() {
   };
 }
 
-function byKeyboard(page, name) {
+export function byKeyboard(page, name) {
   const tab = name === 'webkit' ? 'Alt+Tab' : 'Tab'; // Safari reaches buttons and links with Option.
   /** Tabs until the target has the focus, as a person without a pointer would. */
   const reach = async (target) => {

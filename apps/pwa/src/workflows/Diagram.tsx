@@ -1,12 +1,23 @@
 /** The workflow as a picture, to look at. The list of steps says the same and can be edited. */
-import { Icon } from '../ui/index.js';
+import { Icon, type IconName, type Tone } from '../ui/index.js';
 import { BOX, layout } from './layout.js';
-import type { Workflow } from './model.js';
+import type { Step, Workflow } from './model.js';
 import { kindOf } from './steps.js';
 
 const rem = (units: number) => `${units / 16}rem`; // Grows with the user's text size.
 
-export function Diagram({ workflow }: { readonly workflow: Workflow }) {
+/** `run` shows how each step went, and lets the user pick one. */
+export function Diagram({
+  workflow,
+  run,
+}: {
+  readonly workflow: Workflow;
+  readonly run?: {
+    readonly selected: string | undefined;
+    mark(step: Step): { readonly tone: Tone; readonly icon: IconName; readonly text: string };
+    select(id: string): void;
+  };
+}) {
   const { boxes, lines, width, height } = layout(workflow);
   return (
     <div
@@ -36,16 +47,39 @@ export function Diagram({ workflow }: { readonly workflow: Workflow }) {
               </span>
             ),
         )}
-        {boxes.map(({ step, x, y }) => (
-          <div
-            key={step.id}
-            className="diagram-box"
-            style={{ left: rem(x), top: rem(y), width: rem(BOX.width), height: rem(BOX.height) }}
-          >
-            <Icon name={kindOf(step)?.icon ?? 'unavailable'} />
-            <span>{step.name}</span>
-          </div>
-        ))}
+        {boxes.map(({ step, x, y }) => {
+          const style = {
+            left: rem(x),
+            top: rem(y),
+            width: rem(BOX.width),
+            height: rem(BOX.height),
+          };
+          if (!run)
+            return (
+              <div key={step.id} className="diagram-box" style={style}>
+                <Icon name={kindOf(step)?.icon ?? 'unavailable'} />
+                <span>{step.name}</span>
+              </div>
+            );
+          const { tone, icon, text } = run.mark(step);
+          return (
+            <button
+              key={step.id}
+              type="button"
+              className="diagram-box"
+              style={style}
+              data-step={step.id}
+              aria-current={run.selected === step.id ? 'true' : undefined}
+              onClick={() => run.select(step.id)}
+            >
+              <i className="diagram-mark" data-tone={tone}>
+                <Icon name={icon} />
+              </i>
+              <span>{step.name}</span>
+              <span className="visually-hidden">{text}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
