@@ -101,6 +101,9 @@ export async function checkRuns({
     const context = await browser.newContext({
       viewport: SCREENS[screen],
       deviceScaleFactor: 2,
+      // In WebKit, Playwright can't play the service on a page that a service
+      // worker controls. Chromium runs these checks with the worker on.
+      serviceWorkers: name === 'webkit' ? 'block' : 'allow',
       ...options,
     });
     context.setDefaultTimeout(8000);
