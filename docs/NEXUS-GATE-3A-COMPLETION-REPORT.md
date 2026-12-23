@@ -13,13 +13,12 @@
 | 2. Browser runtime | D-087 | 0.2.0 (D-088) |
 | 3. Building workflows | D-089 | 0.3.0 (D-090) |
 | 4. Running and history | D-091 | 0.4.0 (D-092) |
-| 5. Data, settings and first use | D-093 | No |
+| 5. Data, settings and first use | D-093 | 0.5.0 (D-094) |
 
 ## 2. What is needed to finish
 
-1. The owner's approval to publish version 0.5.0.
-2. The steps in §3 on the owner's iPad and iPhone.
-3. D-071's three conditions, before any real user data: kept data after 2 to 3 days and a restart; recovery after about 5 minutes with the screen locked; and the backup-encryption run with its review.
+1. The steps in §3 on the owner's iPad and iPhone.
+2. D-071's three conditions, before any real user data: kept data after 2 to 3 days and a restart; recovery after about 5 minutes with the screen locked; and the backup-encryption run with its review.
 
 ## 3. Testing standards §8.1, item by item
 

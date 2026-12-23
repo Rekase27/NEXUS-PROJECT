@@ -42,7 +42,7 @@ The app can now run a saved workflow, show how it goes, keep every run, and cont
 - A message about a wrong status appeared twice. Fixed.
 - Two starts at the same moment could each have stored a run. The place is now taken at once, and a test covers it.
 - After closing a step's settings, the focus came back one frame late. A quick Tab and Enter could then press the wrong thing. It showed as one failed keyboard check in CI's WebKit, and was reproduced in Chromium by varying the delay. The focus now returns at once, with a check. This was in version 0.3.0 too.
-- **After publishing 0.4.0:** on a reload, WebKit cuts a request before the page is gone, and the app sometimes recorded that as the step failing. Nothing was lost or sent twice, but the service was blamed for it. A request cut while the page is leaving now waits, so the run is found as interrupted. This isn't in the published 0.4.0.
+- **After publishing 0.4.0:** on a reload, WebKit cuts a request before the page is gone, and the app sometimes recorded that as the step failing. Nothing was lost or sent twice, but the service was blamed for it. A request cut while the page is leaving now waits, so the run is found as interrupted. This isn't in the published 0.4.0; it is in 0.5.0 (D-094).
 
 ## 5. Limits and risks
 
