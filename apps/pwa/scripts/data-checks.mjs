@@ -164,7 +164,7 @@ export async function checkData({
     await run(page);
     const ran = page.url();
     const file = await exportFile(page);
-    if (!/^NEXUS \d{4}-\d\d-\d\d\.nexus\.json$/.test(file.name)) problems.push(file.name);
+    if (!/^nexus-\d{4}-\d\d-\d\d\.nexus\.json$/.test(file.name)) problems.push(file.name);
 
     await page.goto(ran);
     await button(page, 'Delete this run').click();

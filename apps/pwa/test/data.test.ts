@@ -66,7 +66,7 @@ describe('words about data', () => {
       '2.3 GB',
     ]);
     expect([count(1, 'run'), count(0, 'run')]).toEqual(['1 run', '0 runs']);
-    expect(exportName(new Date(2026, 0, 5, 23, 59))).toBe('NEXUS 2026-01-05.nexus.json');
+    expect(exportName(new Date(2026, 0, 5, 23, 59))).toBe('nexus-2026-01-05.nexus.json');
   });
 
   it('says what an imported workflow would do before it comes in', () => {

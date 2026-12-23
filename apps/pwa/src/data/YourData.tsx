@@ -62,7 +62,7 @@ export function YourData({ session }: { readonly session: Session }) {
 }
 
 const CHOICES = [
-  { value: 'forever', label: 'Until I delete them' },
+  { value: 'forever', label: 'Until deleted' },
   { value: '365', label: 'For a year' },
   { value: '90', label: 'For 90 days' },
   { value: '30', label: 'For 30 days' },

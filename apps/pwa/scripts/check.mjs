@@ -96,8 +96,12 @@ function audit() {
     const wide = [...document.querySelectorAll('main *')].filter(
       (el) => el.getBoundingClientRect().right > innerWidth && !el.closest('.diagram-inner'),
     );
+    // Or only something inside a control reaches out, which no box shows.
+    const inside = [...document.querySelectorAll('main *')].filter(
+      (el) => el.scrollWidth > el.clientWidth && el.clientWidth > 0,
+    );
     problems.push(
-      `content is ${document.documentElement.scrollWidth} wide on ${innerWidth}: ${wide.at(-1)?.outerHTML.slice(0, 90)}`,
+      `content is ${document.documentElement.scrollWidth} wide on ${innerWidth}: ${(wide.at(-1) ?? inside.at(-1))?.outerHTML.slice(0, 90)}`,
     );
   }
   // Nothing in the navigation may be cut off or overlap its neighbour.

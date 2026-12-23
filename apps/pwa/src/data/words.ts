@@ -7,8 +7,8 @@ export function size(bytes: number): string {
 
 export const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** `NEXUS 2026-12-23.nexus.json`, by the device's own calendar. */
+/** `nexus-2026-12-23.nexus.json`, by the device's own calendar. No spaces: Safari changes them. */
 export function exportName(now: Date): string {
   const two = (n: number) => String(n).padStart(2, '0');
-  return `NEXUS ${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.nexus.json`;
+  return `nexus-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.nexus.json`;
 }

@@ -83,6 +83,10 @@
   border-radius: var(--radius-control);
   background: var(--surface);
 }
+select.input {
+  overflow: hidden; /* In Safari, a long choice in large text widens the page. */
+  text-overflow: ellipsis;
+}
 .input::placeholder {
   color: var(--text-secondary);
   opacity: 1;
