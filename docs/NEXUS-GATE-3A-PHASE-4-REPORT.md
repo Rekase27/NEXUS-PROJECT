@@ -1,6 +1,6 @@
 # NEXUS Gate 3a Phase 4 Report: running and history
 
-**Status:** Built 23 December 2026 (D-091), under the approved plan (D-085). Five behaviours are flagged for the owner's review (§3). **Not published:** that needs its own approval.
+**Status:** Built 23 December 2026 (D-091), under the approved plan (D-085). Five behaviours are flagged for the owner's review (§3). Published as version 0.4.0 on 23 December 2026 with the owner's approval (D-092).
 **Plan:** [`NEXUS-GATE-3A-PLAN.md`](NEXUS-GATE-3A-PLAN.md) §3, Phase 4.
 
 The app can now run a saved workflow, show how it goes, keep every run, and continue one that was interrupted.
@@ -47,7 +47,7 @@ The app can now run a saved workflow, show how it goes, keep every run, and cont
 
 - **Not tried on a real iPad or iPhone**, nor with VoiceOver. WebKit in CI is not Safari on an iPhone.
 - **The service worker in WebKit.** The run checks have it turned off there, because the test tool can't play an outside service on a page it controls. Chromium runs them with it on. The worker leaves requests to other sites alone. A run on a real iPad or iPhone will show it.
-- **D-071's lock-screen check** (recovery after about 5 minutes) can now be done, once this version is published.
+- **D-071's lock-screen check** (recovery after about 5 minutes) can now be done on the devices.
 - **Runs only while NEXUS is open.** A step under way when the user leaves may finish; the next one waits.
 - **Input:** a run uses the starting values saved in the workflow. They can't be changed for a single run.
 - **Long values** show their first 20,000 characters. The whole value stays stored.
