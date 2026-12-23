@@ -1,6 +1,6 @@
 # NEXUS Gate 3a Phase 5 Report: data, settings and first use
 
-**Status:** Built 23 December 2026 (D-093), under the approved plan (D-085). Seven behaviours are flagged for the owner's review (§3). Version 0.5.0; **not published**, which needs its own approval.
+**Status:** Built 23 December 2026 (D-093), under the approved plan (D-085). Seven behaviours are flagged for the owner's review (§3). Published as version 0.5.0 on 23 December 2026 with the owner's approval (D-094).
 **Plan:** [`NEXUS-GATE-3A-PLAN.md`](NEXUS-GATE-3A-PLAN.md) §3, Phase 5. The whole gate is reviewed in [`NEXUS-GATE-3A-COMPLETION-REPORT.md`](NEXUS-GATE-3A-COMPLETION-REPORT.md).
 
 The app now guides a first use, shows what matters on Home, and lets the user copy, bring back and delete their data.
