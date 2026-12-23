@@ -389,3 +389,13 @@ button.diagram-box {
   white-space: normal;
   text-align: left;
 }
+/* What an import holds. */
+.import-list {
+  display: grid;
+  gap: var(--s4);
+}
+.import-list > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
+}

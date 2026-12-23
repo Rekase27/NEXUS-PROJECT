@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AREAS, useRoute, type Area, type AreaId } from './areas/index.js';
 import { Dialog, Icon, IconButton } from './ui/index.js';
+import { PageGuard } from './ui/PageGuard.js';
 import { PageTitle } from './ui/PageTitle.js';
 import './shell.css';
 
@@ -96,7 +97,9 @@ export function App() {
       <main className="main">
         <div className="main-inner">
           {!(area.ownTitle && item) && <PageTitle key={areaId}>{area.name}</PageTitle>}
-          <area.View key={`${areaId}/${item ?? ''}`} item={item} />
+          <PageGuard key={`${areaId}/${item ?? ''}`}>
+            <area.View item={item} />
+          </PageGuard>
         </div>
       </main>
     </div>

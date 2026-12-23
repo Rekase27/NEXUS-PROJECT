@@ -64,7 +64,7 @@ export function offeredFiles(store: FileStore): FileOutputAdapter {
 }
 
 /** Hands a file to the browser's download. Call it from the user's tap. */
-export function download(file: OfferedFile): void {
+export function download(file: Pick<OfferedFile, 'filename' | 'mimeType' | 'bytes'>): void {
   const url = URL.createObjectURL(
     new Blob([file.bytes as Uint8Array<ArrayBuffer>], { type: file.mimeType }),
   );

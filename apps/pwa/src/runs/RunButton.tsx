@@ -1,33 +1,10 @@
 /** Run, with a look at what the workflow does before its first run (connector spec §11). */
 import { useRef, useState, type ReactNode } from 'react';
-import { effectKey, type RunReview } from '@nexus/data';
+import type { RunReview } from '@nexus/data';
 import { useSession } from '../runtime/session.js';
 import { Badge, Button, Dialog } from '../ui/index.js';
-import { stepOf, type Workflow } from '../workflows/model.js';
-
-interface Line {
-  readonly key: string;
-  readonly text: string;
-}
-
-/** What it does outside NEXUS, one line each. */
-function lines(workflow: Workflow, { review }: RunReview): Line[] {
-  const name = (id: string) => `“${stepOf(workflow, id)?.name ?? id}”`;
-  return [
-    ...review.hosts.map((h) => ({ key: `host:${h}`, text: `Contacts ${h}` })),
-    ...review.hostsDecidedAtRunTime.map((id) => ({
-      key: 'host:*',
-      text: `${name(id)} contacts an address that is worked out while it runs`,
-    })),
-    ...review.effects.map((e) => ({
-      key: effectKey(e),
-      text:
-        e.effect === 'external'
-          ? `${name(e.nodeId)} sends to ${e.host ?? 'that address'}, and can change something there`
-          : `${name(e.nodeId)} makes a file, which you can then save`,
-    })),
-  ];
-}
+import type { Workflow } from '../workflows/model.js';
+import { doesLines } from './does.js';
 
 export function RunButton({
   workflow,
@@ -77,7 +54,7 @@ export function RunButton({
       await begin(submissionId);
     });
 
-  const does = review ? lines(workflow, review) : [];
+  const does = review ? doesLines(workflow, review.review) : [];
   return (
     <>
       <Button kind={kind} icon="trigger" onClick={() => void run()}>
@@ -85,7 +62,13 @@ export function RunButton({
       </Button>
       {review && (
         <Dialog
-          title={review.first ? 'Before the first run' : 'This version does something new'}
+          title={
+            review.first
+              ? 'Before the first run'
+              : review.added.length > 0
+                ? 'This version does something new'
+                : 'This version was imported'
+          }
           open
           onClose={() => setReview(undefined)}
           actions={

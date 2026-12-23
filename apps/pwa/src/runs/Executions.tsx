@@ -27,7 +27,8 @@ import { StepList } from '../workflows/StepList.js';
 import { focusStep, useWide } from '../workflows/wide.js';
 import '../workflows/workflows.css';
 import { useRun, useRuns, type RunSummary } from './history.js';
-import { duration, GOING, runMark, stepMark, type RunDetail } from './model.js';
+import { duration, GOING, importedMark, runMark, stepMark, type RunDetail } from './model.js';
+import { DeleteRun } from './DeleteRun.js';
 import { NextStep } from './NextStep.js';
 import { RunButton } from './RunButton.js';
 import { StepDetails } from './StepDetails.js';
@@ -41,17 +42,21 @@ const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle
 
 // ------------------------------------------------------------ the list
 
-function RunLinks({ label, runs }: { readonly label: string; readonly runs: RunSummary[] }) {
+export function RunLinks({ label, runs }: { readonly label: string; readonly runs: RunSummary[] }) {
   return (
     <ul className="panel workflows" aria-label={label}>
-      {runs.map(({ runId, name, mark, created }) => (
+      {runs.map(({ runId, name, mark, created, imported }) => (
         <li key={runId} className="workflow">
           <a href={`#/executions/${runId}`}>
             <span className="workflow-name">{name}</span>
             <Badge tone={mark.tone} icon={mark.icon}>
               {mark.text}
             </Badge>
-            <span className="row-detail">Started {when.format(created)}</span>
+            <span className="row-detail">
+              {[created > 0 && `Started ${when.format(created)}`, imported && 'From an import']
+                .filter(Boolean)
+                .join('. ')}
+            </span>
           </a>
         </li>
       ))}
@@ -150,7 +155,7 @@ function progress(run: RunDetail): string {
 }
 
 function RunFacts({ run }: { readonly run: RunDetail }) {
-  const { tone, icon, text } = runMark(run.view);
+  const { tone, icon, text } = run.imported ? importedMark(run) : runMark(run.view);
   const once = run.view.attempts.length <= 1;
   return (
     <div className="kept">
@@ -268,7 +273,12 @@ function RunPage({
     <div className="editor" data-inspecting={wide && step ? '' : undefined}>
       <div className="editor-main">
         <RunFacts run={run} />
-        {runtime?.role === 'owner' && <NextStep run={run} runtime={runtime} />}
+        {run.imported && (
+          <Notice tone="info" title="This run came with an import">
+            <p>It’s here to read. It can’t be continued, and files it made aren’t included.</p>
+          </Notice>
+        )}
+        {runtime?.role === 'owner' && !run.imported && <NextStep run={run} runtime={runtime} />}
         {runtime && <Files run={run} runtime={runtime} />}
         <Segmented<'steps' | 'diagram'>
           label="View"
@@ -305,6 +315,7 @@ function RunPage({
           />
         )}
         {runtime && <Again run={run} runtime={runtime} />}
+        {runtime?.role === 'owner' && <DeleteRun run={run} runtime={runtime} />}
       </div>
       {wide && step && (
         <aside ref={aside} className="panel inspector-panel" aria-label="Step details">

@@ -368,6 +368,65 @@ describe('retention (D-073: keep everything unless the user chooses)', () => {
   });
 });
 
+describe('reminding the user to export (Gate 3a plan §4.2)', () => {
+  it('after the first workflow, then after 7 days with something new; "not now" waits 7 days', async () => {
+    const { r } = await runtime();
+    const now = Date.now();
+    expect(r.data.exportStatus(now)).toEqual({ unexported: 0, due: false });
+    await r.data.saveWorkflow(ECHO);
+    expect(r.data.exportStatus(now)).toEqual({ unexported: 1, due: true });
+    r.data.remindLater(now);
+    expect(r.data.exportStatus(now + 6 * DAY).due).toBe(false);
+    expect(r.data.exportStatus(now + 8 * DAY).due).toBe(true);
+
+    await r.data.exportData();
+    expect(r.data.exportStatus(now + 90 * DAY)).toMatchObject({ unexported: 0, due: false });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await r.data.saveWorkflow({ ...ECHO, version: 2 });
+    const added = Date.now();
+    expect(r.data.exportStatus(added + 6 * DAY)).toMatchObject({ unexported: 1, due: false });
+    expect(r.data.exportStatus(added + 8 * DAY)).toMatchObject({ unexported: 1, due: true });
+  });
+
+  it('what came from a package needs no reminder', async () => {
+    const { r } = await runtime();
+    await r.data.saveWorkflow(ECHO);
+    const { text } = await r.data.exportData();
+    const { r: other } = await runtime();
+    expect(await other.data.applyImport(text)).toMatchObject({ ok: true, workflowsAdded: 1 });
+    expect(other.data.exportStatus(Date.now() + 90 * DAY)).toEqual({ unexported: 0, due: false });
+  });
+});
+
+describe('imported history', () => {
+  it('can be deleted, by the user or by age since the import, and left out of a package', async () => {
+    const { r } = await runtime();
+    const a = await run(r, ECHO, { note: 'a' }, 'sub_a');
+    const b = await run(r, POST_ORDER, {}, 'sub_b'); // Unfinished: only read elsewhere.
+    const { text } = await r.data.exportData();
+    const { r: other } = await runtime();
+    await other.data.applyImport(text);
+    expect(other.store.listImportedRuns()).toHaveLength(2);
+    expect((await other.data.deleteRun(a.runId)).deleted).toBe(true);
+    expect(other.store.listImportedRuns().map((x) => x.runId)).toEqual([b.runId]);
+
+    const imported = Date.parse(other.store.listImportedRuns()[0]?.imported ?? '');
+    expect(await other.data.previewRetention(30, imported + 29 * DAY)).toEqual({
+      runs: 0,
+      kept: 0,
+    });
+    expect(await other.data.previewRetention(30, imported + 31 * DAY)).toEqual({
+      runs: 1,
+      kept: 0,
+    });
+    const without = await readPackage((await other.data.exportData({ runs: false })).text);
+    expect(without.ok && without.content.runs).toEqual([]);
+    other.data.setRetention('history', { days: 30 }, { copyMade: true });
+    expect((await other.data.applyRetention(imported + 31 * DAY)).deletedRuns).toEqual([b.runId]);
+    expect(other.store.listImportedRuns()).toEqual([]);
+  });
+});
+
 // ------------------------------------------------------------ network and settings
 
 describe('network settings and blocked requests (security spec §8.2, §12)', () => {

@@ -9,6 +9,7 @@ import type {
   RunEvent,
   RunView,
 } from '@nexus/engine';
+import { defaultRegistry, validateWorkflow } from '@nexus/schema';
 import { placeOf, type Workflow } from '../workflows/model.js';
 
 export interface StepRun {
@@ -29,7 +30,11 @@ export interface RunDetail {
   /** When it ended for good. */
   readonly ended?: number;
   readonly steps: Readonly<Record<string, StepRun>>;
+  /** Came with an import: only for reading. */
+  readonly imported?: true;
 }
+
+const registry = defaultRegistry();
 
 const NOT_STARTED: StepRun = { state: 'pending', tries: 0 };
 
@@ -117,6 +122,31 @@ export function runMark(view: Pick<RunView, 'state' | 'handledErrors' | 'cancelR
     case 'needs_attention':
       return mark('warning', 'warning', 'Needs your answer');
   }
+}
+
+/**
+ * A run from an import. Someone else may have made the package, so what it
+ * says is checked before it is shown; `undefined` when it isn't a real run.
+ */
+export function importedDetail(events: readonly unknown[]): RunDetail | undefined {
+  try {
+    const run = detailOf(events as readonly RunEvent[]);
+    if (!validateWorkflow(run.workflow, registry).valid || !Number.isFinite(run.created))
+      return undefined;
+    // It never goes on here, whatever it was doing when it was exported.
+    return TERMINAL_STATES.has(run.view.state)
+      ? { ...run, imported: true }
+      : { ...run, imported: true, view: { ...run.view, state: 'interrupted' } };
+  } catch {
+    return undefined;
+  }
+}
+
+export function importedMark(run: RunDetail | undefined): Mark {
+  if (!run) return mark('error', 'error', 'Not readable');
+  return run.view.state === 'interrupted'
+    ? mark('neutral', 'unavailable', 'Not finished when exported')
+    : runMark(run.view);
 }
 
 export function stepMark(run: RunDetail, stepId: string): Mark {

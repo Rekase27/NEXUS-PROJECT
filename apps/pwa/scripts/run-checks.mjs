@@ -494,6 +494,29 @@ export async function checkRuns({
     return problems;
   });
 
+  await check('a host that blocks browser requests: the message explains it', async () => {
+    const w = await world({
+      // Playwright allows every site unless the answer says otherwise.
+      onGet: (route) =>
+        route.fulfill({
+          ...json(200, {}),
+          headers: { 'access-control-allow-origin': 'https://own.test' },
+        }),
+      quiet: true,
+    });
+    const page = await withMatrix(w);
+    const problems = [];
+    await runIt(page);
+    await page
+      .getByText('the service doesn’t accept requests from apps like this one')
+      .first()
+      .waitFor({ timeout: 40_000 });
+    await look(page, 'blocked-host', problems);
+    if (w.posts()) problems.push('it went on');
+    await w.context.close();
+    return problems;
+  });
+
   await check('a device that refuses to store: the run stops, says so, and recovers', async () => {
     let page;
     const w = await world({

@@ -78,6 +78,7 @@ export interface SqliteStore<E extends StoredEvent = StoredEvent> extends RunSto
   deleteWorkflow(id: string, version: number): void;
   putImportedRun(run: ImportedRun): void;
   listImportedRuns(): ImportedRun[];
+  deleteImportedRun(runId: string): void;
   /** Runs `body` as one fenced transaction: all of it is stored, or none (import, G1-11). */
   atomically<T>(what: string, body: () => T): T;
 }
@@ -449,6 +450,12 @@ export function openSqliteStore<E extends StoredEvent = StoredEvent>(
     deleteWorkflow(id, version) {
       fenced(`deleting workflow ${id}`, () =>
         db.prepare('DELETE FROM workflows WHERE id = ? AND version = ?').run(id, version),
+      );
+      checkpoint();
+    },
+    deleteImportedRun(runId) {
+      fenced(`deleting ${runId}`, () =>
+        db.prepare('DELETE FROM imported_runs WHERE run_id = ?').run(runId),
       );
       checkpoint();
     },

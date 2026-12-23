@@ -19,6 +19,7 @@ export {
 export type {
   DataRulesOptions,
   DeleteResult,
+  ExportStatus,
   ImportItem,
   ImportPreview,
   ImportResult,

@@ -62,6 +62,9 @@ export const SETTABLE_RETENTION: readonly RetentionCategory[] = ['history', 'dia
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Gate 3a plan §4.2: after the first workflow, then after 7 days with something new. */
+const REMIND_MS = 7 * DAY_MS;
+
 /** Operation states whose outcome is known: nothing left to reconcile. */
 const SETTLED_OPS: ReadonlySet<string> = new Set([
   'succeeded',
@@ -89,6 +92,15 @@ export interface RetentionResult {
   readonly deletedDiagnostics: number;
 }
 
+export interface ExportStatus {
+  /** When a package was last handed to the user (ISO time). */
+  readonly last?: string;
+  /** Saved workflow versions made here that no package holds yet. */
+  readonly unexported: number;
+  /** Time to remind the user. */
+  readonly due: boolean;
+}
+
 export interface ImportItem {
   readonly id: string;
   readonly version?: number;
@@ -103,7 +115,11 @@ export type ImportPreview =
       readonly ok: true;
       readonly manifest: ExportManifest;
       readonly warnings: readonly string[];
-      readonly workflows: readonly (ImportItem & { name: string; review: WorkflowReview })[];
+      readonly workflows: readonly (ImportItem & {
+        name: string;
+        definition: unknown;
+        review: WorkflowReview;
+      })[];
       readonly runs: readonly ImportItem[];
       /** What happens on import (security spec §10.3; G1-11). */
       readonly notes: readonly string[];
@@ -159,6 +175,8 @@ export interface DataRulesOptions {
 
 /** The user agreed to what a version does (security spec §10.3 and §12). */
 const CONFIRMED = 'workflow.first-run-confirmed';
+const EXPORTED = 'data.exported';
+const SETTING_LATER = 'export.remindAfter';
 const SETTING_PRIVATE = 'network.privateNetwork';
 const SETTING_DEBUG = 'logging.debug';
 const retentionKey = (c: RetentionCategory) => `retention.${c}`;
@@ -239,7 +257,18 @@ export function dataRules(options: DataRulesOptions) {
 
   function* deleteRun(runId: string, why: 'user' | 'retention'): Steps<DeleteResult> {
     const events = yield* runEvents(runId);
-    if (events.length === 0) return { deleted: false, refused: `No run ${runId}.`, notReached: [] };
+    if (events.length === 0) {
+      // Imported history is only ever read, so nothing in it is unfinished here.
+      if (!(yield* get(store.listImportedRuns())).some((r) => r.runId === runId))
+        return { deleted: false, refused: `No run ${runId}.`, notReached: [] };
+      yield* get(
+        store.write(`deleting ${runId}`, [
+          { op: 'deleteImportedRun', runId },
+          entry('data.deleted', { category: 'history', runId, by: why, imported: true }),
+        ]),
+      );
+      return { deleted: true, notReached: yield* get(store.notReached('run')) };
+    }
     const reason = keepReason(project(events), why);
     if (reason) return { deleted: false, refused: `${runId} is kept: ${reason}.`, notReached: [] };
     yield* get(
@@ -251,9 +280,47 @@ export function dataRules(options: DataRulesOptions) {
     return { deleted: true, notReached: yield* get(store.notReached('run')) };
   }
 
+  /** Runs that a history limit of `days` would delete, and those it must keep. */
+  function* expired(days: number, at: number) {
+    const cutoff = at - days * DAY_MS;
+    const runs: string[] = [];
+    const kept: { runId: string; reason: string }[] = [];
+    for (const runId of yield* get(store.listRuns())) {
+      const events = yield* runEvents(runId);
+      const last = events.at(-1) as { at?: number } | undefined;
+      if (typeof last?.at !== 'number' || last.at >= cutoff) continue;
+      const reason = keepReason(project(events), 'retention');
+      if (reason) kept.push({ runId, reason });
+      else runs.push(runId);
+    }
+    // Counted from the import: a copy just brought back isn't deleted at once.
+    for (const r of yield* get(store.listImportedRuns()))
+      if (Date.parse(r.imported) < cutoff) runs.push(r.runId);
+    return { runs, kept };
+  }
+
+  const recordExport = (
+    manifest: ExportManifest,
+    counts: { readonly workflows: number; readonly runs: number },
+  ) =>
+    audit(EXPORTED, {
+      packageId: manifest.packageId,
+      formatVersion: manifest.formatVersion,
+      workflows: counts.workflows,
+      runs: counts.runs,
+    });
+
+  /**
+   * `runs: false` leaves the run history out.
+   * `record: false` when the package may still not be kept; then call `recordExport`.
+   */
   function* exportData(
-    meta: { packageId?: string; now?: number } = {},
-  ): Steps<{ text: string; manifest: ExportManifest }> {
+    meta: { packageId?: string; now?: number; record?: boolean; runs?: boolean } = {},
+  ): Steps<{
+    text: string;
+    manifest: ExportManifest;
+    counts: { workflows: number; runs: number };
+  }> {
     const workflows = (yield* get(store.listWorkflows())).map((w) => ({
       id: w.id,
       version: w.version,
@@ -261,9 +328,10 @@ export function dataRules(options: DataRulesOptions) {
       definition: w.definition,
     }));
     const runs: { runId: string; events: unknown[] }[] = [];
-    for (const runId of yield* get(store.listRuns()))
+    const history = meta.runs !== false;
+    for (const runId of history ? yield* get(store.listRuns()) : [])
       runs.push({ runId, events: redactor.redact(yield* runEvents(runId)) as unknown[] });
-    for (const r of yield* get(store.listImportedRuns()))
+    for (const r of history ? yield* get(store.listImportedRuns()) : [])
       runs.push({ runId: r.runId, events: redactor.redact(r.events) as unknown[] });
     const packageId = meta.packageId ?? options.ids?.() ?? `pkg_${now()}`;
     const text = yield* get(
@@ -273,13 +341,9 @@ export function dataRules(options: DataRulesOptions) {
       ),
     );
     const manifest = (JSON.parse(text) as { manifest: ExportManifest }).manifest;
-    yield* audit('data.exported', {
-      packageId,
-      formatVersion: manifest.formatVersion,
-      workflows: workflows.length,
-      runs: runs.length,
-    });
-    return { text, manifest };
+    const counts = { workflows: workflows.length, runs: runs.length };
+    if (meta.record !== false) yield* recordExport(manifest, counts);
+    return { text, manifest, counts };
   }
 
   function* previewImport(text: string): Steps<ImportPreview> {
@@ -288,7 +352,7 @@ export function dataRules(options: DataRulesOptions) {
     const local = new Map(
       (yield* get(store.listWorkflows())).map((w) => [`${w.id}@${w.version}`, w]),
     );
-    const workflows: (ImportItem & { name: string; review: WorkflowReview })[] = [];
+    const workflows: Extract<ImportPreview, { ok: true }>['workflows'][number][] = [];
     for (const w of read.content.workflows) {
       const result = validateWorkflow(w.definition, registry);
       if (!result.valid) {
@@ -315,6 +379,7 @@ export function dataRules(options: DataRulesOptions) {
         id: w.id,
         version: w.version,
         name: typeof def['name'] === 'string' ? def['name'] : w.id,
+        definition: w.definition,
         status: !here ? 'new' : here.hash === w.hash ? 'same' : 'conflict',
         review: reviewWorkflow(w.definition, registry),
       });
@@ -477,16 +542,9 @@ export function dataRules(options: DataRulesOptions) {
       const deletedRuns: string[] = [];
       const keptRuns: { runId: string; reason: string }[] = [];
       if (r.history !== 'forever') {
-        const cutoff = at - r.history.days * DAY_MS;
-        for (const runId of yield* get(store.listRuns())) {
-          const events = yield* runEvents(runId);
-          const last = events.at(-1) as { at?: number } | undefined;
-          if (typeof last?.at !== 'number' || last.at >= cutoff) continue;
-          const reason = keepReason(project(events), 'retention');
-          if (reason) {
-            keptRuns.push({ runId, reason });
-            continue;
-          }
+        const due = yield* expired(r.history.days, at);
+        keptRuns.push(...due.kept);
+        for (const runId of due.runs) {
           const result = yield* deleteRun(runId, 'retention');
           if (result.deleted) deletedRuns.push(runId);
         }
@@ -504,6 +562,11 @@ export function dataRules(options: DataRulesOptions) {
           });
       }
       return { deletedRuns, keptRuns, deletedDiagnostics };
+    },
+    /** What a history limit would delete now, before the user chooses it. */
+    *previewRetention(days: number, at = now()): Steps<{ runs: number; kept: number }> {
+      const due = yield* expired(days, at);
+      return { runs: due.runs.length, kept: due.kept.length };
     },
     deleteRun: (runId: string) => deleteRun(runId, 'user'),
     *deleteWorkflow(id: string, version: number): Steps<DeleteResult> {
@@ -587,6 +650,29 @@ export function dataRules(options: DataRulesOptions) {
       return view;
     },
     exportData,
+    recordExport,
+    *exportStatus(at = now()): Steps<ExportStatus> {
+      const last = (yield* get(store.auditLog())).findLast((e) => e.type === EXPORTED)?.at;
+      const added = (yield* get(store.listWorkflows()))
+        .filter((w) => w.source === 'local' && (last === undefined || w.added > last))
+        .map((w) => Date.parse(w.added));
+      const later = Date.parse((yield* get(store.getSetting(SETTING_LATER))) ?? '');
+      const due =
+        added.length > 0 &&
+        !(at < later) &&
+        (last === undefined || at - Math.min(...added) >= REMIND_MS);
+      return { ...(last === undefined ? {} : { last }), unexported: added.length, due };
+    },
+    /** "Not now": the reminder comes back after the same 7 days. */
+    *remindLater(at = now()): Steps<void> {
+      const value = new Date(at + REMIND_MS).toISOString();
+      yield* get(
+        store.write('a reminder', [
+          { op: 'setSetting', key: SETTING_LATER, value },
+          entry('setting.changed', { setting: SETTING_LATER, to: value }),
+        ]),
+      );
+    },
     previewImport,
     applyImport,
   };

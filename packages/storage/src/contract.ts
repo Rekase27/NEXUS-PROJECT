@@ -149,6 +149,7 @@ export type DataWrite =
     }
   | { readonly op: 'deleteWorkflow'; readonly id: string; readonly version: number }
   | { readonly op: 'putImportedRun'; readonly run: ImportedRun }
+  | { readonly op: 'deleteImportedRun'; readonly runId: string }
   | { readonly op: 'deleteRun'; readonly runId: string };
 
 /** SQLite answers at once, IndexedDB later; the lifecycle rules (`@nexus/data`) work with both. */

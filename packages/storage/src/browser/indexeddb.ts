@@ -344,6 +344,9 @@ export async function openIndexedDbStore<E extends StoredEvent = StoredEvent>(
           events: JSON.stringify(change.run.events),
         });
         return;
+      case 'deleteImportedRun':
+        tx.objectStore('importedRuns').delete(change.runId);
+        return;
       case 'deleteRun': {
         // Files the run made that are still waiting here go with it.
         const rows = (await result(tx.objectStore('journal').getAll(journalOf(change.runId)))) as {

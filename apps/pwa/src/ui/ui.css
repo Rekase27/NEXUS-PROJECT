@@ -83,6 +83,10 @@
   border-radius: var(--radius-control);
   background: var(--surface);
 }
+select.input {
+  overflow: hidden; /* In Safari, a long choice in large text widens the page. */
+  text-overflow: ellipsis;
+}
 .input::placeholder {
   color: var(--text-secondary);
   opacity: 1;
@@ -218,6 +222,9 @@
 }
 .row-end {
   display: flex;
+}
+.row .badge {
+  white-space: normal; /* Very large text on a small iPhone. */
 }
 .row > :first-child {
   flex: 1 1 12ch;
