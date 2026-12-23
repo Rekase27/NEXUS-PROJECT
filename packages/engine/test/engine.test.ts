@@ -268,6 +268,20 @@ describe('the engine', () => {
     await expect(engine.cancel(runId)).rejects.toThrow(/isn't running/);
   });
 
+  it('cancels a paused run, whether or not a plan is waiting (§6.3)', async () => {
+    for (const inspected of [false, true]) {
+      let leaving = true;
+      const engine = engineWith(undefined, { pauseReason: () => (leaving ? 'away' : undefined) });
+      const { runId } = await engine.submit({ workflow: workflow([start]), submissionId: 's' });
+      expect((await engine.execute(runId)).state).toBe('on_hold');
+      leaving = false;
+      if (inspected) expect((await engine.inspect(runId)).state).toBe('awaiting_approval');
+      await engine.cancel(runId);
+      const view = await engine.load(runId);
+      expect([view.state, view.cancelRequested, view.nodes]).toEqual(['cancelled', true, {}]);
+    }
+  });
+
   it('turns a node that answers on a port it lacks into INTERNAL', async () => {
     const bad = {
       type: 'core.manual-trigger',

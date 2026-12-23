@@ -476,6 +476,51 @@ describe('export (D-073 format; database spec §11.1)', () => {
   });
 });
 
+describe('the review before a run (connector spec §11)', () => {
+  const calls = (version: number, method: string, url: string) => ({
+    ...ECHO,
+    id: 'wf_01JEXAMPLE0000000000000REV',
+    version,
+    nodes: [
+      { id: 'start', type: 'core.manual-trigger', typeVersion: 1, name: 'Start', config: {} },
+      {
+        id: 'call',
+        type: 'core.http-request',
+        typeVersion: 1,
+        name: 'Call',
+        config: { method, url },
+      },
+    ],
+    edges: [{ id: 'e', from: { node: 'start', port: 'main' }, to: { node: 'call', port: 'main' } }],
+  });
+
+  it('is needed first, and again only for something the user hasn’t agreed to', async () => {
+    const { r } = await runtime(fresh(), { ids: randomIds });
+    const versions = [
+      calls(1, 'GET', 'https://a.example.test/x'),
+      calls(2, 'GET', 'https://a.example.test/other'),
+      calls(3, 'POST', 'https://a.example.test/x'),
+      calls(4, 'GET', 'https://b.example.test/x'),
+      calls(5, 'GET', '{{ nodes.start.output.url }}'),
+    ];
+    for (const wf of versions) await r.data.saveWorkflow(wf);
+    const seen = [];
+    for (const { id, version } of versions) {
+      const { first, needed, added } = r.data.reviewRun(id, version);
+      seen.push([first, needed, added]);
+      r.data.confirmFirstRun(id, version);
+      expect(r.data.reviewRun(id, version).needed).toBe(false);
+    }
+    expect(seen).toEqual([
+      [true, true, ['host:a.example.test', 'permission:network.send']],
+      [false, false, []],
+      [false, true, ['effect:core.http-request:external:a.example.test']],
+      [false, true, ['host:b.example.test']],
+      [false, true, ['host:*']],
+    ]);
+  });
+});
+
 describe('import with review (security spec §10.3, §15 item 9; G1-11)', () => {
   it('previews hosts, permissions and effects; imports switched off; runs only after confirmation', async () => {
     const { text } = await exported();

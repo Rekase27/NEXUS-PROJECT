@@ -14,8 +14,11 @@ export interface WorkflowReview {
   /** Nodes whose address is decided when the workflow runs, from templates. */
   readonly hostsDecidedAtRunTime: readonly string[];
   readonly permissions: readonly string[];
-  /** Nodes that change something outside the run: `external` (another system) or `local` (files). */
-  readonly effects: readonly { nodeId: string; type: string; effect: string }[];
+  /**
+   * Nodes that change something outside the run: `external` (another system) or
+   * `local` (files). `host` is where it goes, when the workflow names it.
+   */
+  readonly effects: readonly { nodeId: string; type: string; effect: string; host?: string }[];
   /** Credential references. None in the first release: no node accepts credentials (D-049). */
   readonly credentials: readonly string[];
   /** Node types this NEXUS doesn't know. */
@@ -30,7 +33,7 @@ export function reviewWorkflow(workflow: unknown, registry: NodeRegistry): Workf
   const hosts = new Set<string>();
   const runTime: string[] = [];
   const permissions = new Set<string>();
-  const effects: { nodeId: string; type: string; effect: string }[] = [];
+  const effects: { nodeId: string; type: string; effect: string; host?: string }[] = [];
   const unknown: string[] = [];
   for (const node of nodes) {
     if (!isObject(node)) continue;
@@ -43,15 +46,17 @@ export function reviewWorkflow(workflow: unknown, registry: NodeRegistry): Workf
       continue;
     }
     for (const p of registered.manifest.permissions) permissions.add(p);
-    const effect = resolveSideEffects(registered.manifest, config);
-    if (effect !== 'none') effects.push({ nodeId: id, type, effect });
     const url = config['url'];
+    let host: string | undefined;
     if (typeof url === 'string') {
       // A template anywhere before the path can change the host.
       const authority = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i.exec(url)?.[1];
       if (authority === undefined || authority.includes('{{')) runTime.push(id);
-      else hosts.add(authority.replace(/^.*@/, '').toLowerCase());
+      else hosts.add((host = authority.replace(/^.*@/, '').toLowerCase()));
     }
+    const effect = resolveSideEffects(registered.manifest, config);
+    if (effect !== 'none')
+      effects.push({ nodeId: id, type, effect, ...(host === undefined ? {} : { host }) });
   }
   return {
     nodes: nodes.length,

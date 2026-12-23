@@ -161,7 +161,10 @@ export interface Engine {
   submit(request: SubmitRequest): Promise<{ runId: string; duplicate: boolean }>;
   /** Steps 3 to 11: runs a queued run until it stops. Throws `StorageLowError` if storage is low (OQ-10). */
   execute(runId: string): Promise<RunView>;
-  /** Requests cancellation (execution spec §12.1). */
+  /**
+   * Requests cancellation (execution spec §12.1): of a queued or running run,
+   * or of a paused one the user doesn't want to continue (§6.3).
+   */
   cancel(runId: string): Promise<void>;
   load(runId: string): Promise<RunView>;
   /**
@@ -345,6 +348,19 @@ export function createEngine(options: EngineOptions): Engine {
       return;
     }
     const run = active.get(runId);
+    if (!run && (view.state === 'awaiting_approval' || view.state === 'on_hold')) {
+      // §6.3: declining a plan parks the run; a parked run may be cancelled, if
+      // every effect is known (§12.1 step 5).
+      await store.checkOwner();
+      if (Object.values(view.ops).some(unresolved))
+        throw new Error(`Run ${runId} has an unresolved operation; inspect it first.`);
+      if (view.state === 'awaiting_approval')
+        await setState(runId, 'on_hold', { reason: 'The user chose not to continue.' });
+      if (!view.cancelRequested)
+        await persist(runId, [{ type: 'run.cancel_requested', at: clock.now() }]);
+      await setState(runId, 'cancelled', { reason: 'Cancelled by the user while it was paused.' });
+      return;
+    }
     if (!run) throw new Error(`Run ${runId} isn't running in this engine (state ${view.state}).`);
     if (!view.cancelRequested)
       await persist(runId, [{ type: 'run.cancel_requested', at: clock.now() }]);

@@ -1,6 +1,8 @@
 /** The product's areas (Handover §3). An area that isn't built yet says so. */
 import { lazy, Suspense, useSyncExternalStore, type ReactNode } from 'react';
 import { isInstalled, useOffline, type OfflineState } from '../device.js';
+import { Executions } from '../runs/Executions.js';
+import { useRuns } from '../runs/history.js';
 import { useSession, type Session } from '../runtime/session.js';
 import { StoreNotice } from '../runtime/StoreNotice.js';
 import { useTheme } from '../theme.js';
@@ -42,20 +44,27 @@ const OFFLINE: Record<OfflineState, ReactNode> = {
   ),
 };
 
-/** Runs that NEXUS found unfinished when it opened. */
-function FoundNotice({ session }: { readonly session: Session }) {
-  if (session.kind !== 'open' || session.runtime.role !== 'owner') return null;
-  const { length } = session.runtime.found;
-  if (length === 0) return null;
+/** Runs that wait for the user, wherever they stopped. */
+function WaitingNotice({ session }: { readonly session: Session }) {
+  const { value: runs = [] } = useRuns(session.kind === 'open' ? session.runtime : undefined);
+  const waiting = runs.filter((r) => r.waiting);
+  if (waiting.length === 0) return null;
   return (
     <Notice
       tone="warning"
-      title={length === 1 ? 'A run needs your attention' : `${length} runs need your attention`}
+      title={
+        waiting.length === 1
+          ? 'A run is waiting for you'
+          : `${waiting.length} runs are waiting for you`
+      }
     >
-      <p>
-        NEXUS closed before {length === 1 ? 'it' : 'they'} finished. Everything recorded so far is
-        kept, and nothing runs again without your approval.
-      </p>
+      <p>Everything recorded so far is kept, and nothing runs again without your approval.</p>
+      <a
+        className="back"
+        href={waiting.length === 1 ? `#/executions/${waiting[0]?.runId}` : '#/executions'}
+      >
+        See what happened
+      </a>
     </Notice>
   );
 }
@@ -91,7 +100,7 @@ function Home() {
   return (
     <>
       <StoreNotice session={session} />
-      <FoundNotice session={session} />
+      <WaitingNotice session={session} />
       {!installed && (
         <Notice tone="info" title="Add NEXUS to your Home Screen">
           <p>
@@ -145,8 +154,8 @@ function Home() {
           <Row title="Build workflows" detail="Step by step, by touch or keyboard">
             <CapabilityLabel is="available" />
           </Row>
-          <Row title="Run workflows and see what happened">
-            <CapabilityLabel is="planned" />
+          <Row title="Run workflows and see what happened" detail="While NEXUS is open">
+            <CapabilityLabel is="available" />
           </Row>
           <Row
             title="Run while the app is closed"
@@ -157,17 +166,6 @@ function Home() {
         </ul>
       </Panel>
     </>
-  );
-}
-
-function Executions() {
-  return (
-    <EmptyState title="Every run will be kept here">
-      <CapabilityLabel is="planned" />
-      <p>
-        You’ll see each step’s input, output and timing, and what to do when something went wrong.
-      </p>
-    </EmptyState>
   );
 }
 
@@ -244,7 +242,7 @@ function Settings() {
           <Row title="Version">{__APP_VERSION__}</Row>
           <Row
             title="Data on this device"
-            detail="NEXUS keeps its own files, so that it opens offline, your theme choice, and your workflows. They stay on this device only: nothing is sent anywhere, and there is no backup yet. A device check leaves one small test record."
+            detail="NEXUS keeps its own files, so that it opens offline, your theme choice, your workflows and your runs. They stay on this device: the only things sent anywhere are the requests in workflows you run. There is no backup yet. A device check leaves one small test record."
           />
         </ul>
       </Panel>
@@ -265,7 +263,7 @@ export interface Area {
 export const AREAS: readonly Area[] = [
   { id: 'home', name: 'Home', icon: 'home', View: Home },
   { id: 'workspace', name: 'Workspace', icon: 'workspace', View: Workspace, ownTitle: true },
-  { id: 'executions', name: 'Executions', icon: 'executions', View: Executions },
+  { id: 'executions', name: 'Executions', icon: 'executions', View: Executions, ownTitle: true },
   { id: 'ai', name: 'AI', icon: 'ai', View: Ai },
   { id: 'integrations', name: 'Integrations', icon: 'integrations', View: Integrations },
   { id: 'settings', name: 'Settings', icon: 'settings', View: Settings },

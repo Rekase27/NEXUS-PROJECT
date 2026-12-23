@@ -632,7 +632,15 @@ export function Inspector({
   );
 }
 
-export function InspectorHead({ step, onClose }: { readonly step: Step; onClose(): void }) {
+export function InspectorHead({
+  step,
+  closeLabel,
+  onClose,
+}: {
+  readonly step: Step;
+  readonly closeLabel: string;
+  onClose(): void;
+}) {
   const kind = kindOf(step);
   return (
     <div className="dialog-head">
@@ -640,7 +648,7 @@ export function InspectorHead({ step, onClose }: { readonly step: Step; onClose(
         {kind && <Icon name={kind.icon} />}
         {step.name}
       </h2>
-      <IconButton icon="close" label="Close settings" onClick={onClose} />
+      <IconButton icon="close" label={closeLabel} onClick={onClose} />
     </div>
   );
 }

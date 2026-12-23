@@ -1,5 +1,6 @@
 /** The Simple Builder (Gate 3a decision 3): steps in a list, with branches, edited by tapping. */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { RunButton } from '../runs/RunButton.js';
 import { useSession } from '../runtime/session.js';
 import { StoreNotice } from '../runtime/StoreNotice.js';
 import {
@@ -19,11 +20,11 @@ import { DraftEditor, type EditorState } from './draft-editor.js';
 import { Inspector, InspectorHead } from './Inspector.js';
 import { PORT_LABEL } from './layout.js';
 import { StepLibrary } from './StepLibrary.js';
+import { StepList, type StepsProps } from './StepList.js';
+import { focusStep, useWide } from './wide.js';
 import {
   addStep,
   changeStep,
-  childrenAt,
-  isCondition,
   moveStep,
   placeOf,
   removeStep,
@@ -35,168 +36,27 @@ import {
 } from './model.js';
 import { NameDialog } from './NameDialog.js';
 import { blocks, issuesIn, type Issue } from './problems.js';
-import { kindOf } from './steps.js';
 import './workflows.css';
 
-const WIDE = matchMedia('(width >= 1000px)');
-const onWide = (listener: () => void) => {
-  WIDE.addEventListener('change', listener);
-  return () => WIDE.removeEventListener('change', listener);
-};
-/** Room for the settings beside the steps; otherwise they open as a sheet. */
-const useWide = () => useSyncExternalStore(onWide, () => WIDE.matches);
-
-const focusStep = (id: string | undefined) =>
-  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-step="${id}"]`)?.focus());
-
-// ------------------------------------------------------------ the list of steps
-
-interface StepsProps {
-  readonly workflow: Workflow;
-  readonly issues: readonly Issue[];
-  readonly selected: string | undefined;
-  readonly readOnly: boolean;
-  select(id: string): void;
-  add(at: Place): void;
-}
-
-function AddHere({
-  at,
-  where,
-  add,
-}: {
-  readonly at: Place;
-  readonly where: string;
-  add(at: Place): void;
-}) {
-  return (
-    <div className="add-here">
-      <IconButton icon="add" label={`Add a step ${where}`} onClick={() => add(at)} />
-    </div>
-  );
-}
-
-function StepCard({ step, issues, selected, select }: StepsProps & { readonly step: Step }) {
-  const kind = kindOf(step);
-  const own = issues.filter((i) => i.stepId === step.id);
-  const wrong = own.some((i) => i.kind === 'error');
-  const todo = own.some((i) => i.kind === 'todo');
-  return (
-    <button
-      type="button"
-      className="step"
-      data-step={step.id}
-      aria-current={selected === step.id ? 'true' : undefined}
-      onClick={() => select(step.id)}
-    >
-      <span className="step-icon">
-        <Icon name={kind?.icon ?? 'unavailable'} />
-      </span>
-      <span className="step-text">
-        <span className="step-name">{step.name}</span>
-        {kind && kind.name !== step.name && <span className="row-detail">{kind.name}</span>}
-        {wrong ? (
-          <Badge tone="error" icon="error">
-            Needs fixing
-          </Badge>
-        ) : todo ? (
-          <Badge tone="warning" icon="limited">
-            To finish
-          </Badge>
-        ) : (
-          own.length > 0 && (
-            <Badge tone="warning" icon="warning">
-              Take a look
-            </Badge>
-          )
-        )}
-      </span>
-    </button>
-  );
-}
-
-function Branch({ title, children }: { readonly title: string; readonly children: ReactNode }) {
-  return (
-    <li className="branch">
-      <p className="branch-title">{title}</p>
-      {children}
-    </li>
-  );
-}
-
-/** What follows one way out of a step, until it ends. */
-function Path({
-  at,
-  where,
-  ...props
-}: StepsProps & { readonly at: Place; readonly where: string }) {
-  const { workflow, readOnly, add } = props;
-  const items: ReactNode[] = [];
-  let place: Place | undefined = at;
-  let words = where;
-  const seen = new Set<string>();
-  while (place) {
-    const here: Place = place;
-    const [next, ...others]: readonly Step[] = childrenAt(workflow, here);
-    if (!readOnly)
-      items.push(
-        <li key={`add ${here.node} ${here.port}`}>
-          <AddHere at={here} where={words} add={add} />
-        </li>,
-      );
-    if (!next || seen.has(next.id)) break;
-    seen.add(next.id);
-    // Only an imported workflow can send one result to several steps.
-    for (const other of others)
-      items.push(
-        <Branch key={other.id} title="At the same time">
-          <Subtree step={other} {...props} />
-        </Branch>,
-      );
-    items.push(
-      <li key={next.id}>
-        <StepCard step={next} {...props} />
-      </li>,
-      ...branches(next, props),
-    );
-    place = isCondition(next) ? undefined : { node: next.id, port: 'main' };
-    words = `after ${next.name}`;
-  }
-  return <ol className="steps">{items}</ol>;
-}
-
-function branches(step: Step, props: StepsProps): ReactNode[] {
-  const ports = [
-    ...(isCondition(step) ? ['true', 'false'] : []),
-    ...(childrenAt(props.workflow, { node: step.id, port: 'error' }).length > 0 ? ['error'] : []),
-  ];
-  return ports.map((port) => {
-    const title = PORT_LABEL[port] as string;
+function IssueBadge({ issues }: { readonly issues: readonly Issue[] }) {
+  if (issues.some((i) => i.kind === 'error'))
     return (
-      <Branch key={`${step.id} ${port}`} title={title}>
-        <Path
-          {...props}
-          at={{ node: step.id, port }}
-          where={`to ${step.name}, ${title.toLowerCase()}`}
-        />
-      </Branch>
+      <Badge tone="error" icon="error">
+        Needs fixing
+      </Badge>
     );
-  });
-}
-
-function Subtree({ step, ...props }: StepsProps & { readonly step: Step }) {
+  if (issues.some((i) => i.kind === 'todo'))
+    return (
+      <Badge tone="warning" icon="limited">
+        To finish
+      </Badge>
+    );
   return (
-    <ol className="steps">
-      <li>
-        <StepCard step={step} {...props} />
-      </li>
-      {branches(step, props)}
-      {!isCondition(step) && (
-        <li>
-          <Path {...props} at={{ node: step.id, port: 'main' }} where={`after ${step.name}`} />
-        </li>
-      )}
-    </ol>
+    issues.length > 0 && (
+      <Badge tone="warning" icon="warning">
+        Take a look
+      </Badge>
+    )
   );
 }
 
@@ -360,7 +220,6 @@ function Builder({
   const aside = useRef<HTMLElement>(null);
   const issues = useMemo(() => issuesIn(workflow), [workflow]);
   const step = selected === undefined ? undefined : stepOf(workflow, selected);
-  const start = workflow.nodes.find((n) => !placeOf(workflow, n.id));
   const isSaved = saved !== undefined && sameDefinition(saved, workflow);
   const stepId = step?.id;
 
@@ -396,7 +255,13 @@ function Builder({
     }
   };
 
-  const steps: StepsProps = { workflow, issues, selected: stepId, readOnly, select, add };
+  const steps: StepsProps = {
+    workflow,
+    selected: stepId,
+    badge: (of) => <IssueBadge issues={issues.filter((i) => i.stepId === of.id)} />,
+    select,
+    add: readOnly ? undefined : add,
+  };
   const inspector = step && (
     <Inspector
       key={step.id}
@@ -434,13 +299,20 @@ function Builder({
                 onClick={() => editor.redo()}
               />
               <Button onClick={() => setAsking({ what: 'rename' })}>Rename</Button>
-              <Button
-                kind="primary"
-                disabled={isSaved || issues.some(blocks)}
-                onClick={() => void saveVersion()}
-              >
-                Save version
-              </Button>
+              <div className="toolbar-main">
+                <Button
+                  kind={isSaved ? 'secondary' : 'primary'}
+                  disabled={isSaved || issues.some(blocks)}
+                  onClick={() => void saveVersion()}
+                >
+                  Save version
+                </Button>
+                {saved && (
+                  <RunButton workflow={saved} kind={isSaved ? 'primary' : 'secondary'}>
+                    {isSaved ? 'Run' : `Run version ${saved.version}`}
+                  </RunButton>
+                )}
+              </div>
             </>
           )}
         </div>
@@ -479,24 +351,11 @@ function Builder({
             { value: 'diagram', label: 'Diagram' },
           ]}
         />
-        {view === 'diagram' ? (
-          <Diagram workflow={workflow} />
-        ) : (
-          start && (
-            <div aria-label="Steps" role="group">
-              <StepCard step={start} {...steps} />
-              <Path
-                {...steps}
-                at={{ node: start.id, port: 'main' }}
-                where={`after ${start.name}`}
-              />
-            </div>
-          )
-        )}
+        {view === 'diagram' ? <Diagram workflow={workflow} /> : <StepList {...steps} />}
       </div>
       {wide && step && (
         <aside ref={aside} className="panel inspector-panel" aria-label="Step settings">
-          <InspectorHead step={step} onClose={close} />
+          <InspectorHead step={step} closeLabel="Close settings" onClose={close} />
           {inspector}
         </aside>
       )}

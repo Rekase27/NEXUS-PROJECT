@@ -77,7 +77,11 @@
 .kept p:empty {
   display: none;
 }
-.toolbar [data-kind='primary'] {
+.toolbar-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s2);
   margin-left: auto;
 }
 
@@ -138,6 +142,15 @@
   position: absolute;
   inset: 0 auto 0 21px;
   width: 2px;
+  background: var(--control);
+}
+/* Nothing is added here, so the line itself joins the steps. */
+[data-fixed] .steps > li:has(> .step)::before {
+  content: '';
+  display: block;
+  width: 2px;
+  height: var(--s4);
+  margin-left: 31px;
   background: var(--control);
 }
 li:last-child > .add-here::before {
@@ -210,7 +223,18 @@ li:last-child > .add-here::before {
   font-weight: 550;
   line-height: 1.25;
 }
-.diagram-box span {
+button.diagram-box {
+  text-align: left;
+  cursor: pointer;
+}
+.diagram-box[aria-current='true'] {
+  border-color: var(--primary-text);
+  box-shadow: inset 0 0 0 1px var(--primary-text);
+}
+.diagram-mark {
+  display: flex;
+}
+.diagram-box span:not(.visually-hidden) {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;

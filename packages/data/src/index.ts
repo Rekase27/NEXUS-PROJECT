@@ -13,6 +13,8 @@ export {
   SETTABLE_RETENTION,
   WorkflowNotConfirmedError,
   dataRules,
+  effectKey,
+  reviewKeys,
 } from './rules.js';
 export type {
   DataRulesOptions,
@@ -23,6 +25,7 @@ export type {
   Retention,
   RetentionCategory,
   RetentionResult,
+  RunReview,
   SetRetentionResult,
 } from './rules.js';
 export { asPromises, get, runLater, runNow, type AsPromises, type Steps } from './steps.js';
