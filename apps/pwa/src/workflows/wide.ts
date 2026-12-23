@@ -9,5 +9,15 @@ const onWide = (listener: () => void) => {
 /** Room for the details beside the steps; otherwise they open as a sheet. */
 export const useWide = () => useSyncExternalStore(onWide, () => WIDE.matches);
 
-export const focusStep = (id: string | undefined) =>
-  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-step="${id}"]`)?.focus());
+/**
+ * At once where it can be, so that a quick Tab isn't pulled back. Behind a
+ * sheet nothing takes the focus until the sheet has closed.
+ */
+export function focusStep(id: string | undefined): void {
+  const focus = () => {
+    const step = document.querySelector<HTMLElement>(`[data-step="${id}"]`);
+    step?.focus();
+    return step !== null && step === document.activeElement;
+  };
+  if (!focus()) requestAnimationFrame(focus);
+}

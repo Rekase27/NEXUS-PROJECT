@@ -41,10 +41,12 @@ The app can now run a saved workflow, show how it goes, keep every run, and cont
 
 - A message about a wrong status appeared twice. Fixed.
 - Two starts at the same moment could each have stored a run. The place is now taken at once, and a test covers it.
+- After closing a step's settings, the focus came back one frame late. A quick Tab and Enter could then press the wrong thing. It showed as one failed keyboard check in CI's WebKit, and was reproduced in Chromium by varying the delay. The focus now returns at once, with a check. This was in version 0.3.0 too.
 
 ## 5. Limits and risks
 
 - **Not tried on a real iPad or iPhone**, nor with VoiceOver. WebKit in CI is not Safari on an iPhone.
+- **The service worker in WebKit.** The run checks have it turned off there, because the test tool can't play an outside service on a page it controls. Chromium runs them with it on. The worker leaves requests to other sites alone. A run on a real iPad or iPhone will show it.
 - **D-071's lock-screen check** (recovery after about 5 minutes) can now be done, once this version is published.
 - **Runs only while NEXUS is open.** A step under way when the user leaves may finish; the next one waits.
 - **Input:** a run uses the starting values saved in the workflow. They can't be changed for a single run.
@@ -55,5 +57,5 @@ The app can now run a saved workflow, show how it goes, keep every run, and cont
 ## 6. Tests
 
 - `pnpm run check`: 506 tests in 28 files, 10 of them new.
-- `pnpm run test:pwa`: 54 checks in Chromium, 17 of them new. The new pages are checked for contrast, touch targets and width, also with text at twice the size.
+- `pnpm run test:pwa`: 54 checks in Chromium and 53 in WebKit, 17 of them new. The new pages are checked for contrast, touch targets and width, also with text at twice the size.
 - **Nine deliberate breakages.** Eight were caught: no review; a stale plan accepted; "It happened" sent again; a failed write forgotten; no pause on leaving; server text shown as a page; new permissions not asked about; a second window that can act. The ninth, removing the guard against a double tap, wasn't noticed, because a second guard stood behind it. Looking into it found the fault in §4.

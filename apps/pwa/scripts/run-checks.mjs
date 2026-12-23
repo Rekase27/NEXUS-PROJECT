@@ -464,6 +464,12 @@ export async function checkRuns({
     await look(page, 'failed', problems);
     if (!(await page.locator('[data-step=save]').innerText()).includes('Didn’t run'))
       problems.push('a later step doesn’t say it didn’t run');
+    // The focus goes back at once: a frame later, it would pull back a quick Tab.
+    const back = await button(page, 'Close details').evaluate((el) => {
+      el.click();
+      return document.activeElement?.getAttribute('data-step');
+    });
+    if (back !== 'get') problems.push(`after closing, the focus is on ${back}`);
     await w.context.close();
     return problems;
   });
