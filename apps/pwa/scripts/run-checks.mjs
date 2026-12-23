@@ -326,6 +326,26 @@ export async function checkRuns({
       return problems;
     });
 
+  await check('a request cut by the page leaving isn’t blamed on the service', async () => {
+    let cut;
+    const w = await world({ onGet: (route) => void (cut = () => route.abort()), quiet: true });
+    const page = await withMatrix(w);
+    const problems = [];
+    const arrives = w.context.waitForEvent('request', (r) => r.url().includes('.test/price'));
+    await runIt(page);
+    await arrives;
+    while (!cut) await page.waitForTimeout(20);
+    // As WebKit does on a reload: the request goes first, then the page.
+    await page.evaluate(() => window.dispatchEvent(new window.Event('beforeunload')));
+    await cut();
+    await page.waitForTimeout(500);
+    if (!(await mark(page, 'Running').count())) problems.push('it counted as failed at once');
+    // The page stays after all: then the failure counts.
+    await ended(page, 'Failed');
+    await w.context.close();
+    return problems;
+  });
+
   await check('a POST that may have arrived asks; “it happened” never sends it again', async () => {
     const w = await world({ onPost: (r) => r.abort('connectionreset'), quiet: true });
     const page = await withMatrix(w);
